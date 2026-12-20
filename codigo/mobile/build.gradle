@@ -11,7 +11,7 @@ android {
         applicationId 'es.futsal.goles'
         minSdk 26
         targetSdk 35
-        versionCode 6
+        versionCode 7
         versionName appVersion
         buildConfigField 'String', 'FIREBASE_API_KEY', '"' + fb.getProperty('apiKey', '') + '"'
         buildConfigField 'String', 'FIREBASE_PROJECT_ID', '"' + fb.getProperty('projectId', '') + '"'

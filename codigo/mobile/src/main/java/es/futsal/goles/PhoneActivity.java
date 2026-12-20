@@ -52,17 +52,30 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         super.onCreate(b);
         prefs = getSharedPreferences("movil", MODE_PRIVATE);
         cloud = new Cloud(this);
-        ScrollView sv = new ScrollView(this);
-        sv.setBackgroundColor(0xFF111111);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(16);
-        col.setPadding(pad, pad, pad, pad);
-        sv.addView(col);
-        setContentView(sv);
-        sv.setFitsSystemWindows(true);
+        // ---------- pestañas: Partido | Historial ----------
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF111111);
+        root.setFitsSystemWindows(true);
+        LinearLayout tabs = new LinearLayout(this);
+        tabs.setOrientation(LinearLayout.HORIZONTAL);
+        tabs.setPadding(dp(12), dp(8), dp(12), 0);
+        tabMatch = tab(tabs, "⚽ Partido");
+        tabHist = tab(tabs, "📅 Historial");
+        root.addView(tabs);
+        pageMatch = new ScrollView(this);
+        pageHist = new ScrollView(this);
+        root.addView(pageMatch, new LinearLayout.LayoutParams(-1, 0, 1f));
+        root.addView(pageHist, new LinearLayout.LayoutParams(-1, 0, 1f));
+        setContentView(root);
+        LinearLayout col = page(pageMatch);
+        histCol = page(pageHist);
+        tabMatch.setOnClickListener(v -> showTab(false));
+        tabHist.setOnClickListener(v -> showTab(true));
+        showTab(false);
 
         text(col, "⚽ Equipos del partido", 22, 0xFFFFFFFF, true);
+        lineupDate = text(col, "", 17, 0xFFFFD54F, true);
         text(col, "Copia en WhatsApp el mensaje (o el trozo de chat) con los equipos y abre esta app: "
                 + "se envían solos al reloj. También puedes compartir el mensaje con \"Goles Futsal\" "
                 + "o pulsar el botón de pegar.", 14, 0xFFAAAAAA, false);
@@ -84,26 +97,146 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         button(col, "Copiar resumen", 0xFF303030).setOnClickListener(v -> copySummary());
         button(col, "Enviar por WhatsApp", 0xFF2E7D32).setOnClickListener(v -> shareSummary());
 
-        // ---------- historial en la web (Firebase) ----------
-        text(col, " ", 10, 0, false);
-        text(col, "🌐 Historial en la web", 22, 0xFFFFFFFF, true);
-        cloudStatus = text(col, "", 14, 0xFFAAAAAA, false);
+        // ---------- pestaña Historial: partidos guardados + historial en la web (Firebase) ----------
+        histList = new LinearLayout(this);
+        histList.setOrientation(LinearLayout.VERTICAL);
+        histCol.addView(histList);
+        text(histCol, " ", 10, 0, false);
+        text(histCol, "🌐 Historial en la web", 22, 0xFFFFFFFF, true);
+        cloudStatus = text(histCol, "", 14, 0xFFAAAAAA, false);
         cloudBox = new LinearLayout(this);
         cloudBox.setOrientation(LinearLayout.VERTICAL);
-        col.addView(cloudBox);
+        histCol.addView(cloudBox);
         renderCloud();
+        renderHistory();
 
         blanco.setText(prefs.getString("b", ""));
         color.setText(prefs.getString("c", ""));
         TextWatcher w = new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b2, int c) { }
             public void onTextChanged(CharSequence s, int a, int b2, int c) { }
-            public void afterTextChanged(Editable e) { counts(); }
+            public void afterTextChanged(Editable e) { counts(); showLineupDate(); }
         };
         blanco.addTextChangedListener(w);
         color.addTextChangedListener(w);
         counts();
+        showLineupDate();
         handleShare(getIntent());
+    }
+
+    // ---------- pestañas ----------
+    private Button tabMatch, tabHist;
+    private ScrollView pageMatch, pageHist;
+    private LinearLayout histCol, histList;
+    private TextView lineupDate;
+    private String openMatch = null;   // partido desplegado en el historial
+
+    private Button tab(LinearLayout row, String s) {
+        Button b = new Button(this);
+        b.setText(s);
+        b.setAllCaps(false);
+        b.setTextSize(16);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setStateListAnimator(null);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        lp.leftMargin = lp.rightMargin = dp(4);
+        row.addView(b, lp);
+        return b;
+    }
+
+    private LinearLayout page(ScrollView sv) {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(16);
+        col.setPadding(pad, pad, pad, pad);
+        sv.addView(col);
+        return col;
+    }
+
+    private void showTab(boolean hist) {
+        pageMatch.setVisibility(hist ? android.view.View.GONE : android.view.View.VISIBLE);
+        pageHist.setVisibility(hist ? android.view.View.VISIBLE : android.view.View.GONE);
+        for (Button b : new Button[]{tabMatch, tabHist}) {
+            boolean on = (b == tabHist) == hist;
+            GradientDrawable d = new GradientDrawable();
+            d.setColor(on ? 0xFF2E7D32 : 0xFF303030);
+            d.setCornerRadius(dp(24));
+            b.setBackground(d);
+            b.setTextColor(on ? Color.WHITE : 0xFFAAAAAA);
+        }
+        if (hist) renderHistory();
+    }
+
+    // ---------- fecha de la alineación ----------
+    /** Cuándo se creó la alineación que hay en las cajas (al pegarla, compartirla o enviarla a mano). */
+    private void showLineupDate() {
+        long at = prefs.getLong("teamsAt", 0);
+        boolean empty = blanco.getText().toString().trim().isEmpty() && color.getText().toString().trim().isEmpty();
+        if (empty || at == 0) {
+            lineupDate.setText("📅 Sin alineación: pega la del próximo partido");
+            lineupDate.setTextColor(0xFFAAAAAA);
+        } else {
+            lineupDate.setText("📅 Alineación del " + History.day(at).toLowerCase(History.ES) + " (" + History.time(at) + ")");
+            lineupDate.setTextColor(0xFFFFD54F);
+        }
+    }
+
+    // ---------- historial de partidos ----------
+    private void renderHistory() {
+        if (histList == null) return;
+        histList.removeAllViews();
+        text(histList, "📅 Partidos jugados", 22, 0xFFFFFFFF, true);
+        List<JSONObject> all = History.list(this);
+        if (all.isEmpty()) {
+            text(histList, "Todavía no hay partidos. Aparecen aquí al pulsar \"Finalizar partido\" en el reloj.",
+                    14, 0xFFAAAAAA, false);
+            return;
+        }
+        text(histList, all.size() + (all.size() == 1 ? " partido" : " partidos") + ". Toca uno para ver el detalle.",
+                14, 0xFFAAAAAA, false);
+        for (JSONObject m : all) {
+            String id = m.optString("id");
+            long start = m.optLong("start");
+            int[] sc = score(m);
+            Button b = button(histList, History.day(start) + "\n" + History.time(start) + "  ·  Blanco "
+                    + sc[0] + " - " + sc[1] + " Color", id.equals(openMatch) ? 0xFF2E7D32 : 0xFF1C1C1C);
+            b.setTextSize(15);
+            b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            b.setPadding(dp(18), 0, dp(18), 0);
+            b.getLayoutParams().height = dp(64);
+            b.setOnClickListener(v -> { openMatch = id.equals(openMatch) ? null : id; renderHistory(); });
+            if (id.equals(openMatch)) matchDetail(m);
+        }
+    }
+
+    private static int[] score(JSONObject m) {
+        JSONArray g = m.optJSONArray("goals");
+        int b = 0, c = 0;
+        if (g != null) for (int i = 0; i < g.length(); i++) if ("B".equals(g.optJSONObject(i).optString("t"))) b++; else c++;
+        return new int[]{b, c};
+    }
+
+    private void matchDetail(JSONObject m) {
+        StringBuilder teams = new StringBuilder();
+        for (String[] k : new String[][]{{"b", "⚪ Blanco"}, {"c", "🟠 Color"}}) {
+            JSONArray a = m.optJSONArray(k[0]);
+            List<String> n = new java.util.ArrayList<>();
+            if (a != null) for (int i = 0; i < a.length(); i++) n.add(a.optString(i));
+            teams.append(k[1]).append(": ").append(n.isEmpty() ? "—" : String.join(", ", n)).append('\n');
+        }
+        text(histList, teams.toString().trim(), 15, 0xFFDDDDDD, false);
+        String txt = Summary.text(m);
+        TextView t = text(histList, txt.replace("*", ""), 15, 0xFFDDDDDD, false);   // los * son negritas de WhatsApp
+        t.setTextIsSelectable(true);
+        if (Cloud.configured() && cloud.signedIn())
+            text(histList, cloud.uploaded(m.optString("id"), m.optLong("version")) ? "🌐 Guardado en la web ✓"
+                    : "🌐 Pendiente de subir a la web", 13, 0xFFAAAAAA, false);
+        button(histList, "Copiar resumen", 0xFF303030).setOnClickListener(v -> {
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Resumen", txt));
+            prefs.edit().putString("lastClip", String.valueOf(txt.hashCode())).apply();
+            Toast.makeText(this, "Resumen copiado", Toast.LENGTH_SHORT).show();
+        });
+        button(histList, "Enviar por WhatsApp", 0xFF2E7D32).setOnClickListener(v -> share(txt));
     }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); handleShare(i); }
@@ -167,6 +300,8 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         TeamText t = TeamText.parse(text);
         blanco.setText(t.blanco);
         color.setText(t.color);
+        prefs.edit().putLong("teamsAt", System.currentTimeMillis()).apply();
+        showLineupDate();
         if (t.foundHeader && !t.blanco.isEmpty() && !t.color.isEmpty()) return true;
         fail(t.foundHeader
                 ? "Solo he encontrado un equipo. Revisa las cajas y pulsa Reenviar."
@@ -219,11 +354,11 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
 
     /** Sube lo que el reloj haya finalizado y aún no esté en la web. */
     private void syncHistory() {
-        if (!Cloud.configured() || !cloud.signedIn()) return;
         bg.execute(() -> {
             StringBuilder err = new StringBuilder();
             int[] r = HistoryListener.uploadPending(this, err);
             runOnUiThread(() -> {
+                renderHistory();
                 if (r[0] > 0) Toast.makeText(this, r[0] + " partido(s) subidos a la web", Toast.LENGTH_SHORT).show();
                 if (r[1] > 0) cloudStatus.setText("No se pudo subir algún partido: " + err + "\nSe reintentará al abrir la app.");
             });
@@ -259,11 +394,12 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         if (key.equals(prefs.getString("clearedFor", ""))) return;
         // si ya se han enviado equipos nuevos después de acabar el partido, no tocarlos
         if (end != 0 && prefs.getLong("sentAt", 0) > end) return;
-        prefs.edit().putString("clearedFor", key).putString("b", "").putString("c", "").apply();
+        prefs.edit().putString("clearedFor", key).putString("b", "").putString("c", "").putLong("teamsAt", 0).apply();
         blanco.setText("");
         color.setText("");
         status.setTextColor(0xFF81C784);
-        status.setText("Partido finalizado ✓. Pega aquí la lista del próximo partido.");
+        status.setText("Partido finalizado ✓ (está en la pestaña Historial). Pega aquí la lista del próximo partido.");
+        showLineupDate();
     }
 
     private void copySummary() {
@@ -276,7 +412,11 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
 
     private void shareSummary() {
         if (summaryText.isEmpty()) { Toast.makeText(this, "Aún no hay datos del reloj", Toast.LENGTH_SHORT).show(); return; }
-        Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, summaryText);
+        share(summaryText);
+    }
+
+    private void share(String text) {
+        Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
         Intent wa = new Intent(i).setPackage("com.whatsapp");
         if (wa.resolveActivity(getPackageManager()) != null) startActivity(wa);
         else startActivity(Intent.createChooser(i, "Enviar resumen"));
@@ -292,6 +432,8 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         List<String> c = Names.split(color.getText().toString());
         prefs.edit().putString("b", blanco.getText().toString()).putString("c", color.getText().toString())
                 .putLong("sentAt", System.currentTimeMillis()).apply();
+        if (prefs.getLong("teamsAt", 0) == 0) prefs.edit().putLong("teamsAt", System.currentTimeMillis()).apply();
+        showLineupDate();
         byte[] data;
         try {
             JSONObject o = new JSONObject();

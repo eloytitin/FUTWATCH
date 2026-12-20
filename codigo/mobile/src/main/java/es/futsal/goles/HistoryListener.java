@@ -21,17 +21,18 @@ public class HistoryListener extends WearableListenerService {
     @Override public void onDataChanged(DataEventBuffer events) {
         Cloud cloud = new Cloud(this);
         for (DataEvent e : events)
-            if (e.getType() == DataEvent.TYPE_CHANGED) uploadItem(cloud, e.getDataItem());
+            if (e.getType() == DataEvent.TYPE_CHANGED) uploadItem(this, cloud, e.getDataItem());
     }
 
     /** Sube un partido si no estaba ya subido. Devuelve un error legible o null. */
-    static String uploadItem(Cloud cloud, DataItem it) {
+    static String uploadItem(Context c, Cloud cloud, DataItem it) {
         String path = it.getUri().getPath();
         if (path == null || !path.startsWith("/historial/")) return null;
-        if (!Cloud.configured() || !cloud.signedIn()) return "Falta conectar la cuenta de Firebase";
         DataMap m = DataMapItem.fromDataItem(it).getDataMap();
         String id = path.substring("/historial/".length());
         long version = m.getLong("t");
+        History.save(c, id, version, m.getString("json", "{}"));   // pestaña Historial del móvil
+        if (!Cloud.configured() || !cloud.signedIn()) return "Falta conectar la cuenta de Firebase";
         if (cloud.uploaded(id, version)) return null;
         try {
             cloud.upload(id, version, new JSONObject(m.getString("json", "{}")));
@@ -50,9 +51,12 @@ public class HistoryListener extends WearableListenerService {
                     com.google.android.gms.wearable.DataClient.FILTER_PREFIX));
             for (DataItem it : buf) {
                 String id = it.getUri().getPath().substring("/historial/".length());
-                long v = DataMapItem.fromDataItem(it).getDataMap().getLong("t");
+                DataMap dm = DataMapItem.fromDataItem(it).getDataMap();
+                long v = dm.getLong("t");
+                History.save(c, id, v, dm.getString("json", "{}"));
+                if (!Cloud.configured() || !cloud.signedIn()) continue;
                 if (cloud.uploaded(id, v)) continue;
-                String e = uploadItem(cloud, it);
+                String e = uploadItem(c, cloud, it);
                 if (e == null) ok++; else { err++; lastError.setLength(0); lastError.append(e); }
             }
             buf.release();
