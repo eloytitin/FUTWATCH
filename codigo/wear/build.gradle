@@ -1,5 +1,5 @@
 plugins { id 'com.android.application' }
-def appVersion = '1.3'
+def appVersion = '1.4'
 android {
     namespace 'es.futsal.goles'
     compileSdk 35
@@ -7,7 +7,7 @@ android {
         applicationId 'es.futsal.goles'
         minSdk 30
         targetSdk 35
-        versionCode 4
+        versionCode 5
         versionName appVersion
     }
     signingConfigs {
@@ -21,4 +21,7 @@ android {
     lint { checkReleaseBuilds false }
     applicationVariants.all { v -> v.outputs.all { outputFileName = "GolesFutsal-reloj-v${appVersion}.apk" } }
 }
-dependencies { implementation 'com.google.android.gms:play-services-wearable:19.0.0' }
+dependencies {
+    implementation 'com.google.android.gms:play-services-wearable:19.0.0'
+    implementation 'androidx.wear.watchface:watchface-complications-data-source:1.2.1'
+}

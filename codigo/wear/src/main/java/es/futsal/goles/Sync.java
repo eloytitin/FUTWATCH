@@ -5,7 +5,6 @@ import android.os.Handler;
 import android.os.Looper;
 import com.google.android.gms.wearable.PutDataMapRequest;
 import com.google.android.gms.wearable.Wearable;
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** Publica el estado del partido (equipos y goles) para que la app del móvil haga el resumen. */
@@ -25,15 +24,21 @@ final class Sync {
     private static void send(Context c) {
         try {
             Store s = new Store(c, false);
-            JSONObject o = new JSONObject();
-            o.put("start", s.start());
-            o.put("b", new JSONArray(s.team(Store.BLANCO)));
-            o.put("c", new JSONArray(s.team(Store.COLOR)));
-            o.put("goals", s.goals());
+            JSONObject o = s.matchJson();
+            o.put("finished", s.finished());
             PutDataMapRequest req = PutDataMapRequest.create(PATH);
             req.getDataMap().putString("json", o.toString());
             req.getDataMap().putLong("t", System.currentTimeMillis());
             Wearable.getDataClient(c).putDataItem(req.asPutDataRequest().setUrgent());
         } catch (Exception ignored) { }
+        ScoreComplication.refresh(c);
+    }
+
+    /** Guarda el partido terminado en el historial del móvil (se entrega aunque el móvil esté lejos ahora). */
+    static void saveMatch(Context c, JSONObject match) {
+        PutDataMapRequest req = PutDataMapRequest.create("/historial/" + match.optLong("start"));
+        req.getDataMap().putString("json", match.toString());
+        req.getDataMap().putLong("t", System.currentTimeMillis());
+        Wearable.getDataClient(c.getApplicationContext()).putDataItem(req.asPutDataRequest().setUrgent());
     }
 }

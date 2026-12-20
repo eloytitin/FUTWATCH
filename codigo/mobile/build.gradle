@@ -1,5 +1,9 @@
 plugins { id 'com.android.application' }
-def appVersion = '1.3'
+def appVersion = '1.4'
+// Datos del proyecto de Firebase (no se suben al repositorio): firebase.properties
+def fb = new Properties()
+def fbFile = rootProject.file('firebase.properties')
+if (fbFile.exists()) fbFile.withInputStream { fb.load(it) }
 android {
     namespace 'es.futsal.goles'
     compileSdk 35
@@ -7,9 +11,12 @@ android {
         applicationId 'es.futsal.goles'
         minSdk 26
         targetSdk 35
-        versionCode 4
+        versionCode 5
         versionName appVersion
+        buildConfigField 'String', 'FIREBASE_API_KEY', '"' + fb.getProperty('apiKey', '') + '"'
+        buildConfigField 'String', 'FIREBASE_PROJECT_ID', '"' + fb.getProperty('projectId', '') + '"'
     }
+    buildFeatures { buildConfig true }
     signingConfigs {
         goles {
             storeFile rootProject.file('goles.jks')

@@ -79,7 +79,8 @@ final class Store {
     long start() { return p.getLong("start", 0); }
 
     void newMatch() {
-        p.edit().putString("goals", "[]").putLong("start", System.currentTimeMillis()).apply();
+        p.edit().putString("goals", "[]").putLong("start", System.currentTimeMillis())
+                .putBoolean("finished", false).putLong("end", 0).apply();
         changed();
     }
 
@@ -123,6 +124,32 @@ final class Store {
     JSONObject lastGoal() {
         JSONArray g = goals();
         return g.length() == 0 ? null : g.optJSONObject(g.length() - 1);
+    }
+
+    boolean finished() { return p.getBoolean("finished", false); }
+
+    /** Día, equipos y goles del partido actual. */
+    JSONObject matchJson() {
+        JSONObject o = new JSONObject();
+        try {
+            long st = start();
+            o.put("start", st);
+            o.put("end", p.getLong("end", 0));
+            o.put("b", new JSONArray(team(BLANCO)));
+            o.put("c", new JSONArray(team(COLOR)));
+            o.put("goals", goals());
+        } catch (JSONException ignored) { }
+        return o;
+    }
+
+    /** Marca el partido como terminado y devuelve sus datos para el historial. */
+    JSONObject finish() {
+        long now = System.currentTimeMillis();
+        SharedPreferences.Editor e = p.edit().putBoolean("finished", true).putLong("end", now);
+        if (start() == 0) e.putLong("start", now);
+        e.apply();
+        changed();
+        return matchJson();
     }
 
     int score(String t) {

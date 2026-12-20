@@ -1,0 +1,64 @@
+package es.futsal.goles;
+
+import com.google.android.gms.tasks.Tasks;
+import com.google.android.gms.wearable.DataEvent;
+import com.google.android.gms.wearable.DataEventBuffer;
+import com.google.android.gms.wearable.DataItem;
+import com.google.android.gms.wearable.DataItemBuffer;
+import com.google.android.gms.wearable.DataMap;
+import com.google.android.gms.wearable.DataMapItem;
+import com.google.android.gms.wearable.Wearable;
+import com.google.android.gms.wearable.WearableListenerService;
+import android.content.Context;
+import android.net.Uri;
+import org.json.JSONObject;
+
+/**
+ * Cuando el reloj finaliza un partido, llega aquí (aunque la app del móvil esté cerrada)
+ * y se sube a Firebase. Lo que no se pueda subir (sin internet) se reintenta al abrir la app.
+ */
+public class HistoryListener extends WearableListenerService {
+    @Override public void onDataChanged(DataEventBuffer events) {
+        Cloud cloud = new Cloud(this);
+        for (DataEvent e : events)
+            if (e.getType() == DataEvent.TYPE_CHANGED) uploadItem(cloud, e.getDataItem());
+    }
+
+    /** Sube un partido si no estaba ya subido. Devuelve un error legible o null. */
+    static String uploadItem(Cloud cloud, DataItem it) {
+        String path = it.getUri().getPath();
+        if (path == null || !path.startsWith("/historial/")) return null;
+        if (!Cloud.configured() || !cloud.signedIn()) return "Falta conectar la cuenta de Firebase";
+        DataMap m = DataMapItem.fromDataItem(it).getDataMap();
+        String id = path.substring("/historial/".length());
+        long version = m.getLong("t");
+        if (cloud.uploaded(id, version)) return null;
+        try {
+            cloud.upload(id, version, new JSONObject(m.getString("json", "{}")));
+            return null;
+        } catch (Exception ex) {
+            return ex.getMessage();
+        }
+    }
+
+    /** Reintenta todos los partidos pendientes. Llamar fuera del hilo principal. Devuelve {subidos, errores}. */
+    static int[] uploadPending(Context c, StringBuilder lastError) {
+        Cloud cloud = new Cloud(c);
+        int ok = 0, err = 0;
+        try {
+            DataItemBuffer buf = Tasks.await(Wearable.getDataClient(c).getDataItems(Uri.parse("wear://*/historial/"),
+                    com.google.android.gms.wearable.DataClient.FILTER_PREFIX));
+            for (DataItem it : buf) {
+                String id = it.getUri().getPath().substring("/historial/".length());
+                long v = DataMapItem.fromDataItem(it).getDataMap().getLong("t");
+                if (cloud.uploaded(id, v)) continue;
+                String e = uploadItem(cloud, it);
+                if (e == null) ok++; else { err++; lastError.setLength(0); lastError.append(e); }
+            }
+            buf.release();
+        } catch (Exception e) {
+            err++; lastError.setLength(0); lastError.append(e.getMessage());
+        }
+        return new int[]{ok, err};
+    }
+}

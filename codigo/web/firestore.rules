@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // El historial se puede ver con el enlace; solo la cuenta del dueño (la que conecta la app del móvil) puede escribir.
+    match /partidos/{id} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == "PON_AQUI_TU_EMAIL";
+    }
+  }
+}

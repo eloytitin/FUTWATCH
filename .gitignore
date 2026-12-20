@@ -4,3 +4,7 @@ codigo/build/
 codigo/**/build/
 .gradle/
 local.properties
+firebase.properties
+web-deploy/
+.firebaserc
+.firebase/

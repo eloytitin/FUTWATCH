@@ -42,11 +42,16 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
     private TextView nb, nc, status, summary;
     private String summaryText = "";
     private long summaryTime = 0;
+    private TextView cloudStatus;
+    private LinearLayout cloudBox;
+    private Cloud cloud;
+    private final java.util.concurrent.ExecutorService bg = java.util.concurrent.Executors.newSingleThreadExecutor();
     private SharedPreferences prefs;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         prefs = getSharedPreferences("movil", MODE_PRIVATE);
+        cloud = new Cloud(this);
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(0xFF111111);
         LinearLayout col = new LinearLayout(this);
@@ -79,6 +84,15 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         button(col, "Copiar resumen", 0xFF303030).setOnClickListener(v -> copySummary());
         button(col, "Enviar por WhatsApp", 0xFF2E7D32).setOnClickListener(v -> shareSummary());
 
+        // ---------- historial en la web (Firebase) ----------
+        text(col, " ", 10, 0, false);
+        text(col, "🌐 Historial en la web", 22, 0xFFFFFFFF, true);
+        cloudStatus = text(col, "", 14, 0xFFAAAAAA, false);
+        cloudBox = new LinearLayout(this);
+        cloudBox.setOrientation(LinearLayout.VERTICAL);
+        col.addView(cloudBox);
+        renderCloud();
+
         blanco.setText(prefs.getString("b", ""));
         color.setText(prefs.getString("c", ""));
         TextWatcher w = new TextWatcher() {
@@ -109,6 +123,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
                     for (DataItem it : buf) showMatch(it);
                     buf.release();
                 });
+        syncHistory();
     }
 
     @Override protected void onPause() {
@@ -158,6 +173,61 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
                 : "No pone \"Blanco\" ni \"Color\": lo he puesto todo en Blanco. "
                   + "Mueve a Color los que toquen y pulsa Reenviar.");
         return false;
+    }
+
+    // ---------- historial en Firebase ----------
+    private String webUrl() { return "https://" + BuildConfig.FIREBASE_PROJECT_ID + ".web.app"; }
+
+    private void renderCloud() {
+        cloudBox.removeAllViews();
+        if (!Cloud.configured()) {
+            cloudStatus.setText("Esta versión de la app no tiene los datos de Firebase.");
+            return;
+        }
+        if (!cloud.signedIn()) {
+            cloudStatus.setText("Conecta tu cuenta una vez para que los partidos finalizados en el reloj se guarden solos en la web.");
+            EditText email = box(cloudBox, 0xFF444444);
+            email.setMinLines(1);
+            email.setHint("Email de la cuenta de Firebase");
+            email.setHintTextColor(0xFF777777);
+            email.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+            EditText pass = box(cloudBox, 0xFF444444);
+            pass.setMinLines(1);
+            pass.setHint("Contraseña");
+            pass.setHintTextColor(0xFF777777);
+            pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            button(cloudBox, "Conectar", 0xFF2E7D32).setOnClickListener(v -> {
+                String e = email.getText().toString().trim(), pw = pass.getText().toString();
+                cloudStatus.setText("Conectando…");
+                bg.execute(() -> {
+                    try {
+                        cloud.signIn(e, pw);
+                        runOnUiThread(() -> { renderCloud(); syncHistory(); });
+                    } catch (Exception ex) {
+                        runOnUiThread(() -> cloudStatus.setText("No se pudo conectar: " + ex.getMessage()));
+                    }
+                });
+            });
+            return;
+        }
+        cloudStatus.setText("Conectado como " + cloud.email() + ".\nAl pulsar \"Finalizar partido\" en el reloj, el partido se guarda en la web.");
+        button(cloudBox, "Abrir el historial", 0xFF2E7D32).setOnClickListener(v ->
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(webUrl()))));
+        button(cloudBox, "Subir partidos pendientes", 0xFF303030).setOnClickListener(v -> syncHistory());
+        button(cloudBox, "Desconectar cuenta", 0xFF303030).setOnClickListener(v -> { cloud.signOut(); renderCloud(); });
+    }
+
+    /** Sube lo que el reloj haya finalizado y aún no esté en la web. */
+    private void syncHistory() {
+        if (!Cloud.configured() || !cloud.signedIn()) return;
+        bg.execute(() -> {
+            StringBuilder err = new StringBuilder();
+            int[] r = HistoryListener.uploadPending(this, err);
+            runOnUiThread(() -> {
+                if (r[0] > 0) Toast.makeText(this, r[0] + " partido(s) subidos a la web", Toast.LENGTH_SHORT).show();
+                if (r[1] > 0) cloudStatus.setText("No se pudo subir algún partido: " + err + "\nSe reintentará al abrir la app.");
+            });
+        });
     }
 
     // ---------- resumen que manda el reloj ----------

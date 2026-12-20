@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goles Futsal · Historial</title>
+<style>
+  :root { --bg:#111; --card:#1c1c1c; --line:#333; --txt:#eee; --dim:#aaa; --green:#2e7d32; --orange:#e65100; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--txt); }
+  main { max-width:640px; margin:auto; padding:16px; }
+  h1 { font-size:22px; margin:4px 0 12px; }
+  .cal { background:var(--card); border-radius:14px; padding:12px; }
+  .cal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .cal-head b { font-size:18px; text-transform:capitalize; }
+  .cal-head button { background:#303030; color:#fff; border:0; border-radius:20px; width:40px; height:40px; font-size:18px; }
+  .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .dow { text-align:center; color:var(--dim); font-size:12px; padding:4px 0; }
+  .day { aspect-ratio:1; border-radius:10px; border:0; background:transparent; color:var(--txt); font-size:15px;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  .day.empty { visibility:hidden; }
+  .day.has { background:var(--green); font-weight:700; cursor:pointer; }
+  .day.has small { font-size:11px; font-weight:400; }
+  .day.today { outline:2px solid #666; }
+  .day.sel { outline:3px solid #fff; }
+  .match { background:var(--card); border-radius:14px; padding:14px; margin-top:14px; }
+  .score { font-size:22px; font-weight:700; }
+  .when { color:var(--dim); font-size:14px; margin:2px 0 10px; }
+  .teams { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .teams h3 { margin:0 0 4px; font-size:15px; }
+  .teams ul, .goals { margin:0; padding-left:18px; }
+  .white { color:#fff; } .orange { color:#ffa040; }
+  h4 { margin:14px 0 4px; font-size:15px; }
+  .goals li { margin:2px 0; }
+  .stats td { padding:2px 10px 2px 0; }
+  button.copy { margin-top:12px; width:100%; padding:12px; border:0; border-radius:24px; background:#303030; color:#fff; font-size:16px; font-weight:700; }
+  .msg { color:var(--dim); margin-top:14px; }
+  .list { margin-top:18px; }
+  .list button { display:block; width:100%; text-align:left; background:var(--card); color:var(--txt); border:0;
+                 border-radius:10px; padding:10px 12px; margin-top:6px; font-size:15px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>⚽ Goles Futsal · Historial</h1>
+  <section class="cal">
+    <div class="cal-head">
+      <button id="prev" aria-label="Mes anterior">◀</button>
+      <b id="month"></b>
+      <button id="next" aria-label="Mes siguiente">▶</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <div id="detail"></div>
+  <div class="list" id="list"></div>
+</main>
+<script src="config.js"></script>
+<script>
+"use strict";
+const cfg = window.FUTSAL_CONFIG;
+const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+let matches = [];          // {id, start, fecha, b, c, data, resumen}
+let view = new Date(); view.setDate(1);
+let selected = null;       // "yyyy-mm-dd"
+
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function val(f) { if (!f) return null; return f.stringValue ?? f.integerValue ?? null; }
+
+async function load() {
+  const url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(cfg.projectId)
+            + "/databases/(default)/documents:runQuery?key=" + encodeURIComponent(cfg.apiKey);
+  const body = { structuredQuery: { from: [{ collectionId: "partidos" }],
+                 orderBy: [{ field: { fieldPath: "start" }, direction: "DESCENDING" }] } };
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error("Firestore respondió " + r.status);
+  const rows = await r.json();
+  matches = rows.filter(x => x.document).map(x => {
+    const f = x.document.fields;
+    let data = {};
+    try { data = JSON.parse(val(f.datos) || "{}"); } catch (e) { }
+    return { id: x.document.name.split("/").pop(), start: Number(val(f.start)), fecha: val(f.fecha),
+             b: Number(val(f.blanco)), c: Number(val(f.color)), data, resumen: val(f.resumen) || "" };
+  });
+}
+
+function byDay() {
+  const m = {};
+  for (const x of matches) (m[x.fecha] = m[x.fecha] || []).push(x);
+  return m;
+}
+
+function drawCalendar() {
+  const days = byDay();
+  $("month").textContent = MONTHS[view.getMonth()] + " " + view.getFullYear();
+  const g = $("grid"); g.replaceChildren();
+  for (const d of ["L","M","X","J","V","S","D"]) g.append(el("div", "dow", d));
+  const first = (view.getDay() + 6) % 7;     // lunes = 0
+  for (let i = 0; i < first; i++) g.append(el("div", "day empty"));
+  const total = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+  const today = ymd(new Date());
+  for (let n = 1; n <= total; n++) {
+    const key = ymd(new Date(view.getFullYear(), view.getMonth(), n));
+    const list = days[key];
+    const b = el("button", "day");
+    b.append(el("span", null, String(n)));
+    if (key === today) b.classList.add("today");
+    if (list) {
+      b.classList.add("has");
+      b.append(el("small", null, list.length === 1 ? list[0].b + "-" + list[0].c : list.length + " partidos"));
+      b.addEventListener("click", () => { selected = key; drawCalendar(); drawDetail(); });
+    } else b.disabled = true;
+    if (key === selected) b.classList.add("sel");
+    g.append(b);
+  }
+}
+
+function drawDetail() {
+  const box = $("detail"); box.replaceChildren();
+  const list = (byDay()[selected] || []).slice().sort((a, b) => a.start - b.start);
+  for (const m of list) box.append(matchCard(m));
+  if (list.length) box.firstChild.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function matchCard(m) {
+  const d = m.data, goals = d.goals || [];
+  const card = el("section", "match");
+  card.append(el("div", "score", "Blanco " + m.b + " - " + m.c + " Color"));
+  const when = new Date(m.start);
+  card.append(el("div", "when", when.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+      + " · " + when.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })));
+
+  const teams = el("div", "teams");
+  for (const [k, name, cls] of [["b", "⚪ Blanco", "white"], ["c", "🟠 Color", "orange"]]) {
+    const col = el("div");
+    col.append(el("h3", cls, name));
+    const ul = el("ul");
+    for (const p of d[k] || []) ul.append(el("li", null, p));
+    col.append(ul);
+    teams.append(col);
+  }
+  card.append(teams);
+
+  card.append(el("h4", null, "Goles"));
+  if (!goals.length) card.append(el("div", "when", "Sin goles"));
+  const ol = el("ul", "goals");
+  let sb = 0, sc = 0;
+  for (const g of goals) {
+    if (g.t === "B") sb++; else sc++;
+    const li = el("li", g.t === "B" ? "white" : "orange",
+      g.m + "' " + g.s + (g.a ? " (asist. " + g.a + ")" : "") + " · " + sb + "-" + sc);
+    ol.append(li);
+  }
+  card.append(ol);
+
+  const st = {};
+  for (const g of goals) {
+    (st[g.s] = st[g.s] || { t: g.t, g: 0, a: 0 }).g++;
+    if (g.a) (st[g.a] = st[g.a] || { t: g.t, g: 0, a: 0 }).a++;
+  }
+  const rows = Object.entries(st).sort((x, y) => y[1].g - x[1].g || y[1].a - x[1].a);
+  if (rows.length) {
+    card.append(el("h4", null, "Goles / asistencias"));
+    const t = el("table", "stats");
+    for (const [n, s] of rows) {
+      const tr = el("tr", s.t === "B" ? "white" : "orange");
+      tr.append(el("td", null, n), el("td", null, s.g + " / " + s.a));
+      t.append(tr);
+    }
+    card.append(t);
+  }
+
+  if (m.resumen) {
+    const b = el("button", "copy", "📋 Copiar resumen para WhatsApp");
+    b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(m.resumen); b.textContent = "✅ Copiado"; }
+      catch (e) { b.textContent = "No se pudo copiar"; }
+      setTimeout(() => b.textContent = "📋 Copiar resumen para WhatsApp", 2000);
+    });
+    card.append(b);
+  }
+  return card;
+}
+
+function drawList() {
+  const box = $("list"); box.replaceChildren();
+  if (!matches.length) { box.append(el("div", "msg", "Todavía no hay partidos guardados.")); return; }
+  box.append(el("h4", null, "Últimos partidos"));
+  for (const m of matches.slice(0, 10)) {
+    const d = new Date(m.start);
+    const b = el("button", null, d.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" })
+      + " · Blanco " + m.b + " - " + m.c + " Color");
+    b.addEventListener("click", () => { view = new Date(d.getFullYear(), d.getMonth(), 1); selected = m.fecha; drawCalendar(); drawDetail(); });
+    box.append(b);
+  }
+}
+
+$("prev").addEventListener("click", () => { view.setMonth(view.getMonth() - 1); drawCalendar(); });
+$("next").addEventListener("click", () => { view.setMonth(view.getMonth() + 1); drawCalendar(); });
+
+load().then(() => {
+  if (matches.length) {       // abrir en el mes del último partido
+    const d = new Date(matches[0].start);
+    view = new Date(d.getFullYear(), d.getMonth(), 1);
+  }
+  drawCalendar(); drawList();
+}).catch(e => {
+  drawCalendar();
+  $("list").replaceChildren(el("div", "msg", "No se pudo cargar el historial: " + e.message));
+});
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- para abrir WhatsApp directamente al compartir el resumen -->
     <queries><package android:name="com.whatsapp" /></queries>
+    <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="Goles Futsal" android:icon="@drawable/ic_launcher"
         android:theme="@android:style/Theme.DeviceDefault" android:allowBackup="true">
         <activity android:name=".PhoneActivity" android:exported="true" android:launchMode="singleTask"
@@ -17,5 +18,12 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <!-- partidos finalizados en el reloj: se suben a Firebase aunque la app esté cerrada -->
+        <service android:name=".HistoryListener" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/historial" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
