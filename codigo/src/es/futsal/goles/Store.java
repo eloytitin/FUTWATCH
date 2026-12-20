@@ -1,0 +1,117 @@
+package es.futsal.goles;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Guarda plantilla, equipos y goles en el reloj (sobrevive a cerrar la app). */
+final class Store {
+    static final String BLANCO = "B";
+    static final String COLOR = "C";
+
+    private final SharedPreferences p;
+
+    Store(Context c) { p = c.getSharedPreferences("goles", Context.MODE_PRIVATE); }
+
+    // ---------- listas de nombres ----------
+    private List<String> list(String key) {
+        List<String> out = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(p.getString(key, "[]"));
+            for (int i = 0; i < a.length(); i++) out.add(a.getString(i));
+        } catch (JSONException ignored) { }
+        return out;
+    }
+    private void putList(String key, List<String> l) {
+        p.edit().putString(key, new JSONArray(l).toString()).apply();
+    }
+
+    List<String> roster() { return list("roster"); }
+    List<String> team(String t) { return list(BLANCO.equals(t) ? "blanco" : "color"); }
+
+    /** null = sin equipo */
+    String teamOf(String name) {
+        if (team(BLANCO).contains(name)) return BLANCO;
+        if (team(COLOR).contains(name)) return COLOR;
+        return null;
+    }
+
+    void setTeam(String name, String t) {
+        List<String> b = team(BLANCO), c = team(COLOR);
+        b.remove(name); c.remove(name);
+        if (BLANCO.equals(t)) b.add(name);
+        if (COLOR.equals(t)) c.add(name);
+        putList("blanco", b); putList("color", c);
+    }
+
+    void addPlayer(String name, String t) {
+        List<String> r = roster();
+        if (!r.contains(name)) { r.add(name); putList("roster", r); }
+        if (t != null) setTeam(name, t);
+    }
+
+    void removePlayer(String name) {
+        setTeam(name, null);
+        List<String> r = roster(); r.remove(name); putList("roster", r);
+    }
+
+    void clearTeams() { putList("blanco", new ArrayList<>()); putList("color", new ArrayList<>()); }
+
+    // ---------- partido ----------
+    long start() { return p.getLong("start", 0); }
+
+    void newMatch() {
+        p.edit().putString("goals", "[]").putLong("start", System.currentTimeMillis()).apply();
+    }
+
+    JSONArray goals() {
+        try { return new JSONArray(p.getString("goals", "[]")); }
+        catch (JSONException e) { return new JSONArray(); }
+    }
+
+    int minuteNow() {
+        long s = start();
+        if (s == 0) return 0;
+        return (int) ((System.currentTimeMillis() - s) / 60000L) + 1;
+    }
+
+    void addGoal(String t, String scorer, String assist) {
+        JSONArray g = goals();
+        try {
+            JSONObject o = new JSONObject();
+            o.put("t", t);
+            o.put("s", scorer);
+            o.put("a", assist == null ? "" : assist);
+            o.put("m", minuteNow());
+            g.put(o);
+        } catch (JSONException ignored) { }
+        if (start() == 0) p.edit().putLong("start", System.currentTimeMillis()).apply();
+        p.edit().putString("goals", g.toString()).apply();
+    }
+
+    /** Borra el último gol y lo devuelve (o null si no hay). */
+    JSONObject undo() {
+        JSONArray g = goals();
+        if (g.length() == 0) return null;
+        JSONObject last = g.optJSONObject(g.length() - 1);
+        g.remove(g.length() - 1);
+        p.edit().putString("goals", g.toString()).apply();
+        return last;
+    }
+
+    JSONObject lastGoal() {
+        JSONArray g = goals();
+        return g.length() == 0 ? null : g.optJSONObject(g.length() - 1);
+    }
+
+    int score(String t) {
+        JSONArray g = goals();
+        int n = 0;
+        for (int i = 0; i < g.length(); i++) if (t.equals(g.optJSONObject(i).optString("t"))) n++;
+        return n;
+    }
+}
