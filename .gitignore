@@ -1,3 +1,6 @@
 keystore/
 *.jks
 codigo/build/
+codigo/**/build/
+.gradle/
+local.properties

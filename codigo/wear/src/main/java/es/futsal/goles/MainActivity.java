@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
         super.onResume();
         undoArmed = false;
         render();
+        Sync.push(this);   // el móvil siempre tiene el partido al día
     }
 
     private void render() {

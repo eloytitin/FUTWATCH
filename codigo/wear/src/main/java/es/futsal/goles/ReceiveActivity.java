@@ -125,9 +125,7 @@ public class ReceiveActivity extends Activity {
     }
 
     private void received(List<String> blanco, List<String> color) {
-        store.clearTeams();
-        for (String p : blanco) store.addPlayer(p, Store.BLANCO);
-        for (String p : color) store.addPlayer(p, Store.COLOR);
+        PhoneListener.apply(store, blanco, color);
         Vibrator vib = getSystemService(Vibrator.class);
         if (vib != null) vib.vibrate(VibrationEffect.createOneShot(250, VibrationEffect.DEFAULT_AMPLITUDE));
         Toast.makeText(this, "Equipos cargados: Blanco " + blanco.size() + " · Color " + color.size(),

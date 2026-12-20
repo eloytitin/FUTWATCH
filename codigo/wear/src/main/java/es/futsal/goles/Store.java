@@ -14,8 +14,21 @@ final class Store {
     static final String COLOR = "C";
 
     private final SharedPreferences p;
+    private final Context ctx;
+    private final boolean sync;
 
-    Store(Context c) { p = c.getSharedPreferences("goles", Context.MODE_PRIVATE); }
+    Store(Context c) { this(c, true); }
+    /** sync=false: no avisar al móvil de los cambios (lo usa el propio Sync para leer). */
+    Store(Context c, boolean sync) {
+        ctx = c;
+        this.sync = sync;
+        p = c.getSharedPreferences("goles", Context.MODE_PRIVATE);
+    }
+    private void changed() { if (sync) Sync.push(ctx); }
+
+    /** Avisa cuando cambian los datos (p. ej. llegan equipos del móvil con la pantalla abierta). */
+    void listen(SharedPreferences.OnSharedPreferenceChangeListener l) { p.registerOnSharedPreferenceChangeListener(l); }
+    void unlisten(SharedPreferences.OnSharedPreferenceChangeListener l) { p.unregisterOnSharedPreferenceChangeListener(l); }
 
     // ---------- listas de nombres ----------
     private List<String> list(String key) {
@@ -28,6 +41,7 @@ final class Store {
     }
     private void putList(String key, List<String> l) {
         p.edit().putString(key, new JSONArray(l).toString()).apply();
+        changed();
     }
 
     List<String> roster() { return list("roster"); }
@@ -66,6 +80,7 @@ final class Store {
 
     void newMatch() {
         p.edit().putString("goals", "[]").putLong("start", System.currentTimeMillis()).apply();
+        changed();
     }
 
     JSONArray goals() {
@@ -91,6 +106,7 @@ final class Store {
         } catch (JSONException ignored) { }
         if (start() == 0) p.edit().putLong("start", System.currentTimeMillis()).apply();
         p.edit().putString("goals", g.toString()).apply();
+        changed();
     }
 
     /** Borra el último gol y lo devuelve (o null si no hay). */
@@ -100,6 +116,7 @@ final class Store {
         JSONObject last = g.optJSONObject(g.length() - 1);
         g.remove(g.length() - 1);
         p.edit().putString("goals", g.toString()).apply();
+        changed();
         return last;
     }
 

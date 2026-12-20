@@ -17,7 +17,12 @@ public class TeamsActivity extends Activity {
     private boolean newArmed = false;
 
     @Override protected void onCreate(Bundle b) { super.onCreate(b); store = new Store(this); }
-    @Override protected void onResume() { super.onResume(); newArmed = false; render(); }
+    // los equipos pueden llegar desde el móvil mientras esta pantalla está abierta
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener changed = (sp, key) -> {
+        if ("blanco".equals(key) || "color".equals(key) || "roster".equals(key)) render();
+    };
+    @Override protected void onResume() { super.onResume(); newArmed = false; store.listen(changed); render(); }
+    @Override protected void onPause() { super.onPause(); store.unlisten(changed); }
 
     private void render() {
         LinearLayout col = Ui.screen(this);
@@ -25,7 +30,8 @@ public class TeamsActivity extends Activity {
         Ui.text(col, "Blanco " + store.team(Store.BLANCO).size() + " · Color " + store.team(Store.COLOR).size(),
                 12, 0xFFAAAAAA, false);
 
-        Ui.button(col, "📲 Cargar desde el móvil", Ui.GREEN_BG, 0xFFFFFFFF, 48)
+        Ui.text(col, "Envíalos desde la app del móvil\no por Wi-Fi:", 11, 0xFFAAAAAA, false);
+        Ui.button(col, "📲 Cargar por Wi-Fi", Ui.GREEN_BG, 0xFFFFFFFF, 48)
                 .setOnClickListener(v -> startActivity(new Intent(this, ReceiveActivity.class)));
         Ui.button(col, "+ Añadir a Blanco", Ui.WHITE_BG, Ui.WHITE_FG, 44).setOnClickListener(v -> add(Store.BLANCO));
         Ui.button(col, "+ Añadir a Color", Ui.COLOR_BG, Ui.COLOR_FG, 44).setOnClickListener(v -> add(Store.COLOR));

@@ -10,7 +10,9 @@ final class Names {
         if (s == null) return out;
         for (String part : s.split("\\s*(?:[,;\\n]|\\s+y\\s+)\\s*")) {
             // quita numeración o viñetas de listas pegadas: "1. Juan", "2) Pedro", "- Luis", "• Ana"
-            String n = part.replaceFirst("^[\\s\\d.)\\-*•·]+", "").trim().replaceAll("\\s+", " ");
+            // y emojis o símbolos sueltos: "Juan ⚽", "⚪ Pedro"
+            String n = part.replaceAll("[\\p{So}\\p{Sk}\\uFE0F\\u200D]", " ")
+                    .replaceFirst("^[\\s\\d.)\\-*•·]+", "").trim().replaceAll("\\s+", " ");
             if (n.isEmpty()) continue;
             n = n.substring(0, 1).toUpperCase() + n.substring(1);
             if (!out.contains(n)) out.add(n);
