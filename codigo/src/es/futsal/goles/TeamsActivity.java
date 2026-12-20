@@ -25,6 +25,8 @@ public class TeamsActivity extends Activity {
         Ui.text(col, "Blanco " + store.team(Store.BLANCO).size() + " · Color " + store.team(Store.COLOR).size(),
                 12, 0xFFAAAAAA, false);
 
+        Ui.button(col, "📲 Cargar desde el móvil", Ui.GREEN_BG, 0xFFFFFFFF, 48)
+                .setOnClickListener(v -> startActivity(new Intent(this, ReceiveActivity.class)));
         Ui.button(col, "+ Añadir a Blanco", Ui.WHITE_BG, Ui.WHITE_FG, 44).setOnClickListener(v -> add(Store.BLANCO));
         Ui.button(col, "+ Añadir a Color", Ui.COLOR_BG, Ui.COLOR_FG, 44).setOnClickListener(v -> add(Store.COLOR));
 
