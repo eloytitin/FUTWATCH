@@ -242,10 +242,28 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         long t = m.getLong("t");
         if (t < summaryTime) return;   // nos quedamos con el más reciente
         try {
-            summaryText = Summary.text(new JSONObject(m.getString("json", "{}")));
+            JSONObject match = new JSONObject(m.getString("json", "{}"));
+            summaryText = Summary.text(match);
             summaryTime = t;
             summary.setText(summaryText);
+            if (match.optBoolean("finished")) clearAfterMatch(match.optLong("start"), match.optLong("end"));
         } catch (Exception ignored) { }
+    }
+
+    /**
+     * Partido finalizado en el reloj: vacía las cajas de equipos (una vez por partido) para que el próximo
+     * empiece limpio. El reloj también vacía sus equipos al finalizar.
+     */
+    private void clearAfterMatch(long start, long end) {
+        String key = String.valueOf(start);
+        if (key.equals(prefs.getString("clearedFor", ""))) return;
+        // si ya se han enviado equipos nuevos después de acabar el partido, no tocarlos
+        if (end != 0 && prefs.getLong("sentAt", 0) > end) return;
+        prefs.edit().putString("clearedFor", key).putString("b", "").putString("c", "").apply();
+        blanco.setText("");
+        color.setText("");
+        status.setTextColor(0xFF81C784);
+        status.setText("Partido finalizado ✓. Pega aquí la lista del próximo partido.");
     }
 
     private void copySummary() {
@@ -272,7 +290,8 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
     private void send() {
         List<String> b = Names.split(blanco.getText().toString());
         List<String> c = Names.split(color.getText().toString());
-        prefs.edit().putString("b", blanco.getText().toString()).putString("c", color.getText().toString()).apply();
+        prefs.edit().putString("b", blanco.getText().toString()).putString("c", color.getText().toString())
+                .putLong("sentAt", System.currentTimeMillis()).apply();
         byte[] data;
         try {
             JSONObject o = new JSONObject();

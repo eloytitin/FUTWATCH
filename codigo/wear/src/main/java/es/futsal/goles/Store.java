@@ -78,11 +78,24 @@ final class Store {
     // ---------- partido ----------
     long start() { return p.getLong("start", 0); }
 
-    void newMatch() {
-        p.edit().putString("goals", "[]").putLong("start", System.currentTimeMillis())
+    void newMatch() { newMatch(true); }
+
+    /** startNow=false: partido preparado; el minuto empieza con el primer gol o el cronómetro del portero. */
+    void newMatch(boolean startNow) {
+        p.edit().putString("goals", "[]").putLong("start", startNow ? System.currentTimeMillis() : 0)
                 .putBoolean("finished", false).putLong("end", 0).apply();
         changed();
     }
+
+    /** Marca el inicio del partido si aún no tenía hora (p. ej. al arrancar el cronómetro del portero). */
+    void markStarted() {
+        if (start() == 0 && !finished()) { p.edit().putLong("start", System.currentTimeMillis()).apply(); changed(); }
+    }
+
+    /** Hay partido en juego (empezado o con goles) y no se ha finalizado. */
+    boolean inProgress() { return !finished() && (start() != 0 || goals().length() > 0); }
+
+    boolean hasTeams() { return !team(BLANCO).isEmpty() || !team(COLOR).isEmpty(); }
 
     JSONArray goals() {
         try { return new JSONArray(p.getString("goals", "[]")); }
@@ -110,6 +123,17 @@ final class Store {
         changed();
     }
 
+    /** Pone (o quita, con null) la asistencia del último gol si es de ese goleador. */
+    void setLastAssist(String scorer, String assist) {
+        JSONArray g = goals();
+        if (g.length() == 0) return;
+        JSONObject last = g.optJSONObject(g.length() - 1);
+        if (!scorer.equals(last.optString("s"))) return;
+        try { last.put("a", assist == null ? "" : assist); } catch (JSONException ignored) { }
+        p.edit().putString("goals", g.toString()).apply();
+        changed();
+    }
+
     /** Borra el último gol y lo devuelve (o null si no hay). */
     JSONObject undo() {
         JSONArray g = goals();
@@ -128,8 +152,15 @@ final class Store {
 
     boolean finished() { return p.getBoolean("finished", false); }
 
-    /** Día, equipos y goles del partido actual. */
+    /** Día, equipos y goles del partido actual (si está finalizado, tal y como se cerró). */
     JSONObject matchJson() {
+        if (finished()) {
+            try { return new JSONObject(p.getString("last", "")); } catch (JSONException ignored) { }
+        }
+        return liveJson();
+    }
+
+    private JSONObject liveJson() {
         JSONObject o = new JSONObject();
         try {
             long st = start();
@@ -142,14 +173,30 @@ final class Store {
         return o;
     }
 
-    /** Marca el partido como terminado y devuelve sus datos para el historial. */
+    /**
+     * Marca el partido como terminado y devuelve sus datos para el historial. Guarda una copia del partido
+     * y vacía los equipos, para que el siguiente partido empiece sin los jugadores de este.
+     */
     JSONObject finish() {
         long now = System.currentTimeMillis();
-        SharedPreferences.Editor e = p.edit().putBoolean("finished", true).putLong("end", now);
+        SharedPreferences.Editor e = p.edit().putLong("end", now);
         if (start() == 0) e.putLong("start", now);
-        e.apply();
+        e.commit();
+        JSONObject match = liveJson();
+        p.edit().putString("last", match.toString()).putBoolean("finished", true)
+                .putString("blanco", "[]").putString("color", "[]").apply();
         changed();
-        return matchJson();
+        return match;
+    }
+
+    /** Deshace "Finalizar": vuelve a poner los equipos del partido y sigue sumando goles. */
+    void resume() {
+        JSONObject last;
+        try { last = new JSONObject(p.getString("last", "")); } catch (JSONException ex) { return; }
+        JSONArray b = last.optJSONArray("b"), c = last.optJSONArray("c");
+        p.edit().putString("blanco", b == null ? "[]" : b.toString()).putString("color", c == null ? "[]" : c.toString())
+                .putBoolean("finished", false).putLong("end", 0).apply();
+        changed();
     }
 
     int score(String t) {

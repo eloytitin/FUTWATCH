@@ -30,9 +30,13 @@ public class PhoneListener extends WearableListenerService {
         return out;
     }
 
-    /** Sustituye los equipos actuales (mismo comportamiento que la web por Wi-Fi). */
+    /**
+     * Sustituye los equipos actuales (mismo comportamiento que la web por Wi-Fi). Si el partido anterior
+     * ya estaba finalizado, deja preparado uno nuevo a 0-0 con estos equipos.
+     */
     static void apply(Store store, List<String> blanco, List<String> color) {
         color.removeAll(blanco);
+        if (store.finished()) store.newMatch(false);
         store.clearTeams();
         for (String p : blanco) store.addPlayer(p, Store.BLANCO);
         for (String p : color) store.addPlayer(p, Store.COLOR);

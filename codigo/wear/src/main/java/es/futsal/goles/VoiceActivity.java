@@ -6,8 +6,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -115,10 +113,8 @@ public class VoiceActivity extends Activity {
         Ui.text(col, r.assist == null ? "sin asistencia" : "asist. " + r.assist, 15, 0xFFDDDDDD, false);
         Ui.button(col, "✓ Guardar", Ui.GREEN_BG, 0xFFFFFFFF, 56).setOnClickListener(v -> {
             store.addGoal(r.team, r.scorer, r.assist);
-            Vibrator vib = getSystemService(Vibrator.class);
-            if (vib != null) vib.vibrate(VibrationEffect.createOneShot(150, VibrationEffect.DEFAULT_AMPLITUDE));
-            Toast.makeText(this, "¡Gol de " + r.scorer + "! " + store.score(Store.BLANCO) + "-" + store.score(Store.COLOR),
-                    Toast.LENGTH_SHORT).show();
+            Ui.goalVibe(this, r.team);
+            ConfirmActivity.show(this, r.team, r.scorer, r.assist);
             finish();
         });
         Ui.button(col, "🎤 Repetir", Ui.GREY_BG, 0xFFFFFFFF, 44).setOnClickListener(v -> listen());
@@ -132,6 +128,10 @@ public class VoiceActivity extends Activity {
         if (heard != null) Ui.text(col, "\"" + heard + "\"", 12, 0xFF999999, false);
         Ui.button(col, "🎤 Repetir", Ui.GREEN_BG, 0xFFFFFFFF, 52).setOnClickListener(v -> listen());
         if (team != null) Ui.button(col, "Elegir a mano", Ui.GREY_BG, 0xFFFFFFFF, 44).setOnClickListener(v -> manual(team));
+        else {
+            Ui.button(col, "Gol Blanco a mano", Ui.WHITE_BG, Ui.WHITE_FG, 44).setOnClickListener(v -> manual(Store.BLANCO));
+            Ui.button(col, "Gol Color a mano", Ui.COLOR_BG, Ui.COLOR_FG, 44).setOnClickListener(v -> manual(Store.COLOR));
+        }
         Ui.button(col, "Cancelar", Ui.RED_BG, 0xFFFFFFFF, 44).setOnClickListener(v -> finish());
     }
 

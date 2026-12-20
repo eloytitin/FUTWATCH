@@ -134,6 +134,7 @@ final class TeamServer {
             + ".chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}"
             + ".chips button{font-size:14px;padding:6px 10px;border-radius:16px;border:0;background:#303030;color:#ddd}"
             + ".n{color:#aaa;font-size:13px;margin-top:4px}"
+            + ".hint{width:100%;color:#888;font-size:12px}"
             + "button.go{width:100%;margin-top:20px;font-size:19px;font-weight:700;padding:16px;border:0;border-radius:28px;background:#2e7d32;color:#fff}"
             + "ul{padding-left:20px}</style>";
 
@@ -160,8 +161,10 @@ final class TeamServer {
                 + "function draw(){['b','c'].forEach(function(k){var t=document.getElementById(k=='b'?'blanco':'color');"
                 + "var n=names(t).length;document.getElementById('n'+k).textContent=n+(n==1?' jugador':' jugadores');"
                 + "var used=names(document.getElementById('blanco')).concat(names(document.getElementById('color')));"
-                + "var box=document.getElementById('k'+k);box.innerHTML='';"
+                + "var box=document.getElementById('k'+k);box.innerHTML='';var first=true;"
                 + "known.forEach(function(p){if(used.indexOf(p.toLowerCase())>=0)return;"
+                + "if(first){first=false;var l=document.createElement('span');l.className='hint';"
+                + "l.textContent='Jugadores de otros días (toca para añadir):';box.appendChild(l)}"
                 + "var bt=document.createElement('button');bt.type='button';bt.textContent='+ '+p;"
                 + "bt.addEventListener('click',function(){t.value=t.value.replace(/\\s*$/,'')+(t.value.trim()?'\\n':'')+p;draw()});"
                 + "box.appendChild(bt)})})}"
