@@ -1,0 +1,53 @@
+package es.futsal.goles;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import org.json.JSONObject;
+
+/** Copia en el móvil de los partidos finalizados en el reloj (para la pestaña Historial, sin internet). */
+final class History {
+    static final Locale ES = Locale.forLanguageTag("es-ES");
+
+    private History() { }
+
+    private static SharedPreferences p(Context c) { return c.getSharedPreferences("historial", Context.MODE_PRIVATE); }
+
+    /** Guarda o sustituye un partido (id = hora de inicio, como en el reloj y en la web). */
+    static void save(Context c, String id, long version, String json) {
+        SharedPreferences p = p(c);
+        if (p.getLong("v_" + id, -1) > version) return;
+        p.edit().putString("m_" + id, json).putLong("v_" + id, version).apply();
+    }
+
+    /** Partidos guardados, del más reciente al más antiguo. Cada uno lleva su "id" y "version". */
+    static List<JSONObject> list(Context c) {
+        List<JSONObject> out = new ArrayList<>();
+        SharedPreferences p = p(c);
+        for (Map.Entry<String, ?> e : p.getAll().entrySet()) {
+            if (!e.getKey().startsWith("m_")) continue;
+            try {
+                String id = e.getKey().substring(2);
+                JSONObject o = new JSONObject((String) e.getValue());
+                o.put("id", id);
+                o.put("version", p.getLong("v_" + id, 0));
+                out.add(o);
+            } catch (Exception ignored) { }
+        }
+        out.sort((a, b) -> Long.compare(b.optLong("start"), a.optLong("start")));
+        return out;
+    }
+
+    /** "Domingo 20 de diciembre de 2026" */
+    static String day(long ms) {
+        String s = new SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", ES).format(new Date(ms));
+        return s.substring(0, 1).toUpperCase(ES) + s.substring(1);
+    }
+
+    static String time(long ms) { return new SimpleDateFormat("HH:mm", ES).format(new Date(ms)); }
+}

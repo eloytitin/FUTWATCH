@@ -15,29 +15,42 @@ import org.json.JSONObject;
 
 /**
  * Cuando el reloj finaliza un partido, llega aquí (aunque la app del móvil esté cerrada)
- * y se sube a Firebase. Lo que no se pueda subir (sin internet) se reintenta al abrir la app.
+ * y se sube a Firebase. También el partido en curso (/partido), para el "En directo" de la web. Lo que no se pueda subir (sin internet) se reintenta al abrir la app.
  */
 public class HistoryListener extends WearableListenerService {
     @Override public void onDataChanged(DataEventBuffer events) {
         Cloud cloud = new Cloud(this);
-        for (DataEvent e : events)
-            if (e.getType() == DataEvent.TYPE_CHANGED) uploadItem(cloud, e.getDataItem());
+        for (DataEvent e : events) {
+            if (e.getType() != DataEvent.TYPE_CHANGED) continue;
+            DataItem it = e.getDataItem();
+            if ("/partido".equals(it.getUri().getPath())) uploadLive(cloud, it);
+            else uploadItem(this, cloud, it);
+        }
+    }
+
+    /** Marcador en directo para la web. Si falla (sin internet), el siguiente cambio lo vuelve a intentar. */
+    static void uploadLive(Cloud cloud, DataItem it) {
+        if (!Cloud.configured() || !cloud.signedIn()) return;
+        DataMap m = DataMapItem.fromDataItem(it).getDataMap();
+        try { cloud.uploadLive(new JSONObject(m.getString("json", "{}")), m.getLong("t")); }
+        catch (Exception ignored) { }
     }
 
     /** Sube un partido si no estaba ya subido. Devuelve un error legible o null. */
-    static String uploadItem(Cloud cloud, DataItem it) {
+    static String uploadItem(Context c, Cloud cloud, DataItem it) {
         String path = it.getUri().getPath();
         if (path == null || !path.startsWith("/historial/")) return null;
-        if (!Cloud.configured() || !cloud.signedIn()) return "Falta conectar la cuenta de Firebase";
         DataMap m = DataMapItem.fromDataItem(it).getDataMap();
         String id = path.substring("/historial/".length());
         long version = m.getLong("t");
+        History.save(c, id, version, m.getString("json", "{}"));   // pestaña Historial del móvil
+        if (!Cloud.configured() || !cloud.signedIn()) return "Falta conectar la cuenta de Firebase";
         if (cloud.uploaded(id, version)) return null;
         try {
             cloud.upload(id, version, new JSONObject(m.getString("json", "{}")));
             return null;
         } catch (Exception ex) {
-            return ex.getMessage();
+            return Cloud.friendly(ex.getMessage());
         }
     }
 
@@ -50,14 +63,17 @@ public class HistoryListener extends WearableListenerService {
                     com.google.android.gms.wearable.DataClient.FILTER_PREFIX));
             for (DataItem it : buf) {
                 String id = it.getUri().getPath().substring("/historial/".length());
-                long v = DataMapItem.fromDataItem(it).getDataMap().getLong("t");
+                DataMap dm = DataMapItem.fromDataItem(it).getDataMap();
+                long v = dm.getLong("t");
+                History.save(c, id, v, dm.getString("json", "{}"));
+                if (!Cloud.configured() || !cloud.signedIn()) continue;
                 if (cloud.uploaded(id, v)) continue;
-                String e = uploadItem(cloud, it);
+                String e = uploadItem(c, cloud, it);
                 if (e == null) ok++; else { err++; lastError.setLength(0); lastError.append(e); }
             }
             buf.release();
         } catch (Exception e) {
-            err++; lastError.setLength(0); lastError.append(e.getMessage());
+            err++; lastError.setLength(0); lastError.append(Cloud.friendly(e.getMessage()));
         }
         return new int[]{ok, err};
     }

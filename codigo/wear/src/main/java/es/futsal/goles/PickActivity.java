@@ -3,12 +3,13 @@ package es.futsal.goles;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
 import android.widget.LinearLayout;
-import android.widget.Toast;
 
-/** Paso 1: elegir goleador. Paso 2 (con extra "scorer"): elegir asistente. */
+/**
+ * Gol con botones, en 2 toques:
+ *  1. elegir goleador: el gol se guarda ya (si cierras aquí, queda sin asistencia);
+ *  2. con extra "scorer": elegir asistente o "Sin asistencia".
+ */
 public class PickActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -18,45 +19,34 @@ public class PickActivity extends Activity {
         LinearLayout col = Ui.screen(this);
 
         if (scorer == null) {
-            Ui.text(col, "Gol " + Ui.name(team) + "\n¿Quién marca?", 16, 0xFFFFFFFF, true);
-            Ui.button(col, "🎤 Dictar", Ui.GREEN_BG, 0xFFFFFFFF, 48).setOnClickListener(v -> {
-                Intent i = new Intent(this, VoiceActivity.class);
-                i.putExtra("team", team);
-                startActivity(i);
+            Ui.text(col, "Gol " + Ui.name(team), 16, Ui.textColor(team), true);
+            Ui.text(col, "¿Quién marca?", 16, Ui.TEXT, true);
+            Ui.playerGrid(col, store.team(team), team, p -> {
+                store.addGoal(team, p, null);
+                Ui.goalVibe(this, team);
+                startActivity(new Intent(this, PickActivity.class).putExtra("team", team).putExtra("scorer", p));
                 finish();
             });
-            for (String p : store.team(team)) {
-                Ui.button(col, p, Ui.bg(team), Ui.fg(team), 48).setOnClickListener(v -> {
-                    Intent i = new Intent(this, PickActivity.class);
-                    i.putExtra("team", team);
-                    i.putExtra("scorer", p);
-                    startActivityForResult(i, 1);
-                });
-            }
+            Ui.button(col, "🎤 Dictar", Ui.GREEN_BG, Ui.TEXT, 48).setOnClickListener(v -> {
+                startActivity(new Intent(this, VoiceActivity.class).putExtra("team", team));
+                finish();
+            });
         } else {
-            Ui.text(col, "Gol de " + scorer + "\n¿Asistencia?", 16, 0xFFFFFFFF, true);
-            Ui.button(col, "Sin asistencia", Ui.GREY_BG, 0xFFFFFFFF, 48)
-                    .setOnClickListener(v -> save(store, team, scorer, null));
-            for (String p : store.team(team)) {
-                if (p.equals(scorer)) continue;
-                Ui.button(col, p, Ui.bg(team), Ui.fg(team), 48)
-                        .setOnClickListener(v -> save(store, team, scorer, p));
-            }
+            int[] sc = store.score();
+            Ui.text(col, "✓ Gol de " + scorer + " guardado · " + sc[0] + "-" + sc[1], 14, Ui.textColor(team), true);
+            Ui.text(col, "¿Quién dio la asistencia?", 16, Ui.TEXT, true);
+            Ui.button(col, "Sin asistencia", Ui.GREY_BG, Ui.TEXT, 52).setOnClickListener(v -> done(team, scorer, null));
+            java.util.List<String> mates = store.team(team);
+            mates.remove(scorer);
+            Ui.playerGrid(col, mates, team, p -> {
+                store.setLastAssist(scorer, p);
+                done(team, scorer, p);
+            });
         }
     }
 
-    private void save(Store store, String team, String scorer, String assist) {
-        store.addGoal(team, scorer, assist);
-        Vibrator vib = getSystemService(Vibrator.class);
-        if (vib != null) vib.vibrate(VibrationEffect.createOneShot(150, VibrationEffect.DEFAULT_AMPLITUDE));
-        Toast.makeText(this, "¡Gol de " + scorer + "! " + store.score(Store.BLANCO) + "-" + store.score(Store.COLOR),
-                Toast.LENGTH_SHORT).show();
-        setResult(RESULT_OK);
+    private void done(String team, String scorer, String assist) {
+        ConfirmActivity.show(this, team, scorer, assist);
         finish();
-    }
-
-    @Override protected void onActivityResult(int req, int res, Intent data) {
-        super.onActivityResult(req, res, data);
-        if (res == RESULT_OK) finish();   // gol guardado: volver al marcador
     }
 }

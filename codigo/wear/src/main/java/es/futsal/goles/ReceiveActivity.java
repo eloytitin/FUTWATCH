@@ -52,7 +52,7 @@ public class ReceiveActivity extends Activity {
         col.addView(qr, lp);
         qr.setVisibility(android.view.View.GONE);
         url = Ui.text(col, "", 13, 0xFF81C784, true);
-        status = Ui.text(col, "Conectando al Wi-Fi…", 12, 0xFFAAAAAA, false);
+        status = Ui.text(col, "Conectando al Wi-Fi…", 14, Ui.TEXT_DIM, false);
 
         server = new TeamServer(new TeamServer.Listener() {
             @Override public List<String> team(String t) { return store.team(t); }
@@ -88,7 +88,7 @@ public class ReceiveActivity extends Activity {
             if (shownIp != null) return;
             status.setText("Sin Wi-Fi todavía.\nConecta el reloj a la misma Wi-Fi que el móvil, "
                     + "o al punto de acceso del móvil.");
-            Ui.button(col, "Ajustes Wi-Fi", Ui.GREY_BG, 0xFFFFFFFF, 44).setOnClickListener(v -> {
+            Ui.button(col, "Ajustes Wi-Fi", Ui.GREY_BG, Ui.TEXT, 48).setOnClickListener(v -> {
                 try {
                     startActivity(new android.content.Intent(
                             "com.google.android.clockwork.settings.connectivity.wifi.ADD_NETWORK_SETTINGS"));

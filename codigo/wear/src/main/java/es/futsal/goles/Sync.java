@@ -32,6 +32,8 @@ final class Sync {
             Wearable.getDataClient(c).putDataItem(req.asPutDataRequest().setUrgent());
         } catch (Exception ignored) { }
         ScoreComplication.refresh(c);
+        ScoreTile.refresh(c);
+        MatchStatus.update(c);
     }
 
     /** Guarda el partido terminado en el historial del móvil (se entrega aunque el móvil esté lejos ahora). */

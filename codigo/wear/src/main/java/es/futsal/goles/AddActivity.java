@@ -15,13 +15,15 @@ public class AddActivity extends Activity {
         String team = getIntent().getStringExtra("team");
         Store store = new Store(this);
         LinearLayout col = Ui.screen(this);
-        Ui.text(col, "Añadir a " + Ui.name(team), 16, 0xFFFFFFFF, true);
-        Ui.text(col, "Varios nombres:\nsepáralos con comas", 11, 0xFFAAAAAA, false);
+        Ui.text(col, "Añadir a " + Ui.name(team), 16, Ui.TEXT, true);
+        Ui.text(col, "Varios nombres:\nsepáralos con comas", 11, Ui.TEXT_DIM, false);
 
         EditText et = new EditText(this);
         et.setHint("Nombres");
-        et.setTextColor(0xFFFFFFFF);
-        et.setHintTextColor(0xFF777777);
+        et.setTextColor(Ui.TEXT);
+        et.setHintTextColor(Ui.TEXT_DIM);
+        et.setTextSize(16);
+        et.setContentDescription("Nombres de los jugadores, separados por comas");
         et.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         et.setImeOptions(EditorInfo.IME_ACTION_DONE);
         col.addView(et, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
@@ -37,6 +39,6 @@ public class AddActivity extends Activity {
             if (id == EditorInfo.IME_ACTION_DONE) { save.run(); return true; }
             return false;
         });
-        Ui.button(col, "Guardar", Ui.GREEN_BG, 0xFFFFFFFF, 48).setOnClickListener(v -> save.run());
+        Ui.button(col, "Guardar", Ui.GREEN_BG, Ui.TEXT, 48).setOnClickListener(v -> save.run());
     }
 }

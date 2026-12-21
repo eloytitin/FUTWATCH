@@ -6,8 +6,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -35,8 +33,8 @@ public class VoiceActivity extends Activity {
 
     private void listen() {
         LinearLayout col = Ui.screen(this);
-        Ui.text(col, "🎤 Escuchando…", 18, 0xFFFFFFFF, true);
-        Ui.text(col, "Di: \"Juan, asistencia de Pedro\"\no \"Juan sin asistencia\"", 12, 0xFFAAAAAA, false);
+        Ui.text(col, "🎤 Escuchando…", 18, Ui.TEXT, true);
+        Ui.text(col, "Di: \"Juan, asistencia de Pedro\"\no \"Juan sin asistencia\"", 12, Ui.TEXT_DIM, false);
 
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
@@ -109,30 +107,32 @@ public class VoiceActivity extends Activity {
 
     private void confirm(Voice.Result r, String heard) {
         LinearLayout col = Ui.screen(this);
-        Ui.text(col, "\"" + heard + "\"", 11, 0xFF999999, false);
-        Ui.text(col, "Gol " + Ui.name(r.team), 14, r.team.equals(Store.BLANCO) ? 0xFFFFFFFF : 0xFFFFA040, true);
-        Ui.text(col, r.scorer, 20, 0xFFFFFFFF, true);
-        Ui.text(col, r.assist == null ? "sin asistencia" : "asist. " + r.assist, 15, 0xFFDDDDDD, false);
-        Ui.button(col, "✓ Guardar", Ui.GREEN_BG, 0xFFFFFFFF, 56).setOnClickListener(v -> {
+        Ui.text(col, "\"" + heard + "\"", 11, Ui.TEXT_DIM, false);
+        Ui.text(col, "Gol " + Ui.name(r.team), 14, Ui.textColor(r.team), true);
+        Ui.text(col, r.scorer, 20, Ui.TEXT, true);
+        Ui.text(col, r.assist == null ? "sin asistencia" : "asist. " + r.assist, 15, Ui.TEXT, false);
+        Ui.button(col, "✓ Guardar", Ui.GREEN_BG, Ui.TEXT, 56).setOnClickListener(v -> {
             store.addGoal(r.team, r.scorer, r.assist);
-            Vibrator vib = getSystemService(Vibrator.class);
-            if (vib != null) vib.vibrate(VibrationEffect.createOneShot(150, VibrationEffect.DEFAULT_AMPLITUDE));
-            Toast.makeText(this, "¡Gol de " + r.scorer + "! " + store.score(Store.BLANCO) + "-" + store.score(Store.COLOR),
-                    Toast.LENGTH_SHORT).show();
+            Ui.goalVibe(this, r.team);
+            ConfirmActivity.show(this, r.team, r.scorer, r.assist);
             finish();
         });
-        Ui.button(col, "🎤 Repetir", Ui.GREY_BG, 0xFFFFFFFF, 44).setOnClickListener(v -> listen());
-        Ui.button(col, "Elegir a mano", Ui.GREY_BG, 0xFFFFFFFF, 44).setOnClickListener(v -> manual(r.team));
-        Ui.button(col, "Cancelar", Ui.RED_BG, 0xFFFFFFFF, 44).setOnClickListener(v -> finish());
+        Ui.button(col, "🎤 Repetir", Ui.GREY_BG, Ui.TEXT, 48).setOnClickListener(v -> listen());
+        Ui.button(col, "Elegir a mano", Ui.GREY_BG, Ui.TEXT, 48).setOnClickListener(v -> manual(r.team));
+        Ui.button(col, "Cancelar", Ui.GREY_BG, Ui.TEXT, 48).setOnClickListener(v -> finish());
     }
 
     private void showFail(String heard) {
         LinearLayout col = Ui.screen(this);
-        Ui.text(col, "No te he entendido", 16, 0xFFFFFFFF, true);
-        if (heard != null) Ui.text(col, "\"" + heard + "\"", 12, 0xFF999999, false);
-        Ui.button(col, "🎤 Repetir", Ui.GREEN_BG, 0xFFFFFFFF, 52).setOnClickListener(v -> listen());
-        if (team != null) Ui.button(col, "Elegir a mano", Ui.GREY_BG, 0xFFFFFFFF, 44).setOnClickListener(v -> manual(team));
-        Ui.button(col, "Cancelar", Ui.RED_BG, 0xFFFFFFFF, 44).setOnClickListener(v -> finish());
+        Ui.text(col, "No te he entendido", 16, Ui.TEXT, true);
+        if (heard != null) Ui.text(col, "\"" + heard + "\"", 12, Ui.TEXT_DIM, false);
+        Ui.button(col, "🎤 Repetir", Ui.GREEN_BG, Ui.TEXT, 52).setOnClickListener(v -> listen());
+        if (team != null) Ui.button(col, "Elegir a mano", Ui.GREY_BG, Ui.TEXT, 48).setOnClickListener(v -> manual(team));
+        else {
+            Ui.button(col, "Gol Blanco a mano", Ui.WHITE_BG, Ui.WHITE_FG, 48).setOnClickListener(v -> manual(Store.BLANCO));
+            Ui.button(col, "Gol Color a mano", Ui.COLOR_BG, Ui.COLOR_FG, 48).setOnClickListener(v -> manual(Store.COLOR));
+        }
+        Ui.button(col, "Cancelar", Ui.RED_BG, Ui.TEXT, 48).setOnClickListener(v -> finish());
     }
 
     private void manual(String t) {

@@ -29,6 +29,7 @@
         <activity android:name=".TeamsActivity" android:exported="false" />
         <activity android:name=".VoiceActivity" android:exported="false" />
         <activity android:name=".ReceiveActivity" android:exported="false" />
+        <activity android:name=".ConfirmActivity" android:exported="false" android:noHistory="true" />
         <service android:name=".GoalkeeperTimer" android:exported="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
@@ -44,6 +45,14 @@
                 android:value="SHORT_TEXT,MONOCHROMATIC_IMAGE,SMALL_IMAGE" />
             <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
                 android:value="0" />
+        </service>
+        <service android:name=".ScoreTile" android:exported="true" android:label="Goles Futsal"
+            android:icon="@drawable/ic_ball"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/ic_ball" />
         </service>
         <service android:name=".PhoneListener" android:exported="true">
             <intent-filter>

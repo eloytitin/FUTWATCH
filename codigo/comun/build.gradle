@@ -1,0 +1,13 @@
+// Código compartido por el reloj y el móvil: nombres, marcador y estadísticas del partido.
+plugins { id 'com.android.library' }
+android {
+    namespace 'es.futsal.goles.comun'
+    compileSdk 35
+    defaultConfig { minSdk 26 }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
+    testOptions { unitTests.returnDefaultValues = true }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

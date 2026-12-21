@@ -1,0 +1,68 @@
+package es.futsal.goles;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/** Confirmación a pantalla completa de un gol guardado (con el color del equipo). Se cierra sola o al tocarla. */
+public class ConfirmActivity extends Activity {
+    private static final long SHOW_MS = 1800;
+    private final Handler h = new Handler(Looper.getMainLooper());
+
+    static void show(Context c, String team, String scorer, String assist) {
+        c.startActivity(new Intent(c, ConfirmActivity.class)
+                .putExtra("team", team).putExtra("scorer", scorer).putExtra("assist", assist));
+    }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        String team = getIntent().getStringExtra("team");
+        String scorer = getIntent().getStringExtra("scorer");
+        String assist = getIntent().getStringExtra("assist");
+        Store store = new Store(this, false);
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER);
+        col.setBackgroundColor(Ui.bg(team));
+        int fg = Ui.fg(team);
+        line(col, "⚽ GOL " + Ui.name(team).toUpperCase(), 16, fg, true);
+        line(col, scorer, 24, fg, true);
+        line(col, assist == null || assist.isEmpty() ? "sin asistencia" : "asist. " + assist, 15, fg, false);
+        int[] sc = store.score();
+        line(col, sc[0] + " - " + sc[1], 34, fg, true);
+        col.setOnClickListener(v -> finish());
+        // TalkBack: lo dice todo de una vez
+        String said = "Gol " + Ui.name(team) + " de " + scorer
+                + (assist == null || assist.isEmpty() ? ", sin asistencia" : ", asistencia de " + assist)
+                + ". " + Stats.spoken(store.score());
+        col.setContentDescription(said);
+        setContentView(col);
+        col.announceForAccessibility(said);
+        h.postDelayed(this::finish, SHOW_MS);
+    }
+
+    private void line(LinearLayout col, String s, float sp, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        int pad = Ui.dp(this, 24);
+        t.setPadding(pad, 0, pad, 0);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        col.addView(t, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+    }
+
+    @Override protected void onDestroy() { h.removeCallbacksAndMessages(null); super.onDestroy(); }
+}

@@ -6,5 +6,10 @@ service cloud.firestore {
       allow read: if true;
       allow write: if request.auth != null && request.auth.token.email == "PON_AQUI_TU_EMAIL";
     }
+    // Partido en curso ("En directo" en la web), desde la 1.6. Lo sube la app del móvil con cada cambio del reloj.
+    match /directo/{id} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == "PON_AQUI_TU_EMAIL";
+    }
   }
 }

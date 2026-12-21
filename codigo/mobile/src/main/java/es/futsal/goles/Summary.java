@@ -1,12 +1,9 @@
 package es.futsal.goles;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -17,8 +14,8 @@ final class Summary {
     static String text(JSONObject match) {
         JSONArray g = match.optJSONArray("goals");
         if (g == null) g = new JSONArray();
-        int sb = 0, sc = 0;
-        for (int i = 0; i < g.length(); i++) if ("B".equals(g.optJSONObject(i).optString("t"))) sb++; else sc++;
+        int[] score = Stats.score(g);
+        int sb = score[0], sc = score[1];
 
         StringBuilder out = new StringBuilder();
         out.append("⚽ *Blanco ").append(sb).append(" - ").append(sc).append(" Color*\n");
@@ -41,22 +38,11 @@ final class Summary {
             out.append(" · ").append(b).append('-').append(c).append('\n');
         }
 
-        for (String t : new String[]{"B", "C"}) {
-            Map<String, int[]> st = new LinkedHashMap<>();
-            for (int i = 0; i < g.length(); i++) {
-                JSONObject o = g.optJSONObject(i);
-                if (!t.equals(o.optString("t"))) continue;
-                st.computeIfAbsent(o.optString("s"), k -> new int[2])[0]++;
-                String a = o.optString("a");
-                if (!a.isEmpty()) st.computeIfAbsent(a, k -> new int[2])[1]++;
-            }
-            if (st.isEmpty()) continue;
-            List<Map.Entry<String, int[]>> rows = new ArrayList<>(st.entrySet());
-            rows.sort((x, y) -> x.getValue()[0] != y.getValue()[0]
-                    ? y.getValue()[0] - x.getValue()[0] : y.getValue()[1] - x.getValue()[1]);
-            out.append("\n*").append("B".equals(t) ? W + " Blanco" : C + " Color").append("* (goles / asist.)\n");
-            for (Map.Entry<String, int[]> e : rows)
-                out.append(e.getKey()).append(": ").append(e.getValue()[0]).append(" / ").append(e.getValue()[1]).append('\n');
+        for (String t : new String[]{Stats.BLANCO, Stats.COLOR}) {
+            List<Stats.Row> rows = Stats.table(g, t);
+            if (rows.isEmpty()) continue;
+            out.append("\n*").append(Stats.BLANCO.equals(t) ? W + " Blanco" : C + " Color").append("* (goles / asist.)\n");
+            for (Stats.Row r : rows) out.append(r.name).append(": ").append(r.goals).append(" / ").append(r.assists).append('\n');
         }
         return out.toString().trim();
     }
