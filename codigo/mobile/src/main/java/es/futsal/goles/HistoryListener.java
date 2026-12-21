@@ -83,6 +83,14 @@ public class HistoryListener extends WearableListenerService {
                     try { cloud.delete(id); }
                     catch (Exception e) { err++; lastError.setLength(0); lastError.append(Cloud.friendly(e.getMessage())); }
                 }
+            // Directo de la web con un partido que se eliminó en el móvil (por ejemplo, antes de la 1.9.2): se quita
+            if (Cloud.configured() && cloud.signedIn()) {
+                try {
+                    JSONObject live = Cloud.liveMatch();
+                    if (live != null && live.optLong("start") != 0 && History.deleted(c, String.valueOf(live.optLong("start"))))
+                        cloud.deleteLive();
+                } catch (Exception e) { err++; lastError.setLength(0); lastError.append(Cloud.friendly(e.getMessage())); }
+            }
             // partidos que están en la web pero no en el móvil (los que no llegaron desde el reloj)
             if (Cloud.configured()) {
                 java.util.Set<String> pend = cloud.pendingDeletes();
