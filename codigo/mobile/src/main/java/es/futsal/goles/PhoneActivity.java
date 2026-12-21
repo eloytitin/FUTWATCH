@@ -526,6 +526,8 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
             bg.execute(() -> {
                 try { cloud.upload(id, v, clean); }
                 catch (Exception ignored) { }   // queda "pendiente" y se reintenta al abrir la app
+                try { cloud.fixLive(clean); }    // si sigue en "Directo" de la web, también ahí
+                catch (Exception ignored) { }
                 runOnUiThread(this::renderHistory);
             });
         renderHistory();
