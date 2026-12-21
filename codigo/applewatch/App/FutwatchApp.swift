@@ -4,7 +4,8 @@ import WatchKit
 
 final class AppDelegate: NSObject, WKApplicationDelegate {
     func applicationDidFinishLaunching() {
-        // para el aviso de respaldo del portero
+        // para el aviso de respaldo del portero (no en las capturas del simulador, para que no tape la pantalla)
+        if ProcessInfo.processInfo.arguments.contains("-demo") { return }
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
