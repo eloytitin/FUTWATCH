@@ -93,8 +93,18 @@ final class Store {
         if (start() == 0 && !finished()) { p.edit().putLong("start", System.currentTimeMillis()).apply(); changed(); }
     }
 
-    /** Hay partido en juego (empezado o con goles) y no se ha finalizado. */
-    boolean inProgress() { return !finished() && (start() != 0 || goals().length() > 0); }
+    /** Hay partido en juego (se pulsó "Iniciar partido") y no se ha finalizado. */
+    boolean inProgress() { return !finished() && start() != 0; }
+
+    /** Botón "Iniciar partido": el minuto y la hora de inicio cuentan desde aquí. */
+    void startMatch() {
+        p.edit().putString("goals", "[]").putLong("start", System.currentTimeMillis())
+                .putBoolean("finished", false).putLong("end", 0).apply();
+        changed();
+    }
+
+    /** Hay jugadores en los dos equipos (hace falta para iniciar el partido). */
+    boolean teamsReady() { return !team(BLANCO).isEmpty() && !team(COLOR).isEmpty(); }
 
     boolean hasTeams() { return !team(BLANCO).isEmpty() || !team(COLOR).isEmpty(); }
 
@@ -109,7 +119,13 @@ final class Store {
         return (int) ((System.currentTimeMillis() - s) / 60000L) + 1;
     }
 
-    void addGoal(String t, String scorer, String assist) {
+    void addGoal(String t, String scorer, String assist) { addGoal(t, scorer, assist, false); }
+
+    /**
+     * Apunta un gol para el equipo t. ownGoal=true: autogol, scorer es el jugador del equipo rival que lo
+     * metió en propia puerta (suma a t, sin asistencia y no cuenta como gol de nadie).
+     */
+    void addGoal(String t, String scorer, String assist, boolean ownGoal) {
         // si el partido aún no tenía hora de inicio, empieza con este gol (minuto 1, no 0)
         SharedPreferences.Editor e = p.edit();
         if (start() == 0) e.putLong("start", System.currentTimeMillis()).commit();
@@ -118,8 +134,9 @@ final class Store {
             JSONObject o = new JSONObject();
             o.put("t", t);
             o.put("s", scorer);
-            o.put("a", assist == null ? "" : assist);
+            o.put("a", ownGoal || assist == null ? "" : assist);
             o.put("m", minuteNow());
+            if (ownGoal) o.put("og", true);
             g.put(o);
         } catch (JSONException ignored) { }
         p.edit().putString("goals", g.toString()).apply();
@@ -135,6 +152,27 @@ final class Store {
         try { last.put("a", assist == null ? "" : assist); } catch (JSONException ignored) { }
         p.edit().putString("goals", g.toString()).apply();
         changed();
+    }
+
+    /** Pone (o quita, con null) la asistencia del gol número i (desde la cronología). */
+    void setAssistAt(int i, String assist) {
+        JSONArray g = goals();
+        JSONObject o = g.optJSONObject(i);
+        if (o == null || o.optBoolean("og")) return;
+        try { o.put("a", assist == null ? "" : assist); } catch (JSONException ignored) { }
+        p.edit().putString("goals", g.toString()).apply();
+        changed();
+    }
+
+    /** Borra el gol número i (desde la cronología) y lo devuelve. */
+    JSONObject removeAt(int i) {
+        JSONArray g = goals();
+        JSONObject o = g.optJSONObject(i);
+        if (o == null) return null;
+        g.remove(i);
+        p.edit().putString("goals", g.toString()).apply();
+        changed();
+        return o;
     }
 
     /** Borra el último gol y lo devuelve (o null si no hay). */

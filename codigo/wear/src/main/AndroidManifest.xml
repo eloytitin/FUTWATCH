@@ -5,8 +5,6 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -15,7 +13,7 @@
         <intent><action android:name="android.speech.RecognitionService" /></intent>
         <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
     </queries>
-    <application android:label="Goles Futsal" android:icon="@drawable/ic_launcher"
+    <application android:label="FUTWATCH" android:icon="@drawable/ic_launcher"
         android:theme="@android:style/Theme.DeviceDefault" android:allowBackup="true">
         <meta-data android:name="com.google.android.wearable.standalone" android:value="true" />
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">
@@ -28,7 +26,8 @@
         <activity android:name=".SummaryActivity" android:exported="false" />
         <activity android:name=".TeamsActivity" android:exported="false" />
         <activity android:name=".VoiceActivity" android:exported="false" />
-        <activity android:name=".ReceiveActivity" android:exported="false" />
+        <activity android:name=".CalendarActivity" android:exported="false" />
+        <activity android:name=".CorrectActivity" android:exported="false" />
         <activity android:name=".ConfirmActivity" android:exported="false" android:noHistory="true" />
         <service android:name=".GoalkeeperTimer" android:exported="false"
             android:foregroundServiceType="specialUse">
@@ -36,7 +35,7 @@
                 android:value="Cuenta atrás de 5 minutos para avisar del cambio de portero" />
         </service>
         <service android:name=".ScoreComplication" android:exported="true"
-            android:label="Goles Futsal" android:icon="@drawable/ic_ball"
+            android:label="FUTWATCH" android:icon="@drawable/ic_ball"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
@@ -46,7 +45,7 @@
             <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
                 android:value="0" />
         </service>
-        <service android:name=".ScoreTile" android:exported="true" android:label="Goles Futsal"
+        <service android:name=".ScoreTile" android:exported="true" android:label="FUTWATCH"
             android:icon="@drawable/ic_ball"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>

@@ -16,9 +16,11 @@ public class ConfirmActivity extends Activity {
     private static final long SHOW_MS = 1800;
     private final Handler h = new Handler(Looper.getMainLooper());
 
-    static void show(Context c, String team, String scorer, String assist) {
-        c.startActivity(new Intent(c, ConfirmActivity.class)
-                .putExtra("team", team).putExtra("scorer", scorer).putExtra("assist", assist));
+    static void show(Context c, String team, String scorer, String assist) { show(c, team, scorer, assist, false); }
+
+    static void show(Context c, String team, String scorer, String assist, boolean ownGoal) {
+        c.startActivity(new Intent(c, ConfirmActivity.class).putExtra("team", team).putExtra("scorer", scorer)
+                .putExtra("assist", assist).putExtra("og", ownGoal));
     }
 
     @Override protected void onCreate(Bundle b) {
@@ -26,6 +28,7 @@ public class ConfirmActivity extends Activity {
         String team = getIntent().getStringExtra("team");
         String scorer = getIntent().getStringExtra("scorer");
         String assist = getIntent().getStringExtra("assist");
+        boolean og = getIntent().getBooleanExtra("og", false);
         Store store = new Store(this, false);
 
         LinearLayout col = new LinearLayout(this);
@@ -34,13 +37,19 @@ public class ConfirmActivity extends Activity {
         col.setBackgroundColor(Ui.bg(team));
         int fg = Ui.fg(team);
         line(col, "⚽ GOL " + Ui.name(team).toUpperCase(), 16, fg, true);
-        line(col, scorer, 24, fg, true);
-        line(col, assist == null || assist.isEmpty() ? "sin asistencia" : "asist. " + assist, 15, fg, false);
+        if (og) {
+            line(col, "Autogol", 24, fg, true);
+            line(col, "de " + scorer, 15, fg, false);
+        } else {
+            line(col, scorer, 24, fg, true);
+            line(col, assist == null || assist.isEmpty() ? "sin asistencia" : "asist. " + assist, 15, fg, false);
+        }
         int[] sc = store.score();
         line(col, sc[0] + " - " + sc[1], 34, fg, true);
         col.setOnClickListener(v -> finish());
         // TalkBack: lo dice todo de una vez
-        String said = "Gol " + Ui.name(team) + " de " + scorer
+        String said = og ? "Gol " + Ui.name(team) + ", autogol de " + scorer
+                : "Gol " + Ui.name(team) + " de " + scorer
                 + (assist == null || assist.isEmpty() ? ", sin asistencia" : ", asistencia de " + assist)
                 + ". " + Stats.spoken(store.score());
         col.setContentDescription(said);

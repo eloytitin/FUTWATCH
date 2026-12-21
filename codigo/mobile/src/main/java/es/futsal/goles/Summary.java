@@ -32,9 +32,7 @@ final class Summary {
             JSONObject o = g.optJSONObject(i);
             boolean white = "B".equals(o.optString("t"));
             if (white) b++; else c++;
-            String a = o.optString("a");
-            out.append(o.optInt("m")).append("' ").append(white ? W : C).append(' ').append(o.optString("s"));
-            if (!a.isEmpty()) out.append(" (asist. ").append(a).append(')');
+            out.append(o.optInt("m")).append("' ").append(white ? W : C).append(' ').append(Stats.goalText(o));
             out.append(" · ").append(b).append('-').append(c).append('\n');
         }
 

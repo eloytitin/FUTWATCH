@@ -9,12 +9,13 @@ import android.widget.LinearLayout;
 import android.widget.Toast;
 
 /**
- * Jugadores conocidos. Toca un nombre para cambiarlo: sin equipo -> Blanco -> Color.
- * Mantén pulsado para borrarlo de la lista.
+ * Configurar partido. Los equipos llegan solos desde la app del móvil; aquí se pueden añadir a mano y
+ * cambiar de equipo (toca un nombre: sin equipo -> Blanco -> Color; mantén pulsado para borrarlo).
+ * Con jugadores en los dos equipos aparece "Iniciar partido".
  */
 public class TeamsActivity extends Activity {
     private Store store;
-    private boolean newArmed = false, clearArmed = false;
+    private boolean clearArmed = false;
     private String deleteArmed = null;   // jugador pendiente de confirmar el borrado
     private final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
 
@@ -34,19 +35,17 @@ public class TeamsActivity extends Activity {
 
     private void render() {
         h.removeCallbacksAndMessages(null);
-        newArmed = clearArmed = false;
+        clearArmed = false;
         deleteArmed = null;
         LinearLayout col = Ui.screen(this);
-        Ui.text(col, "Equipos", 18, Ui.TEXT, true);
+        Ui.text(col, "Configurar partido", 16, Ui.TEXT, true);
         Ui.text(col, "Blanco " + store.team(Store.BLANCO).size() + " · Color " + store.team(Store.COLOR).size(),
                 14, Ui.TEXT_DIM, false);
 
-        Ui.section(col, "Cargar");
-        Ui.text(col, "Lo normal: desde la app del móvil. Si no, por Wi-Fi:", 13, Ui.TEXT_DIM, false);
-        Ui.button(col, "📲 Cargar por Wi-Fi", Ui.GREEN_BG, Ui.TEXT, 48)
-                .setOnClickListener(v -> startActivity(new Intent(this, ReceiveActivity.class)));
-        Ui.button(col, "+ Añadir a Blanco", Ui.WHITE_BG, Ui.WHITE_FG, 48).setOnClickListener(v -> add(Store.BLANCO));
-        Ui.button(col, "+ Añadir a Color", Ui.COLOR_BG, Ui.COLOR_FG, 48).setOnClickListener(v -> add(Store.COLOR));
+        Ui.section(col, "Cargar equipos");
+        Ui.text(col, "Lo normal: llegan solos desde la app del móvil", 13, Ui.TEXT_DIM, false);
+        Ui.button(col, "+ Jugadores Blanco", Ui.WHITE_BG, Ui.WHITE_FG, 48).setOnClickListener(v -> add(Store.BLANCO));
+        Ui.button(col, "+ Jugadores Color", Ui.COLOR_BG, Ui.COLOR_FG, 48).setOnClickListener(v -> add(Store.COLOR));
 
         if (!store.roster().isEmpty()) {
             Ui.section(col, "Jugadores");
@@ -89,18 +88,29 @@ public class TeamsActivity extends Activity {
             });
         }
 
-        Ui.section(col, "Partido");
-        Button nb = Ui.button(col, "▶ EMPEZAR PARTIDO", Ui.GREEN_BG, Ui.TEXT, 56);
-        nb.setOnClickListener(v -> {
-            if (store.goals().length() > 0 && !store.finished() && !newArmed) {
-                arm(nb, "Borra los goles. ¿Seguro? Toca otra vez");
-                newArmed = true;
-                return;
-            }
-            store.newMatch();
-            Toast.makeText(this, "Partido nuevo 0-0", Toast.LENGTH_SHORT).show();
+        // ajustes: aquí y no durante el partido
+        Ui.section(col, "Ajustes");
+        Button auto = Ui.button(col, "", Ui.GREY_BG, Ui.TEXT, 56);
+        autoText(auto);
+        auto.setOnClickListener(v -> { GoalkeeperTimer.setAuto(this, !GoalkeeperTimer.auto(this)); autoText(auto); });
+
+        if (store.teamsReady()) startButton(col);
+        else Ui.text(col, "Iniciar partido aparece con jugadores en los dos equipos", 13, Ui.TEXT_DIM, false);
+    }
+
+    private void startButton(LinearLayout col) {
+        Ui.button(col, "▶ INICIAR PARTIDO", Ui.GREEN_BG, Ui.TEXT, 60).setOnClickListener(v -> {
+            store.startMatch();
+            Toast.makeText(this, "Partido iniciado 0-0", Toast.LENGTH_SHORT).show();
             finish();
         });
+    }
+
+    private void autoText(Button b) {
+        boolean on = GoalkeeperTimer.auto(this);
+        b.setText("Portero: reinicio automático\n" + (on ? "SÍ ✓" : "NO ✗"));
+        b.setTextSize(14);
+        b.setContentDescription("Portero: reinicio automático, " + (on ? "activado" : "desactivado"));
     }
 
     private void add(String team) {

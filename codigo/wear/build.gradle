@@ -20,7 +20,7 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
     lint { checkReleaseBuilds false }
     testOptions { unitTests.returnDefaultValues = true }
-    applicationVariants.all { v -> v.outputs.all { outputFileName = "GolesFutsal-reloj-v${appVersion}.apk" } }
+    applicationVariants.all { v -> v.outputs.all { outputFileName = "FUTWATCH-reloj-v${appVersion}.apk" } }
 }
 dependencies {
     implementation project(':comun')

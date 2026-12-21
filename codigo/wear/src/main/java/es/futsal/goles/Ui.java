@@ -32,6 +32,7 @@ final class Ui {
     static final int TEXT = 0xFFFFFFFF;
     static final int TEXT_DIM = 0xFFB0B0B0;   // texto secundario (10:1 sobre negro)
     static final int OK_TEXT = 0xFF81C784;
+    static final int ERR_TEXT = 0xFFEF5350;   // rojo claro sobre negro (autogol): 5.6:1
     /** Tamaño mínimo de letra en el reloj (antes había textos de 11 sp, difíciles de leer corriendo). */
     static final float MIN_SP = 13;
     /** Altura mínima de un botón (objetivo táctil recomendado por Android: 48 dp). */
@@ -197,6 +198,27 @@ final class Ui {
         parent.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
         return row;
+    }
+
+    /** Fila de dos columnas (p. ej. GOL Blanco | GOL Color). */
+    static LinearLayout row(LinearLayout parent) {
+        LinearLayout row = new LinearLayout(parent.getContext());
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        parent.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        return row;
+    }
+
+    /** Columna i (0 izquierda, 1 derecha) de una fila de row(). */
+    static LinearLayout cell(LinearLayout row, int i) {
+        Context c = row.getContext();
+        LinearLayout cell = new LinearLayout(c);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        lp.leftMargin = i == 1 ? dp(c, 3) : 0;
+        lp.rightMargin = i == 0 ? dp(c, 3) : 0;
+        row.addView(cell, lp);
+        return cell;
     }
 
     /** Botones de jugadores en dos columnas (menos scroll para elegir goleador o asistente). */

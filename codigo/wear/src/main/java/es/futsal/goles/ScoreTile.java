@@ -53,7 +53,7 @@ public class ScoreTile extends TileService {
                         .setClickable(launch("abrir", "abrir")).build())
                 .build();
 
-        boolean canScore = s.hasTeams() && !s.finished();
+        boolean canScore = s.inProgress();
         CompactChip chip = new CompactChip.Builder(this,
                 canScore ? "Dictar gol" : "Abrir",
                 canScore ? launch("dictar", "dictar") : launch("abrir2", "abrir"), dp)
@@ -61,7 +61,7 @@ public class ScoreTile extends TileService {
                 .build();
 
         PrimaryLayout layout = new PrimaryLayout.Builder(dp)
-                .setPrimaryLabelTextContent(new Text.Builder(this, "Goles Futsal")
+                .setPrimaryLabelTextContent(new Text.Builder(this, "FUTWATCH")
                         .setTypography(Typography.TYPOGRAPHY_CAPTION1)
                         .setColor(androidx.wear.protolayout.ColorBuilders.argb(0xFF81C784)).build())
                 .setContent(score)

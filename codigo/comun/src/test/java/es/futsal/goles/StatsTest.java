@@ -29,6 +29,16 @@ public class StatsTest {
         assertEquals("Blanco 3, Color 1", Stats.spoken(Stats.score(goals)));
     }
 
+    @Test public void ownGoal() throws Exception {
+        JSONArray goals = new JSONArray().put(g("B", "Rul", "Kike"))
+                .put(new JSONObject().put("t", "C").put("s", "Kike").put("a", "").put("m", 3).put("og", true));
+        assertArrayEquals(new int[]{1, 1}, Stats.score(goals));             // el autogol suma a Color
+        assertTrue(Stats.table(goals, Stats.COLOR).isEmpty());              // y no es gol de nadie
+        assertEquals(1, Stats.table(goals, Stats.BLANCO).get(0).goals);
+        assertEquals("Autogol de Kike", Stats.goalText(goals.getJSONObject(1)));
+        assertEquals("Rul (asist. Kike)", Stats.goalText(goals.getJSONObject(0)));
+    }
+
     @Test public void emptyAndNull() {
         assertArrayEquals(new int[]{0, 0}, Stats.score(null));
         assertTrue(Stats.table(new JSONArray(), Stats.COLOR).isEmpty());

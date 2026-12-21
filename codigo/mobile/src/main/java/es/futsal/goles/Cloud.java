@@ -91,6 +91,23 @@ final class Cloud {
         p.edit().putLong("live_t", updated).apply();
     }
 
+    /** Partidos borrados en el móvil que aún no se han podido borrar de la web (sin internet). */
+    java.util.Set<String> pendingDeletes() {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (String k : p.getAll().keySet()) if (k.startsWith("pd_")) out.add(k.substring(3));
+        return out;
+    }
+
+    /** Borra partidos/{id} de la web. Si falla, queda pendiente y se reintenta con los demás pendientes. */
+    void delete(String id) throws Exception {
+        p.edit().putBoolean("pd_" + id, true).apply();
+        String db = "projects/" + BuildConfig.FIREBASE_PROJECT_ID + "/databases/(default)/documents";
+        JSONObject write = new JSONObject().put("delete", db + "/partidos/" + id);
+        String body = new JSONObject().put("writes", new JSONArray().put(write)).toString();
+        http("POST", "https://firestore.googleapis.com/v1/" + db + ":commit", "application/json", body, idToken());
+        p.edit().remove("pd_" + id).remove("up_" + id).apply();
+    }
+
     private void commit(String doc, JSONObject fields) throws Exception {
         String db = "projects/" + BuildConfig.FIREBASE_PROJECT_ID + "/databases/(default)/documents";
         JSONObject write = new JSONObject().put("update",

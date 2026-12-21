@@ -24,7 +24,7 @@ import androidx.wear.watchface.complications.datasource.ComplicationRequest;
 
 /**
  * "Complicación" para las esferas: un hueco de la esfera que muestra el balón (o la cuenta atrás del portero) y el marcador
- * y, al tocarlo, abre Goles Futsal.
+ * y, al tocarlo, abre FUTWATCH.
  */
 public class ScoreComplication extends ComplicationDataSourceService {
 
@@ -44,7 +44,7 @@ public class ScoreComplication extends ComplicationDataSourceService {
     private static ComplicationData build(Context c, ComplicationType type, String score, long keeperEnd) {
         PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE);
-        PlainComplicationText desc = new PlainComplicationText.Builder("Goles Futsal " + score).build();
+        PlainComplicationText desc = new PlainComplicationText.Builder("FUTWATCH " + score).build();
         MonochromaticImage mono = new MonochromaticImage.Builder(Icon.createWithResource(c, R.drawable.ic_ball)).build();
         switch (type) {
             case SHORT_TEXT:
