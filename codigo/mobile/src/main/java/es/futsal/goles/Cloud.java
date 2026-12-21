@@ -91,6 +91,46 @@ final class Cloud {
         p.edit().putLong("live_t", updated).apply();
     }
 
+    /**
+     * Partidos guardados en la web (lectura pública, no hace falta la cuenta): id -> datos del partido.
+     * Sirve para que el móvil (y con él el reloj) tenga también los partidos que no le llegaron del reloj.
+     */
+    static java.util.Map<String, JSONObject> fetchAll() throws Exception {
+        java.util.Map<String, JSONObject> out = new java.util.HashMap<>();
+        String base = "https://firestore.googleapis.com/v1/projects/" + BuildConfig.FIREBASE_PROJECT_ID
+                + "/databases/(default)/documents/partidos?pageSize=300&key=" + BuildConfig.FIREBASE_API_KEY;
+        String page = "";
+        do {
+            HttpURLConnection c = (HttpURLConnection) new URL(base + page).openConnection();
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(20000);
+            int code = c.getResponseCode();
+            InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            if (in != null) { byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) buf.write(b, 0, n); }
+            if (code >= 400) throw new IOException("HTTP " + code);
+            JSONObject r = new JSONObject(buf.toString("UTF-8"));
+            JSONArray docs = r.optJSONArray("documents");
+            if (docs != null)
+                for (int i = 0; i < docs.length(); i++) {
+                    JSONObject d = docs.getJSONObject(i);
+                    String name = d.optString("name");
+                    String id = name.substring(name.lastIndexOf('/') + 1);
+                    JSONObject datos = d.optJSONObject("fields") == null ? null : d.getJSONObject("fields").optJSONObject("datos");
+                    if (datos == null) continue;
+                    try { out.put(id, new JSONObject(datos.optString("stringValue", "{}"))); } catch (Exception ignored) { }
+                }
+            String next = r.optString("nextPageToken", "");
+            page = next.isEmpty() ? null : "&pageToken=" + java.net.URLEncoder.encode(next, "UTF-8");
+        } while (page != null);
+        return out;
+    }
+
+    /** Apunta que esta versión del partido ya está en la web (porque vino de ella). */
+    void markUploaded(String id, long version) {
+        if (p.getLong("up_" + id, -1) < version) p.edit().putLong("up_" + id, version).apply();
+    }
+
     /** Partidos borrados en el móvil que aún no se han podido borrar de la web (sin internet). */
     java.util.Set<String> pendingDeletes() {
         java.util.Set<String> out = new java.util.HashSet<>();

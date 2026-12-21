@@ -60,6 +60,29 @@ final class History {
         return out;
     }
 
+    /**
+     * Manda al reloj la lista de partidos del móvil (/calendario), para su Calendario. Así el reloj ve también los
+     * partidos que no tenga él (por ejemplo, si se reinstaló la app del reloj). Un dato del Data Layer admite
+     * unos 100 KB: si no caben todos, van los más recientes.
+     */
+    static void publish(Context c) {
+        try {
+            org.json.JSONArray all = new org.json.JSONArray();
+            int size = 0;
+            for (JSONObject m : list(c)) {
+                String js = m.toString();
+                if (size + js.length() > 90_000) break;
+                size += js.length();
+                all.put(m);
+            }
+            com.google.android.gms.wearable.PutDataMapRequest req =
+                    com.google.android.gms.wearable.PutDataMapRequest.create("/calendario");
+            req.getDataMap().putString("json", all.toString());
+            com.google.android.gms.wearable.Wearable.getDataClient(c.getApplicationContext())
+                    .putDataItem(req.asPutDataRequest().setUrgent());
+        } catch (Exception ignored) { }
+    }
+
     /** "Domingo 20 de diciembre de 2026" */
     static String day(long ms) {
         String s = new SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", ES).format(new Date(ms));

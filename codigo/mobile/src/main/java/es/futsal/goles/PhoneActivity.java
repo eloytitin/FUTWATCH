@@ -428,6 +428,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         long v = System.currentTimeMillis();
         String json = clean.toString();
         History.save(this, id, v, json);
+        History.publish(this);
         com.google.android.gms.wearable.PutDataMapRequest req =
                 com.google.android.gms.wearable.PutDataMapRequest.create("/historial/" + id);
         req.getDataMap().putString("json", json);
@@ -445,6 +446,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
     /** Borra un partido del móvil, del reloj (aviso por /borrados) y de la web. */
     private void deleteMatch(String id) {
         History.delete(this, id);
+        History.publish(this);
         Wearable.getDataClient(this).deleteDataItems(Uri.parse("wear://*/historial/" + id));
         com.google.android.gms.wearable.PutDataMapRequest req =
                 com.google.android.gms.wearable.PutDataMapRequest.create("/borrados");

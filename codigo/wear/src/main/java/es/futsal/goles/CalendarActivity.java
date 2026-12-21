@@ -18,8 +18,9 @@ import org.json.JSONObject;
 
 /**
  * Calendario de partidos, mes a mes: un botón por partido (día, hora y resultado). Al tocarlo se ve el
- * partido entero. Los datos son los partidos finalizados que guarda el propio reloj (/historial), así que
- * funciona sin internet. Si se borra o corrige un partido en el móvil, aquí también cambia.
+ * partido entero. Los datos son los partidos finalizados en el reloj (/historial) y la lista que manda el móvil
+ * (/calendario: todos los del móvil, también los que se bajó de la web). Se ve sin internet con lo último que
+ * llegó. Si se borra o corrige un partido en el móvil, aquí también cambia.
  */
 public class CalendarActivity extends Activity {
     static final Locale ES = Locale.forLanguageTag("es-ES");
@@ -44,10 +45,21 @@ public class CalendarActivity extends Activity {
                             if ("/borrados".equals(path)) {
                                 org.json.JSONArray ids = new org.json.JSONArray(dm.getString("ids", "[]"));
                                 for (int i = 0; i < ids.length(); i++) deleted.add(ids.optString(i));
+                            } else if ("/calendario".equals(path)) {
+                                // lista que manda el móvil con todos sus partidos (incluidos los que vienen de la web)
+                                org.json.JSONArray all = new org.json.JSONArray(dm.getString("json", "[]"));
+                                for (int i = 0; i < all.length(); i++) {
+                                    JSONObject m = all.getJSONObject(i);
+                                    String id = m.optString("id", String.valueOf(m.optLong("start")));
+                                    long t = m.optLong("version", 0);
+                                    if (t < version.getOrDefault(id, -1L)) continue;
+                                    version.put(id, t);
+                                    byId.put(id, m);
+                                }
                             } else if (path.startsWith("/historial/")) {
                                 String id = path.substring("/historial/".length());
                                 long t = dm.getLong("t");
-                                if (t < version.getOrDefault(id, -1L)) continue;   // nos quedamos con la más nueva
+                                if (t < version.getOrDefault(id, -1L)) continue;   // nos quedamos con la más nueva (de aquí o del móvil)
                                 version.put(id, t);
                                 byId.put(id, new JSONObject(dm.getString("json", "{}")));
                             }

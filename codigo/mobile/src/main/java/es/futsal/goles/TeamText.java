@@ -9,6 +9,8 @@ import java.util.regex.Pattern;
 /**
  * Saca los equipos de un texto pegado: un mensaje suelto o un trozo de chat de WhatsApp.
  * Busca cabeceras como "Blanco", "Blancos:", "⚪ Equipo blanco" o "Color: Ana, Marta".
+ * El equipo de color también puede venir con el nombre del color: "Rojo🔴", "Azules:", "Equipo negro"...
+ * (no se incluyen colores que también son nombres de persona, como Rosa, Celeste o Violeta).
  * Si el texto trae varios mensajes con fecha y autor, usa el último que tenga equipos.
  */
 final class TeamText {
@@ -16,7 +18,7 @@ final class TeamText {
     boolean foundHeader = false;
 
     /** Línea (o lo que va antes de ":") que es solo el nombre del equipo, con emojis o adornos alrededor. */
-    private static final Pattern HEADER = Pattern.compile("^\\W*(?:equipo\\s+)?(blancos?|colou?r|colores)\\W*$");
+    private static final Pattern HEADER = Pattern.compile("^\\W*(?:equipo\\s+)?(blancos?|colou?r|colores|roj[oa]s?|azul(?:es)?|negr[oa]s?|verdes?|amarill[oa]s?|naranjas?|gris(?:es)?|morad[oa]s?|granates?)\\W*$");
     /** Comienzo de mensaje copiado de un chat: fecha, hora y, opcionalmente, "Autor: ". */
     private static final Pattern MSG_PREFIX = Pattern.compile(
             "^\\s*\\[?\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4},?\\s+\\d{1,2}:\\d{2}(?::\\d{2})?"
