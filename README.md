@@ -8,13 +8,13 @@ del partido**, **app del móvil** y **web** con el historial. Paquete `es.futsal
   <img src="capturas/v1.9/esfera_vista_previa.png" width="260" alt="Esfera FUTWATCH Partido">
 </p>
 
-## Instalar (versión 1.9)
+## Instalar (versión 1.9.1)
 
 | Qué | Enlace |
 |---|---|
-| Reloj | [FUTWATCH-reloj-v1.9.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-reloj-v1.9.apk) |
-| Esfera del partido (reloj) | [FUTWATCH-esfera-v1.9.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-esfera-v1.9.apk) |
-| Móvil | [FUTWATCH-movil-v1.9.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.9.apk) |
+| Reloj | [FUTWATCH-reloj-v1.9.1.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-reloj-v1.9.1.apk) |
+| Esfera del partido (reloj) | [FUTWATCH-esfera-v1.9.1.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-esfera-v1.9.1.apk) |
+| Móvil (no cambia en la 1.9.1) | [FUTWATCH-movil-v1.9.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.9.apk) |
 | Web (no se instala) | https://futwatch-b53a8.web.app |
 
 Los pasos, en [INSTALAR.md](INSTALAR.md). Lo nuevo de cada versión, en [`notas/`](notas/) y en **Releases**.
@@ -37,7 +37,8 @@ Los pasos, en [INSTALAR.md](INSTALAR.md). Lo nuevo de cada versión, en [`notas/
   **Finalizar partido** (toca otra vez para confirmar) y la **Cronología**: tocar un gol permite cambiar la
   asistencia o borrarlo.
 - **Gol**: "GOL de:" con los jugadores, **Autogol** y Dictar. Después, "Asistencia de:" o "Sin asistencia".
-- **Portero**: cuenta atrás de 5 minutos que sigue con la pantalla apagada. Al llegar a 0 **vibra sin parar** hasta que
+- **Portero**: cuenta atrás de 5 minutos que **empieza sola al iniciar el partido** y sigue con la pantalla apagada
+  (el aviso es una alarma del sistema, salta aunque el reloj esté en reposo). Al llegar a 0 **vibra sin parar** hasta que
   se pulsa Reiniciar o Parar. La fuerza (**Suave, Media o Fuerte**) se elige en Configurar partido.
 - **Tile** con el marcador y "Dictar gol".
 - **Complicaciones** para cualquier esfera con huecos: Marcador, Tiempo de partido, Portero, Gol Blanco, Gol Color y
@@ -65,7 +66,8 @@ la esfera.
 
 <img src="capturas/v1.9/esfera.png" width="100%" alt="Esfera FUTWATCH Partido">
 
-Es una maqueta con datos de ejemplo, no una captura del reloj.
+Con la pantalla siempre encendida se ve todo salvo los segundos. Es una maqueta con datos de ejemplo, no una captura
+del reloj.
 
 ## Móvil
 
