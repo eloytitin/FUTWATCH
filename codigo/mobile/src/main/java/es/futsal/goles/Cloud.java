@@ -60,9 +60,8 @@ final class Cloud {
     /** Crea o sustituye el documento partidos/{id}. */
     void upload(String id, long version, JSONObject match) throws Exception {
         long start = match.optLong("start");
-        JSONArray g = match.optJSONArray("goals");
-        int sb = 0, sc = 0;
-        if (g != null) for (int i = 0; i < g.length(); i++) if ("B".equals(g.optJSONObject(i).optString("t"))) sb++; else sc++;
+        int[] score = Stats.score(match.optJSONArray("goals"));
+        int sb = score[0], sc = score[1];
 
         JSONObject f = new JSONObject();
         f.put("start", new JSONObject().put("integerValue", String.valueOf(start)));
@@ -72,12 +71,50 @@ final class Cloud {
         f.put("color", new JSONObject().put("integerValue", String.valueOf(sc)));
         f.put("datos", str(match.toString()));
         f.put("resumen", str(Summary.text(match)));
+        commit("partidos/" + id, f);
+        p.edit().putLong("up_" + id, version).apply();
+    }
+
+    /**
+     * Partido en curso para la web ("En directo"): el documento directo/actual se sustituye con cada cambio
+     * que manda el reloj (gol, asistencia, equipos, finalizar).
+     */
+    void uploadLive(JSONObject match, long updated) throws Exception {
+        if (updated <= p.getLong("live_t", 0)) return;     // ya subido (o llega uno más antiguo)
+        int[] score = Stats.score(match.optJSONArray("goals"));
+        JSONObject f = new JSONObject();
+        f.put("actualizado", new JSONObject().put("integerValue", String.valueOf(updated)));
+        f.put("blanco", new JSONObject().put("integerValue", String.valueOf(score[0])));
+        f.put("color", new JSONObject().put("integerValue", String.valueOf(score[1])));
+        f.put("datos", str(match.toString()));
+        commit("directo/actual", f);
+        p.edit().putLong("live_t", updated).apply();
+    }
+
+    private void commit(String doc, JSONObject fields) throws Exception {
         String db = "projects/" + BuildConfig.FIREBASE_PROJECT_ID + "/databases/(default)/documents";
         JSONObject write = new JSONObject().put("update",
-                new JSONObject().put("name", db + "/partidos/" + id).put("fields", f));
+                new JSONObject().put("name", db + "/" + doc).put("fields", fields));
         String body = new JSONObject().put("writes", new JSONArray().put(write)).toString();
         http("POST", "https://firestore.googleapis.com/v1/" + db + ":commit", "application/json", body, idToken());
-        p.edit().putLong("up_" + id, version).apply();
+    }
+
+    /** Traduce los errores de Firebase a algo que se entienda. */
+    static String friendly(String msg) {
+        if (msg == null) return "Error desconocido";
+        if (msg.contains("INVALID_LOGIN_CREDENTIALS") || msg.contains("INVALID_PASSWORD") || msg.contains("EMAIL_NOT_FOUND"))
+            return "Email o contraseña incorrectos";
+        if (msg.contains("INVALID_EMAIL")) return "El email no es válido";
+        if (msg.contains("MISSING_PASSWORD")) return "Falta la contraseña";
+        if (msg.contains("TOO_MANY_ATTEMPTS")) return "Demasiados intentos: espera unos minutos";
+        if (msg.contains("USER_DISABLED")) return "La cuenta está desactivada en Firebase";
+        if (msg.contains("PERMISSION_DENIED") || msg.contains("permission"))
+            return "Firebase no deja guardar con esta cuenta (revisa las reglas de la web)";
+        if (msg.contains("TOKEN_EXPIRED") || msg.contains("INVALID_REFRESH_TOKEN"))
+            return "La sesión ha caducado: desconecta y vuelve a conectar la cuenta";
+        if (msg.contains("Unable to resolve host") || msg.contains("timeout") || msg.contains("failed to connect"))
+            return "Sin internet";
+        return msg;
     }
 
     private static JSONObject str(String s) throws Exception { return new JSONObject().put("stringValue", s); }

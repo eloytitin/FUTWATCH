@@ -10,8 +10,8 @@ import java.util.List;
 
 /** Guarda plantilla, equipos y goles en el reloj (sobrevive a cerrar la app). */
 final class Store {
-    static final String BLANCO = "B";
-    static final String COLOR = "C";
+    static final String BLANCO = Stats.BLANCO;
+    static final String COLOR = Stats.COLOR;
 
     private final SharedPreferences p;
     private final Context ctx;
@@ -59,7 +59,8 @@ final class Store {
         b.remove(name); c.remove(name);
         if (BLANCO.equals(t)) b.add(name);
         if (COLOR.equals(t)) c.add(name);
-        putList("blanco", b); putList("color", c);
+        p.edit().putString("blanco", new JSONArray(b).toString()).putString("color", new JSONArray(c).toString()).apply();
+        changed();
     }
 
     void addPlayer(String name, String t) {
@@ -73,7 +74,7 @@ final class Store {
         List<String> r = roster(); r.remove(name); putList("roster", r);
     }
 
-    void clearTeams() { putList("blanco", new ArrayList<>()); putList("color", new ArrayList<>()); }
+    void clearTeams() { p.edit().putString("blanco", "[]").putString("color", "[]").apply(); changed(); }
 
     // ---------- partido ----------
     long start() { return p.getLong("start", 0); }
@@ -109,6 +110,9 @@ final class Store {
     }
 
     void addGoal(String t, String scorer, String assist) {
+        // si el partido aún no tenía hora de inicio, empieza con este gol (minuto 1, no 0)
+        SharedPreferences.Editor e = p.edit();
+        if (start() == 0) e.putLong("start", System.currentTimeMillis()).commit();
         JSONArray g = goals();
         try {
             JSONObject o = new JSONObject();
@@ -118,7 +122,6 @@ final class Store {
             o.put("m", minuteNow());
             g.put(o);
         } catch (JSONException ignored) { }
-        if (start() == 0) p.edit().putLong("start", System.currentTimeMillis()).apply();
         p.edit().putString("goals", g.toString()).apply();
         changed();
     }
@@ -199,10 +202,8 @@ final class Store {
         changed();
     }
 
-    int score(String t) {
-        JSONArray g = goals();
-        int n = 0;
-        for (int i = 0; i < g.length(); i++) if (t.equals(g.optJSONObject(i).optString("t"))) n++;
-        return n;
-    }
+    int score(String t) { return score()[BLANCO.equals(t) ? 0 : 1]; }
+
+    /** {Blanco, Color}, leyendo los goles una sola vez. */
+    int[] score() { return Stats.score(goals()); }
 }

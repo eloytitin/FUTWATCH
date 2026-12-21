@@ -34,6 +34,13 @@ public class StoreTest {
         assertTrue(s.start() != 0);
     }
 
+    @Test public void firstGoalIsMinuteOneNotZero() {
+        assertEquals(0, s.start());
+        s.addGoal(Store.BLANCO, "Juan", null);            // el partido empieza con el primer gol
+        assertEquals(1, s.lastGoal().optInt("m"));        // en la 1.5 salía 0'
+        assertArrayEquals(new int[]{1, 0}, s.score());
+    }
+
     @Test public void finishClearsTeamsButKeepsMatch() throws Exception {
         s.addGoal(Store.COLOR, "Ana", "Marta");
         JSONObject m = s.finish();

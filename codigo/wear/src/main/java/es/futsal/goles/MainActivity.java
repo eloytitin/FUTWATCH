@@ -79,75 +79,76 @@ public class MainActivity extends Activity {
         LinearLayout col = Ui.screen(this);
         timerBtn = null;
 
-        Ui.text(col, "Blanco          Color", 12, 0xFFAAAAAA, true);
-        Ui.text(col, store.score(Store.BLANCO) + " - " + store.score(Store.COLOR), 34, 0xFFFFFFFF, true);
-        status = Ui.text(col, "", 12, 0xFFAAAAAA, false);
+        Ui.scoreboard(col, store.score());
+        status = Ui.text(col, "", 14, Ui.TEXT_DIM, false);
 
         boolean finished = store.finished();
         boolean teams = store.hasTeams();
 
         if (finished) {
             status.setText("✅ Partido finalizado");
-            status.setTextColor(0xFF81C784);
+            status.setTextColor(Ui.OK_TEXT);
             if (teams) {
-                Ui.button(col, "▶ Empezar partido nuevo", Ui.GREEN_BG, 0xFFFFFFFF, 56).setOnClickListener(v -> {
+                Ui.button(col, "▶ Empezar partido nuevo", Ui.GREEN_BG, Ui.TEXT, 56).setOnClickListener(v -> {
                     store.newMatch(false);
                     Toast.makeText(this, "Partido nuevo 0-0", Toast.LENGTH_SHORT).show();
                     render();
                 });
             } else {
                 Ui.text(col, "Pega en el móvil la lista del próximo partido: los equipos llegan solos.",
-                        12, 0xFFAAAAAA, false);
-                Ui.button(col, "📲 Cargar equipos", Ui.GREEN_BG, 0xFFFFFFFF, 56)
+                        14, Ui.TEXT_DIM, false);
+                Ui.button(col, "📲 Cargar equipos", Ui.GREEN_BG, Ui.TEXT, 56)
                         .setOnClickListener(v -> startActivity(new Intent(this, TeamsActivity.class)));
             }
-            Ui.button(col, "Resumen", Ui.GREY_BG, 0xFFFFFFFF, 44)
+            Ui.button(col, "Resumen", Ui.GREY_BG, Ui.TEXT, 48)
                     .setOnClickListener(v -> startActivity(new Intent(this, SummaryActivity.class)));
-            Ui.button(col, "Reenviar al historial", Ui.GREY_BG, 0xFFFFFFFF, 44).setOnClickListener(v -> {
-                Sync.saveMatch(this, store.matchJson());
-                Toast.makeText(this, "Reenviado al móvil", Toast.LENGTH_SHORT).show();
-            });
-            Button r = Ui.button(col, "Reanudar este partido", Ui.GREY_BG, 0xFFFFFFFF, 44);
+            Ui.section(col, "Si te equivocaste");
+            Button r = Ui.button(col, "Reanudar este partido", Ui.GREY_BG, Ui.TEXT, 48);
             r.setOnClickListener(v -> {
                 if (!resumeArmed) { arm(r, "¿Reanudar? Toca otra vez", () -> resumeArmed = false); resumeArmed = true; return; }
                 resumeArmed = false;
                 store.resume();
                 render();
             });
-            Ui.button(col, "Equipos", Ui.GREY_BG, 0xFFFFFFFF, 44)
+            Ui.button(col, "Reenviar al historial", Ui.GREY_BG, Ui.TEXT, 48).setOnClickListener(v -> {
+                Sync.saveMatch(this, store.matchJson());
+                Toast.makeText(this, "Reenviado al móvil", Toast.LENGTH_SHORT).show();
+            });
+            Ui.button(col, "Equipos", Ui.GREY_BG, Ui.TEXT, 48)
                     .setOnClickListener(v -> startActivity(new Intent(this, TeamsActivity.class)));
             return;
         }
 
         if (!teams) {
             status.setText("Sin equipos");
-            Ui.text(col, "Pega la lista en la app del móvil: los equipos llegan solos al reloj.", 12, 0xFFAAAAAA, false);
-            Ui.button(col, "📲 Cargar equipos", Ui.GREEN_BG, 0xFFFFFFFF, 56)
+            Ui.text(col, "Pega la lista en la app del móvil: los equipos llegan solos al reloj.", 14, Ui.TEXT_DIM, false);
+            Ui.button(col, "📲 Cargar equipos", Ui.GREEN_BG, Ui.TEXT, 56)
                     .setOnClickListener(v -> startActivity(new Intent(this, TeamsActivity.class)));
+            Ui.section(col, "Portero");
             keeperButtons(col);
             return;
         }
 
-        // ---------- lo que se usa jugando ----------
-        Ui.button(col, "🎤 DICTAR GOL", Ui.GREEN_BG, 0xFFFFFFFF, 60).setOnClickListener(v -> dictate());
+        // ---------- lo que se usa jugando: siempre arriba y en el mismo orden ----------
+        Ui.button(col, "🎤 DICTAR GOL", Ui.GREEN_BG, Ui.TEXT, 60).setOnClickListener(v -> dictate());
         Ui.button(col, "GOL BLANCO", Ui.WHITE_BG, Ui.WHITE_FG, 60).setOnClickListener(v -> goal(Store.BLANCO));
         Ui.button(col, "GOL COLOR", Ui.COLOR_BG, Ui.COLOR_FG, 60).setOnClickListener(v -> goal(Store.COLOR));
+        Ui.section(col, "Portero");
         keeperButtons(col);
 
-        // ---------- lo demás ----------
+        // ---------- último gol: corregirlo ----------
         JSONObject last = store.lastGoal();
         if (last != null) {
-            String a = last.optString("a");
-            Ui.text(col, "Último: " + last.optString("s") + (a.isEmpty() ? "" : " (" + a + ")"),
-                    12, 0xFFCCCCCC, false);
-            if (a.isEmpty()) {
-                String t = last.optString("t"), s = last.optString("s");
-                Ui.button(col, "+ Asistencia al último", Ui.GREY_BG, 0xFFFFFFFF, 44).setOnClickListener(v ->
+            String a = last.optString("a"), t = last.optString("t"), s = last.optString("s");
+            Ui.section(col, "Último gol");
+            Ui.text(col, last.optInt("m") + "' " + s + (a.isEmpty() ? "" : " (asist. " + a + ")"),
+                    15, Ui.textColor(t), true);
+            if (a.isEmpty())
+                Ui.button(col, "+ Poner asistencia", Ui.GREY_BG, Ui.TEXT, 48).setOnClickListener(v ->
                         startActivity(new Intent(this, PickActivity.class).putExtra("team", t).putExtra("scorer", s)));
-            }
-            Button u = Ui.button(col, "Deshacer último", Ui.GREY_BG, 0xFFFFFFFF, 44);
+            Button u = Ui.button(col, "Deshacer gol de " + s, Ui.GREY_BG, Ui.TEXT, 48);
             u.setOnClickListener(v -> {
-                if (!undoArmed) { arm(u, "¿Borrar? Toca otra vez", () -> undoArmed = false); undoArmed = true; return; }
+                if (!undoArmed) { arm(u, "¿Borrar gol de " + s + "? Toca otra vez", () -> undoArmed = false); undoArmed = true; return; }
                 undoArmed = false;
                 JSONObject g = store.undo();
                 if (g != null) Toast.makeText(this, "Borrado gol de " + g.optString("s"), Toast.LENGTH_SHORT).show();
@@ -155,12 +156,13 @@ public class MainActivity extends Activity {
             });
         }
 
-        Ui.button(col, "Resumen", Ui.GREY_BG, 0xFFFFFFFF, 44)
+        // ---------- partido ----------
+        Ui.section(col, "Partido");
+        Ui.button(col, "📊 Resumen", Ui.GREY_BG, Ui.TEXT, 48)
                 .setOnClickListener(v -> startActivity(new Intent(this, SummaryActivity.class)));
-
-        // ---------- finalizar: guarda día, equipos y resumen en el historial del móvil ----------
-        if (store.start() != 0 || store.goals().length() > 0) {
-            Button f = Ui.button(col, "🏁 Finalizar partido", Ui.GREY_BG, 0xFFFFFFFF, 44);
+        // finalizar: guarda día, equipos y resumen en el historial del móvil
+        if (store.inProgress()) {
+            Button f = Ui.button(col, "🏁 Finalizar partido", Ui.GREY_BG, Ui.TEXT, 48);
             f.setOnClickListener(v -> {
                 if (!finishArmed) { arm(f, "¿Terminar? Toca otra vez", () -> finishArmed = false); finishArmed = true; return; }
                 finishArmed = false;
@@ -171,54 +173,62 @@ public class MainActivity extends Activity {
             });
         }
 
-        Ui.button(col, "Equipos / Nuevo partido", Ui.GREY_BG, 0xFFFFFFFF, 44)
+        // ---------- ajustes ----------
+        Ui.section(col, "Ajustes");
+        Ui.button(col, "👥 Equipos / Nuevo partido", Ui.GREY_BG, Ui.TEXT, 48)
                 .setOnClickListener(v -> startActivity(new Intent(this, TeamsActivity.class)));
-        Button auto = Ui.button(col, "", Ui.GREY_BG, 0xFFFFFFFF, 44);
+        Button auto = Ui.button(col, "", Ui.GREY_BG, Ui.TEXT, 56);
         autoText(auto);
         auto.setOnClickListener(v -> { GoalkeeperTimer.setAuto(this, !GoalkeeperTimer.auto(this)); autoText(auto); });
     }
 
     private void autoText(Button b) {
-        b.setText(GoalkeeperTimer.auto(this) ? "Portero: reinicio auto ✓" : "Portero: reinicio auto ✗");
+        boolean on = GoalkeeperTimer.auto(this);
+        b.setText("Portero: reinicio automático\n" + (on ? "SÍ ✓" : "NO ✗"));
+        b.setTextSize(14);
+        // TalkBack: "Portero: reinicio automático, activado" (como un interruptor)
+        b.setContentDescription("Portero: reinicio automático, " + (on ? "activado" : "desactivado"));
     }
 
     /** Botón de confirmación: lo pone en rojo y, si no se vuelve a tocar en 3 s, vuelve a como estaba. */
     private void arm(Button b, String text, Runnable disarm) {
-        b.setText(text);
-        ((GradientDrawable) b.getBackground()).setColor(Ui.RED_BG);
+        Ui.arm(b, text);
         h.postDelayed(() -> { disarm.run(); render(); }, 3000);
     }
 
     private void keeperButtons(LinearLayout col) {
-        timerBtn = Ui.button(col, "", Ui.GREY_BG, 0xFFFFFFFF, 48);
+        timerBtn = Ui.button(col, "", Ui.GREY_BG, Ui.TEXT, 60);
         timerBtn.setOnClickListener(v -> { GoalkeeperTimer.start(this); h.postDelayed(this::updateTimer, 200); });
-        timerStop = Ui.button(col, "Parar portero", Ui.GREY_BG, 0xFFFFFFFF, 40);
+        timerStop = Ui.button(col, "Parar portero", Ui.GREY_BG, Ui.TEXT, 48);
         timerStop.setOnClickListener(v -> { GoalkeeperTimer.stop(this); h.postDelayed(this::updateTimer, 200); });
         updateTimer();
     }
 
     private void updateTimer() {
         if (status != null && !store.finished() && store.hasTeams())
-            status.setText(store.start() != 0 ? "min " + store.minuteNow() : "Partido preparado");
+            setIfChanged(status, store.start() != 0 ? "⏱ Minuto " + store.minuteNow() : "Partido preparado (empieza con el 1.er gol o el portero)");
         if (timerBtn == null) return;
         long end = GoalkeeperTimer.end(this);
         GradientDrawable bg = (GradientDrawable) timerBtn.getBackground();
         if (end == 0) {
-            timerBtn.setText("🧤 Portero 5'");
+            timerBtn.setText("🧤 Iniciar portero 5'");
             bg.setColor(Ui.GREY_BG);
             timerStop.setVisibility(View.GONE);
             return;
         }
         timerStop.setVisibility(View.VISIBLE);
         if (GoalkeeperTimer.ringing(this)) {
-            timerBtn.setText("🧤 ¡CAMBIO! Reiniciar");
+            timerBtn.setText("🧤 ¡CAMBIO!\nToca para reiniciar 5'");
             bg.setColor(Ui.RED_BG);
         } else {
             long s = Math.max(0, (end - System.currentTimeMillis() + 999) / 1000);
-            timerBtn.setText(String.format("🧤 %d:%02d · Reiniciar", s / 60, s % 60));
+            timerBtn.setText(String.format(java.util.Locale.ROOT, "🧤 %d:%02d\nToca para reiniciar 5'", s / 60, s % 60));
             bg.setColor(Ui.GREY_BG);
         }
     }
+
+    /** No reescribir el mismo texto cada segundo (TalkBack lo volvería a leer). */
+    private static void setIfChanged(TextView t, String s) { if (!s.contentEquals(t.getText())) t.setText(s); }
 
     private void dictate() {
         if (!store.hasTeams()) {

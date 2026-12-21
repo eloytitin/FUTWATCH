@@ -1,5 +1,5 @@
 plugins { id 'com.android.application' }
-def appVersion = '1.5'
+def appVersion = project.property('appVersion')
 android {
     namespace 'es.futsal.goles'
     compileSdk 35
@@ -7,7 +7,7 @@ android {
         applicationId 'es.futsal.goles'
         minSdk 30
         targetSdk 35
-        versionCode 6
+        versionCode project.property('appVersionCode') as int
         versionName appVersion
     }
     signingConfigs {
@@ -23,6 +23,7 @@ android {
     applicationVariants.all { v -> v.outputs.all { outputFileName = "GolesFutsal-reloj-v${appVersion}.apk" } }
 }
 dependencies {
+    implementation project(':comun')
     implementation 'com.google.android.gms:play-services-wearable:19.0.0'
     implementation 'androidx.wear.watchface:watchface-complications-data-source:1.2.1'
     implementation 'androidx.wear:wear-ongoing:1.0.0'
@@ -34,4 +35,15 @@ dependencies {
     implementation 'com.google.guava:listenablefuture:1.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'
+    // Robolectric solo hace falta para las capturas (-Pcapturas): las pruebas normales no lo descargan
+    if (project.hasProperty('capturas')) testImplementation 'org.robolectric:robolectric:4.14.1'
+}
+// capturas de pantalla (src/capturas, CapturasTest): gradle :wear:testReleaseUnitTest -Pcapturas
+if (project.hasProperty('capturas')) {
+    android.sourceSets.test.java.srcDirs += 'src/capturas/java'
+    android.testOptions.unitTests.includeAndroidResources = true
+}
+tasks.withType(Test).configureEach {
+    systemProperty 'capturas', project.hasProperty('capturas') ? 'true' : 'false'
+    systemProperty 'capturas.dir', "${buildDir}/capturas"
 }

@@ -14,7 +14,7 @@ import android.widget.Toast;
  */
 public class TeamsActivity extends Activity {
     private Store store;
-    private boolean newArmed = false;
+    private boolean newArmed = false, clearArmed = false;
     private String deleteArmed = null;   // jugador pendiente de confirmar el borrado
     private final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
 
@@ -28,33 +28,40 @@ public class TeamsActivity extends Activity {
 
     /** Igual que en el marcador: rojo y "toca otra vez"; a los 3 s sin tocar, vuelve a como estaba. */
     private void arm(Button b, String text) {
-        b.setText(text);
-        ((GradientDrawable) b.getBackground()).setColor(Ui.RED_BG);
+        Ui.arm(b, text);
         h.postDelayed(this::render, 3000);
     }
 
     private void render() {
         h.removeCallbacksAndMessages(null);
-        newArmed = false;
+        newArmed = clearArmed = false;
         deleteArmed = null;
         LinearLayout col = Ui.screen(this);
-        Ui.text(col, "Equipos", 18, 0xFFFFFFFF, true);
+        Ui.text(col, "Equipos", 18, Ui.TEXT, true);
         Ui.text(col, "Blanco " + store.team(Store.BLANCO).size() + " · Color " + store.team(Store.COLOR).size(),
-                12, 0xFFAAAAAA, false);
+                14, Ui.TEXT_DIM, false);
 
-        Ui.text(col, "Envíalos desde la app del móvil\no por Wi-Fi:", 11, 0xFFAAAAAA, false);
-        Ui.button(col, "📲 Cargar por Wi-Fi", Ui.GREEN_BG, 0xFFFFFFFF, 48)
+        Ui.section(col, "Cargar");
+        Ui.text(col, "Lo normal: desde la app del móvil. Si no, por Wi-Fi:", 13, Ui.TEXT_DIM, false);
+        Ui.button(col, "📲 Cargar por Wi-Fi", Ui.GREEN_BG, Ui.TEXT, 48)
                 .setOnClickListener(v -> startActivity(new Intent(this, ReceiveActivity.class)));
-        Ui.button(col, "+ Añadir a Blanco", Ui.WHITE_BG, Ui.WHITE_FG, 44).setOnClickListener(v -> add(Store.BLANCO));
-        Ui.button(col, "+ Añadir a Color", Ui.COLOR_BG, Ui.COLOR_FG, 44).setOnClickListener(v -> add(Store.COLOR));
+        Ui.button(col, "+ Añadir a Blanco", Ui.WHITE_BG, Ui.WHITE_FG, 48).setOnClickListener(v -> add(Store.BLANCO));
+        Ui.button(col, "+ Añadir a Color", Ui.COLOR_BG, Ui.COLOR_FG, 48).setOnClickListener(v -> add(Store.COLOR));
 
-        if (!store.roster().isEmpty())
-            Ui.text(col, "Toca: cambiar equipo\nMantén y toca otra vez: borrar", 11, 0xFFAAAAAA, false);
+        if (!store.roster().isEmpty()) {
+            Ui.section(col, "Jugadores");
+            Ui.text(col, "Toca: cambiar de equipo (Blanco → Color → ninguno).\nMantén pulsado y toca otra vez: borrar.",
+                    13, Ui.TEXT_DIM, false);
+        }
         for (String p : store.roster()) {
             String t = store.teamOf(p);
             int bg = t == null ? Ui.GREY_BG : Ui.bg(t);
-            int fg = t == null ? 0xFF999999 : Ui.fg(t);
-            Button btn = Ui.button(col, p + (t == null ? "  —" : ""), bg, fg, 44);
+            int fg = t == null ? Ui.TEXT_DIM : Ui.fg(t);
+            // el equipo va también en texto, no solo en el color del botón
+            String label = (t == null ? "— " : Store.BLANCO.equals(t) ? "⚪ " : "🟠 ") + p;
+            Button btn = Ui.button(col, label, bg, fg, 48);
+            btn.setContentDescription(p + ", " + (t == null ? "sin equipo" : "equipo " + Ui.name(t))
+                    + ". Toca para cambiar de equipo");
             btn.setOnClickListener(v -> {
                 if (p.equals(deleteArmed)) {
                     store.removePlayer(p);
@@ -73,16 +80,20 @@ public class TeamsActivity extends Activity {
             });
         }
 
-        if (!store.team(Store.BLANCO).isEmpty() || !store.team(Store.COLOR).isEmpty())
-            Ui.button(col, "Quitar a todos del equipo", Ui.GREY_BG, 0xFFFFFFFF, 44).setOnClickListener(v -> {
+        if (store.hasTeams()) {
+            Button clr = Ui.button(col, "Quitar a todos del equipo", Ui.GREY_BG, Ui.TEXT, 48);
+            clr.setOnClickListener(v -> {
+                if (!clearArmed) { arm(clr, "¿Vaciar equipos? Toca otra vez"); clearArmed = true; return; }
                 store.clearTeams();
                 render();
             });
+        }
 
-        Button nb = Ui.button(col, "EMPEZAR PARTIDO", Ui.GREEN_BG, 0xFFFFFFFF, 52);
+        Ui.section(col, "Partido");
+        Button nb = Ui.button(col, "▶ EMPEZAR PARTIDO", Ui.GREEN_BG, Ui.TEXT, 56);
         nb.setOnClickListener(v -> {
             if (store.goals().length() > 0 && !store.finished() && !newArmed) {
-                arm(nb, "Borra los goles. ¿Seguro?");
+                arm(nb, "Borra los goles. ¿Seguro? Toca otra vez");
                 newArmed = true;
                 return;
             }

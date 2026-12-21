@@ -3,77 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Goles Futsal · Historial</title>
+<meta name="theme-color" content="#121212">
+<title>Goles Futsal</title>
 <style>
-  :root { --bg:#111; --card:#1c1c1c; --line:#333; --txt:#eee; --dim:#aaa; --green:#2e7d32; --orange:#e65100; }
+  /* Misma paleta que el reloj y el móvil. Todos los pares texto/fondo tienen contraste 4.5:1 o más. */
+  :root { --bg:#121212; --card:#1e1e1e; --line:#333; --txt:#fff; --dim:#b0b0b0; --green:#2e7d32;
+          --white:#f5f5f5; --orange:#f57c00; --orange-txt:#ffa040; --red:#ef5350; --focus:#ffd54f; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--txt); }
-  main { max-width:640px; margin:auto; padding:16px; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt);
+         font-size:16px; line-height:1.4; }
+  main { max-width:680px; margin:auto; padding:16px; }
   h1 { font-size:22px; margin:4px 0 12px; }
-  .cal { background:var(--card); border-radius:14px; padding:12px; }
+  h2 { font-size:18px; margin:18px 0 8px; }
+  h3 { margin:0 0 4px; font-size:16px; }
+  button { font:inherit; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .white { color:var(--txt); } .orange { color:var(--orange-txt); }
+  .dim { color:var(--dim); }
+
+  /* pestañas */
+  .tabs { display:flex; gap:8px; margin:14px 0; }
+  .tabs button { flex:1; min-height:48px; border:0; border-radius:24px; background:var(--line); color:var(--dim);
+                 font-size:16px; font-weight:700; }
+  .tabs button[aria-selected="true"] { background:var(--green); color:#fff; }
+
+  /* tarjetas */
+  .card { background:var(--card); border-radius:16px; padding:14px; margin-top:14px; }
+  .board { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; text-align:center; }
+  .board .lbl { font-size:14px; font-weight:700; letter-spacing:.08em; }
+  .board .num { font-size:44px; font-weight:800; line-height:1.1; }
+  .board .sep { font-size:36px; color:var(--dim); padding:0 8px; }
+  .live-tag { display:inline-block; background:#c62828; color:#fff; font-weight:700; font-size:13px; letter-spacing:.06em;
+              border-radius:12px; padding:2px 10px; margin-bottom:8px; }
+  .when { color:var(--dim); font-size:15px; margin:4px 0 10px; }
+
+  /* calendario */
   .cal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
   .cal-head b { font-size:18px; text-transform:capitalize; }
-  .cal-head button { background:#303030; color:#fff; border:0; border-radius:20px; width:40px; height:40px; font-size:18px; }
-  .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
-  .dow { text-align:center; color:var(--dim); font-size:12px; padding:4px 0; }
-  .day { aspect-ratio:1; border-radius:10px; border:0; background:transparent; color:var(--txt); font-size:15px;
-         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  .cal-head button { background:var(--line); color:#fff; border:0; border-radius:24px; width:48px; height:48px; font-size:18px; }
+  .grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+  .dow { text-align:center; color:var(--dim); font-size:13px; padding:4px 0; }
+  .day { width:100%; aspect-ratio:1; min-height:44px; padding:0; border-radius:10px; border:0; background:transparent; color:var(--dim); font-size:15px;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:default; }
   .day.empty { visibility:hidden; }
-  .day.has { background:var(--green); font-weight:700; cursor:pointer; }
-  .day.has small { font-size:11px; font-weight:400; }
-  .day.today { outline:2px solid #666; }
-  .day.sel { outline:3px solid #fff; }
-  .match { background:var(--card); border-radius:14px; padding:14px; margin-top:14px; }
-  .score { font-size:22px; font-weight:700; }
-  .when { color:var(--dim); font-size:14px; margin:2px 0 10px; }
+  .day.has { background:var(--green); color:#fff; font-weight:700; cursor:pointer; }
+  .day.has small { font-size:12px; font-weight:400; }
+  .day.today { box-shadow:inset 0 0 0 2px #777; }
+  .day[aria-pressed="true"] { box-shadow:inset 0 0 0 3px #fff; }
+
+  /* detalle de un partido */
   .teams { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .teams h3 { margin:0 0 4px; font-size:15px; }
-  .teams ul, .goals { margin:0; padding-left:18px; }
-  .white { color:#fff; } .orange { color:#ffa040; }
-  h4 { margin:14px 0 4px; font-size:15px; }
-  .goals li { margin:2px 0; }
-  .stats td { padding:2px 10px 2px 0; }
-  button.copy { margin-top:12px; width:100%; padding:12px; border:0; border-radius:24px; background:#303030; color:#fff; font-size:16px; font-weight:700; }
+  .teams ul, .goals { margin:0; padding-left:20px; }
+  .goals li { margin:3px 0; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { padding:6px 8px; text-align:right; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  .stats td { border:0; padding:2px 10px 2px 0; text-align:left; }
+  .btn { display:block; width:100%; min-height:48px; margin-top:12px; padding:12px; border:0; border-radius:24px;
+         background:var(--line); color:#fff; font-size:16px; font-weight:700; text-align:center; }
+  .btn.primary { background:var(--green); }
   .msg { color:var(--dim); margin-top:14px; }
-  .list { margin-top:18px; }
-  .list button { display:block; width:100%; text-align:left; background:var(--card); color:var(--txt); border:0;
-                 border-radius:10px; padding:10px 12px; margin-top:6px; font-size:15px; }
+  .list button { display:flex; justify-content:space-between; gap:8px; width:100%; min-height:48px; text-align:left;
+                 background:var(--card); color:var(--txt); border:0; border-radius:12px; padding:10px 14px; margin-top:6px; font-size:16px; }
+
+  /* jugadores */
+  th button { background:none; border:0; color:var(--dim); font-weight:700; padding:6px 0; min-height:40px; }
+  th[aria-sort] button { color:#fff; }
+  td.name { font-weight:600; }
+  .note { font-size:14px; color:var(--dim); margin-top:10px; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>⚽ Goles Futsal · Historial</h1>
-  <section class="cal">
-    <div class="cal-head">
-      <button id="prev" aria-label="Mes anterior">◀</button>
-      <b id="month"></b>
-      <button id="next" aria-label="Mes siguiente">▶</button>
+  <h1>⚽ Goles Futsal</h1>
+
+  <!-- partido en curso (lo sube la app del móvil con cada cambio del reloj) -->
+  <section id="live" class="card" hidden aria-labelledby="live-title" aria-live="polite"></section>
+
+  <div class="tabs" role="tablist" aria-label="Secciones">
+    <button role="tab" id="tab-partidos" aria-controls="panel-partidos" aria-selected="true">📅 Partidos</button>
+    <button role="tab" id="tab-jugadores" aria-controls="panel-jugadores" aria-selected="false" tabindex="-1">📊 Jugadores</button>
+  </div>
+
+  <section id="panel-partidos" role="tabpanel" aria-labelledby="tab-partidos">
+    <div class="card">
+      <div class="cal-head">
+        <button id="prev" aria-label="Mes anterior">◀</button>
+        <b id="month" aria-live="polite"></b>
+        <button id="next" aria-label="Mes siguiente">▶</button>
+      </div>
+      <div class="grid" id="grid"></div>
     </div>
-    <div class="grid" id="grid"></div>
+    <div id="detail" aria-live="polite"></div>
+    <div class="list" id="list"></div>
   </section>
-  <div id="detail"></div>
-  <div class="list" id="list"></div>
+
+  <section id="panel-jugadores" role="tabpanel" aria-labelledby="tab-jugadores" hidden>
+    <div class="card" id="players"></div>
+  </section>
 </main>
 <script src="config.js"></script>
 <script>
 "use strict";
 const cfg = window.FUTSAL_CONFIG;
 const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const LIVE_EVERY_MS = 20000;            // cada cuánto se mira el partido en directo
+const LIVE_MAX_AGE_MS = 4 * 3600e3;     // sin cambios en 4 h ya no se enseña como "en directo"
+const DB = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(cfg.projectId) + "/databases/(default)/documents";
 let matches = [];          // {id, start, fecha, b, c, data, resumen}
 let view = new Date(); view.setDate(1);
 let selected = null;       // "yyyy-mm-dd"
+let sortKey = "g";         // columna por la que se ordena la tabla de jugadores
 
 const $ = (id) => document.getElementById(id);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function val(f) { if (!f) return null; return f.stringValue ?? f.integerValue ?? null; }
+function longDay(d) { const s = d.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+                      return s.charAt(0).toUpperCase() + s.slice(1); }
+function hhmm(d) { return d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }); }
+function tally(goals) { let b = 0, c = 0; for (const g of goals || []) { if (g.t === "B") b++; else c++; } return [b, c]; }
+function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
 
+// ---------- datos ----------
 async function load() {
-  const url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(cfg.projectId)
-            + "/databases/(default)/documents:runQuery?key=" + encodeURIComponent(cfg.apiKey);
   const body = { structuredQuery: { from: [{ collectionId: "partidos" }],
                  orderBy: [{ field: { fieldPath: "start" }, direction: "DESCENDING" }] } };
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch(DB + ":runQuery?key=" + encodeURIComponent(cfg.apiKey),
+                        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error("Firestore respondió " + r.status);
   const rows = await r.json();
   matches = rows.filter(x => x.document).map(x => {
@@ -85,6 +144,78 @@ async function load() {
   });
 }
 
+// ---------- en directo ----------
+async function loadLive() {
+  let doc = null;
+  try {
+    const r = await fetch(DB + "/directo/actual?key=" + encodeURIComponent(cfg.apiKey));
+    if (r.ok) doc = await r.json();
+  } catch (e) { }
+  drawLive(doc);
+}
+
+function drawLive(doc) {
+  const box = $("live");
+  let data = null, updated = 0;
+  if (doc && doc.fields) {
+    updated = Number(val(doc.fields.actualizado));
+    try { data = JSON.parse(val(doc.fields.datos) || "{}"); } catch (e) { }
+  }
+  const fresh = data && !data.finished && Date.now() - updated < LIVE_MAX_AGE_MS
+                && ((data.b || []).length || (data.c || []).length);
+  box.hidden = !fresh;
+  if (!fresh) { box.replaceChildren(); return; }
+  const goals = data.goals || [];
+  const [b, c] = tally(goals);
+  box.replaceChildren();
+  const head = el("div", null);
+  head.append(el("span", "live-tag", "● EN DIRECTO"));
+  const title = el("h2", "sr", "Partido en directo"); title.id = "live-title";
+  head.append(title);
+  box.append(head);
+  box.append(board(b, c));
+  let state = data.start ? "En juego desde las " + hhmm(new Date(data.start)) + " · minuto "
+                           + (Math.floor((Date.now() - data.start) / 60000) + 1)
+                         : "Preparado: empieza con el primer gol";
+  box.append(el("div", "when", state + " · actualizado a las " + hhmm(new Date(updated))));
+  if (goals.length) box.append(goalList(goals));
+  box.append(teamsBlock(data));
+}
+
+function board(b, c) {
+  const d = el("div", "board");
+  d.setAttribute("role", "img");
+  d.setAttribute("aria-label", "Blanco " + b + ", Color " + c);
+  const cell = (lbl, n, cls) => { const x = el("div", cls); x.append(el("div", "lbl", lbl), el("div", "num", String(n))); return x; };
+  d.append(cell("BLANCO", b, "white"), el("div", "sep", "–"), cell("COLOR", c, "orange"));
+  return d;
+}
+
+function teamsBlock(d) {
+  const teams = el("div", "teams");
+  for (const [k, name, cls] of [["b", "⚪ Blanco", "white"], ["c", "🟠 Color", "orange"]]) {
+    const col = el("div");
+    col.append(el("h3", cls, name));
+    const ul = el("ul");
+    for (const p of d[k] || []) ul.append(el("li", null, p));
+    col.append(ul);
+    teams.append(col);
+  }
+  return teams;
+}
+
+function goalList(goals) {
+  const ol = el("ol", "goals");
+  let sb = 0, sc = 0;
+  for (const g of goals) {
+    if (g.t === "B") sb++; else sc++;
+    ol.append(el("li", g.t === "B" ? "white" : "orange",
+      g.m + "' " + (g.t === "B" ? "⚪ " : "🟠 ") + g.s + (g.a ? " (asist. " + g.a + ")" : "") + " · " + sb + "-" + sc));
+  }
+  return ol;
+}
+
+// ---------- calendario ----------
 function byDay() {
   const m = {};
   for (const x of matches) (m[x.fecha] = m[x.fecha] || []).push(x);
@@ -95,7 +226,9 @@ function drawCalendar() {
   const days = byDay();
   $("month").textContent = MONTHS[view.getMonth()] + " " + view.getFullYear();
   const g = $("grid"); g.replaceChildren();
-  for (const d of ["L","M","X","J","V","S","D"]) g.append(el("div", "dow", d));
+  for (const [d, full] of [["L","lunes"],["M","martes"],["X","miércoles"],["J","jueves"],["V","viernes"],["S","sábado"],["D","domingo"]]) {
+    const h = el("div", "dow", d); h.title = full; h.setAttribute("aria-hidden", "true"); g.append(h);
+  }
   const first = (view.getDay() + 6) % 7;     // lunes = 0
   for (let i = 0; i < first; i++) g.append(el("div", "day empty"));
   const total = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
@@ -106,12 +239,18 @@ function drawCalendar() {
     const b = el("button", "day");
     b.append(el("span", null, String(n)));
     if (key === today) b.classList.add("today");
+    const label = n + " de " + MONTHS[view.getMonth()];
     if (list) {
       b.classList.add("has");
       b.append(el("small", null, list.length === 1 ? list[0].b + "-" + list[0].c : list.length + " partidos"));
+      b.setAttribute("aria-label", label + ": " + (list.length === 1
+          ? "Blanco " + list[0].b + ", Color " + list[0].c : list.length + " partidos"));
+      b.setAttribute("aria-pressed", String(key === selected));
       b.addEventListener("click", () => { selected = key; drawCalendar(); drawDetail(); });
-    } else b.disabled = true;
-    if (key === selected) b.classList.add("sel");
+    } else {
+      b.disabled = true;
+      b.setAttribute("aria-label", label + ", sin partido");
+    }
     g.append(b);
   }
 }
@@ -125,34 +264,18 @@ function drawDetail() {
 
 function matchCard(m) {
   const d = m.data, goals = d.goals || [];
-  const card = el("section", "match");
-  card.append(el("div", "score", "Blanco " + m.b + " - " + m.c + " Color"));
+  const card = el("section", "card");
   const when = new Date(m.start);
-  card.append(el("div", "when", when.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-      + " · " + when.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })));
+  const h = el("h2", null, longDay(when) + " · " + hhmm(when));
+  h.style.marginTop = "0"; h.style.fontSize = "16px";
+  card.append(h);
+  card.append(board(m.b, m.c));
+  card.append(el("h3", null, "Equipos")); card.lastChild.style.marginTop = "12px"; card.lastChild.className = "sr";
+  card.append(teamsBlock(d));
 
-  const teams = el("div", "teams");
-  for (const [k, name, cls] of [["b", "⚪ Blanco", "white"], ["c", "🟠 Color", "orange"]]) {
-    const col = el("div");
-    col.append(el("h3", cls, name));
-    const ul = el("ul");
-    for (const p of d[k] || []) ul.append(el("li", null, p));
-    col.append(ul);
-    teams.append(col);
-  }
-  card.append(teams);
-
-  card.append(el("h4", null, "Goles"));
+  card.append(el("h3", null, "Goles")); card.lastChild.style.marginTop = "14px";
   if (!goals.length) card.append(el("div", "when", "Sin goles"));
-  const ol = el("ul", "goals");
-  let sb = 0, sc = 0;
-  for (const g of goals) {
-    if (g.t === "B") sb++; else sc++;
-    const li = el("li", g.t === "B" ? "white" : "orange",
-      g.m + "' " + g.s + (g.a ? " (asist. " + g.a + ")" : "") + " · " + sb + "-" + sc);
-    ol.append(li);
-  }
-  card.append(ol);
+  else card.append(goalList(goals));
 
   const st = {};
   for (const g of goals) {
@@ -161,24 +284,26 @@ function matchCard(m) {
   }
   const rows = Object.entries(st).sort((x, y) => y[1].g - x[1].g || y[1].a - x[1].a);
   if (rows.length) {
-    card.append(el("h4", null, "Goles / asistencias"));
+    card.append(el("h3", null, "Goles / asistencias")); card.lastChild.style.marginTop = "14px";
     const t = el("table", "stats");
     for (const [n, s] of rows) {
       const tr = el("tr", s.t === "B" ? "white" : "orange");
-      tr.append(el("td", null, n), el("td", null, s.g + " / " + s.a));
+      tr.append(el("td", null, (s.t === "B" ? "⚪ " : "🟠 ") + n), el("td", null, s.g + " / " + s.a));
       t.append(tr);
     }
     card.append(t);
   }
 
   if (m.resumen) {
-    const b = el("button", "copy", "📋 Copiar resumen para WhatsApp");
-    b.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(m.resumen); b.textContent = "✅ Copiado"; }
-      catch (e) { b.textContent = "No se pudo copiar"; }
-      setTimeout(() => b.textContent = "📋 Copiar resumen para WhatsApp", 2000);
+    const share = el("button", "btn primary", "Enviar por WhatsApp");
+    share.addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(m.resumen), "_blank", "noopener"));
+    const copy = el("button", "btn", "📋 Copiar resumen");
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(m.resumen); copy.textContent = "✅ Copiado"; }
+      catch (e) { copy.textContent = "No se pudo copiar"; }
+      setTimeout(() => copy.textContent = "📋 Copiar resumen", 2000);
     });
-    card.append(b);
+    card.append(share, copy);
   }
   return card;
 }
@@ -186,18 +311,96 @@ function matchCard(m) {
 function drawList() {
   const box = $("list"); box.replaceChildren();
   if (!matches.length) { box.append(el("div", "msg", "Todavía no hay partidos guardados.")); return; }
-  box.append(el("h4", null, "Últimos partidos"));
+  box.append(el("h2", null, "Últimos partidos"));
   for (const m of matches.slice(0, 10)) {
     const d = new Date(m.start);
-    const b = el("button", null, d.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" })
-      + " · Blanco " + m.b + " - " + m.c + " Color");
+    const b = el("button");
+    b.append(el("span", null, d.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" }) + " · " + hhmm(d)),
+             el("b", null, m.b + " - " + m.c));
+    b.setAttribute("aria-label", longDay(d) + ", " + hhmm(d) + ". Blanco " + m.b + ", Color " + m.c);
     b.addEventListener("click", () => { view = new Date(d.getFullYear(), d.getMonth(), 1); selected = m.fecha; drawCalendar(); drawDetail(); });
     box.append(b);
   }
 }
 
+// ---------- jugadores: todo sale de los equipos y goles guardados ----------
+function playerTable() {
+  const p = {};
+  const get = (n) => (p[n] = p[n] || { n, pj: 0, v: 0, e: 0, d: 0, g: 0, a: 0 });
+  for (const m of matches) {
+    const d = m.data, [b, c] = tally(d.goals);
+    for (const [k, mine, other] of [["b", b, c], ["c", c, b]])
+      for (const name of d[k] || []) {
+        const r = get(name); r.pj++;
+        if (mine > other) r.v++; else if (mine === other) r.e++; else r.d++;
+      }
+    for (const g of d.goals || []) { if (g.s) get(g.s).g++; if (g.a) get(g.a).a++; }
+  }
+  return Object.values(p);
+}
+
+const COLS = [["n", "Jugador", "Jugador"], ["pj", "PJ", "Partidos jugados"], ["v", "V", "Victorias"], ["e", "E", "Empates"],
+              ["d", "D", "Derrotas"], ["g", "G", "Goles"], ["a", "A", "Asistencias"]];
+
+function drawPlayers() {
+  const box = $("players"); box.replaceChildren();
+  const h = el("h2", null, "Jugadores"); h.style.marginTop = "0"; box.append(h);
+  const rows = playerTable();
+  if (!rows.length) { box.append(el("div", "msg", "Todavía no hay partidos guardados.")); return; }
+  rows.sort((x, y) => sortKey === "n" ? x.n.localeCompare(y.n, "es")
+                     : (y[sortKey] - x[sortKey]) || (y.g - x.g) || (y.a - x.a) || x.n.localeCompare(y.n, "es"));
+  box.append(el("p", "dim", "De " + plural(matches.length, "partido guardado", "partidos guardados")
+      + ". Toca una columna para ordenar."));
+  const t = el("table");
+  const cap = el("caption", "sr", "Estadísticas por jugador, ordenadas por " + COLS.find(c => c[0] === sortKey)[2]);
+  t.append(cap);
+  const tr = el("tr");
+  for (const [k, short, long] of COLS) {
+    const th = el("th"); th.scope = "col";
+    if (k === sortKey) th.setAttribute("aria-sort", k === "n" ? "ascending" : "descending");
+    const b = el("button", null, short); b.title = long; b.setAttribute("aria-label", "Ordenar por " + long);
+    b.addEventListener("click", () => { sortKey = k; drawPlayers(); $("players").querySelector("th[aria-sort] button").focus(); });
+    th.append(b); tr.append(th);
+  }
+  const thead = el("thead"); thead.append(tr); t.append(thead);
+  const tb = el("tbody");
+  for (const r of rows) {
+    const row = el("tr");
+    const name = el("th", "name", r.n); name.scope = "row"; name.style.textAlign = "left"; name.style.fontWeight = "600";
+    row.append(name);
+    for (const k of ["pj", "v", "e", "d", "g", "a"]) row.append(el("td", null, String(r[k])));
+    tb.append(row);
+  }
+  t.append(tb); box.append(t);
+  box.append(el("p", "note", "PJ: partidos jugados · V/E/D: victorias, empates y derrotas de su equipo · G: goles · A: asistencias."));
+}
+
+// ---------- pestañas (accesibles con teclado: flechas izquierda/derecha) ----------
+const TABS = [["tab-partidos", "panel-partidos"], ["tab-jugadores", "panel-jugadores"]];
+function showTab(id) {
+  for (const [t, p] of TABS) {
+    const on = t === id;
+    $(t).setAttribute("aria-selected", String(on));
+    $(t).tabIndex = on ? 0 : -1;
+    $(p).hidden = !on;
+  }
+  if (id === "tab-jugadores") drawPlayers();
+}
+for (const [t] of TABS) {
+  $(t).addEventListener("click", () => showTab(t));
+  $(t).addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const next = TABS[(TABS.findIndex(x => x[0] === t) + 1) % TABS.length][0];
+    showTab(next); $(next).focus();
+  });
+}
+
 $("prev").addEventListener("click", () => { view.setMonth(view.getMonth() - 1); drawCalendar(); });
 $("next").addEventListener("click", () => { view.setMonth(view.getMonth() + 1); drawCalendar(); });
+
+loadLive();
+setInterval(() => { if (!document.hidden) loadLive(); }, LIVE_EVERY_MS);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadLive(); });
 
 load().then(() => {
   if (matches.length) {       // abrir en el mes del último partido

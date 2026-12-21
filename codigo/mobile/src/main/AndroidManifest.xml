@@ -18,11 +18,13 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
-        <!-- partidos finalizados en el reloj: se suben a Firebase aunque la app esté cerrada -->
+        <!-- partidos finalizados y partido en curso: se suben a Firebase aunque la app esté cerrada -->
         <service android:name=".HistoryListener" android:exported="true">
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
                 <data android:scheme="wear" android:host="*" android:pathPrefix="/historial" />
+                <!-- partido en curso: marcador en directo en la web -->
+                <data android:scheme="wear" android:host="*" android:path="/partido" />
             </intent-filter>
         </service>
     </application>

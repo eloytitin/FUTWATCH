@@ -19,22 +19,23 @@ public class PickActivity extends Activity {
         LinearLayout col = Ui.screen(this);
 
         if (scorer == null) {
-            Ui.text(col, "Gol " + Ui.name(team) + "\n¿Quién marca?", 16, 0xFFFFFFFF, true);
+            Ui.text(col, "Gol " + Ui.name(team), 16, Ui.textColor(team), true);
+            Ui.text(col, "¿Quién marca?", 16, Ui.TEXT, true);
             Ui.playerGrid(col, store.team(team), team, p -> {
                 store.addGoal(team, p, null);
                 Ui.goalVibe(this, team);
                 startActivity(new Intent(this, PickActivity.class).putExtra("team", team).putExtra("scorer", p));
                 finish();
             });
-            Ui.button(col, "🎤 Dictar", Ui.GREEN_BG, 0xFFFFFFFF, 44).setOnClickListener(v -> {
+            Ui.button(col, "🎤 Dictar", Ui.GREEN_BG, Ui.TEXT, 48).setOnClickListener(v -> {
                 startActivity(new Intent(this, VoiceActivity.class).putExtra("team", team));
                 finish();
             });
         } else {
-            Ui.text(col, "✓ Gol de " + scorer + "  " + store.score(Store.BLANCO) + "-" + store.score(Store.COLOR),
-                    13, team.equals(Store.BLANCO) ? 0xFFFFFFFF : 0xFFFFA040, true);
-            Ui.text(col, "¿Asistencia?", 16, 0xFFFFFFFF, true);
-            Ui.button(col, "Sin asistencia", Ui.GREY_BG, 0xFFFFFFFF, 52).setOnClickListener(v -> done(team, scorer, null));
+            int[] sc = store.score();
+            Ui.text(col, "✓ Gol de " + scorer + " guardado · " + sc[0] + "-" + sc[1], 14, Ui.textColor(team), true);
+            Ui.text(col, "¿Quién dio la asistencia?", 16, Ui.TEXT, true);
+            Ui.button(col, "Sin asistencia", Ui.GREY_BG, Ui.TEXT, 52).setOnClickListener(v -> done(team, scorer, null));
             java.util.List<String> mates = store.team(team);
             mates.remove(scorer);
             Ui.playerGrid(col, mates, team, p -> {

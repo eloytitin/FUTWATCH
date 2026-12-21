@@ -36,9 +36,16 @@ public class ConfirmActivity extends Activity {
         line(col, "⚽ GOL " + Ui.name(team).toUpperCase(), 16, fg, true);
         line(col, scorer, 24, fg, true);
         line(col, assist == null || assist.isEmpty() ? "sin asistencia" : "asist. " + assist, 15, fg, false);
-        line(col, store.score(Store.BLANCO) + " - " + store.score(Store.COLOR), 34, fg, true);
+        int[] sc = store.score();
+        line(col, sc[0] + " - " + sc[1], 34, fg, true);
         col.setOnClickListener(v -> finish());
+        // TalkBack: lo dice todo de una vez
+        String said = "Gol " + Ui.name(team) + " de " + scorer
+                + (assist == null || assist.isEmpty() ? ", sin asistencia" : ", asistencia de " + assist)
+                + ". " + Stats.spoken(store.score());
+        col.setContentDescription(said);
         setContentView(col);
+        col.announceForAccessibility(said);
         h.postDelayed(this::finish, SHOW_MS);
     }
 
