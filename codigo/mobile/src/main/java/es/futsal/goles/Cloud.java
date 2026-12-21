@@ -183,6 +183,9 @@ final class Cloud {
         return out;
     }
 
+    /** Apunta que hay que borrarlo de la web (aunque ahora no haya cuenta o internet). */
+    void markDelete(String id) { p.edit().putBoolean("pd_" + id, true).apply(); }
+
     /** Borra partidos/{id} de la web. Si falla, queda pendiente y se reintenta con los demás pendientes. */
     void delete(String id) throws Exception {
         p.edit().putBoolean("pd_" + id, true).apply();
@@ -190,8 +193,8 @@ final class Cloud {
         JSONObject write = new JSONObject().put("delete", db + "/partidos/" + id);
         String body = new JSONObject().put("writes", new JSONArray().put(write)).toString();
         http("POST", "https://firestore.googleapis.com/v1/" + db + ":commit", "application/json", body, idToken());
+        deleteLiveIf(id);   // si falla, el borrado sigue pendiente y se reintenta entero
         p.edit().remove("pd_" + id).remove("up_" + id).apply();
-        deleteLiveIf(id);
     }
 
     /**

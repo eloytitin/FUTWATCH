@@ -535,6 +535,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
 
     /** Borra un partido del móvil, del reloj (aviso por /borrados) y de la web. */
     private void deleteMatch(String id) {
+        cloud.markDelete(id);   // antes de borrarlo aquí: así no se toma por un partido recuperado en la web
         History.delete(this, id);
         History.publish(this);
         Wearable.getDataClient(this).deleteDataItems(Uri.parse("wear://*/historial/" + id));
