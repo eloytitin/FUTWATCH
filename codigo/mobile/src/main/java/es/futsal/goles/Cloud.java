@@ -205,7 +205,7 @@ final class Cloud {
     }
 
     /** Datos del partido de directo/actual, o null si no hay. */
-    static JSONObject liveMatch() throws Exception {
+    private static JSONObject liveMatch() throws Exception {
         JSONObject doc;
         try {
             doc = get("https://firestore.googleapis.com/v1/projects/" + BuildConfig.FIREBASE_PROJECT_ID
