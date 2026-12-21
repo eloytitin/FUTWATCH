@@ -4,6 +4,10 @@ Versión de Apple Watch de la app del reloj, escrita en SwiftUI a partir de la 1
 [`codigo/applewatch`](codigo/applewatch). **No se ha probado en un Apple Watch de verdad**: solo compila (Xcode 26.6
 en un Mac de GitHub Actions) y arranca en el simulador del Apple Watch Ultra 2.
 
+<img src="capturas/applewatch/todas.png" width="100%" alt="FUTWATCH en el simulador del Apple Watch Ultra 2">
+
+Capturas del simulador con datos de ejemplo.
+
 ## Lo que hay que saber antes
 
 - **No hay APK equivalente que se pueda instalar desde Windows.** Una app de Apple Watch solo se instala firmada por
