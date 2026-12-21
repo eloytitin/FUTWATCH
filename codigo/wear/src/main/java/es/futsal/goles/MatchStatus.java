@@ -63,8 +63,7 @@ final class MatchStatus {
                     new Intent(c, GoalkeeperTimer.class).setAction(GoalkeeperTimer.STOP), fl);
             b.addAction(0, "Reiniciar 5'", again).addAction(0, "Parar", stop);
             if (ringing) {
-                b.setContentText(GoalkeeperTimer.auto(c) ? "🧤 ¡Cambio de portero! Siguientes 5' en marcha"
-                        : "🧤 ¡Cambio de portero! Toca Reiniciar");
+                b.setContentText("🧤 ¡Cambio de portero! Toca Reiniciar");
                 status = new Status.Builder().addTemplate("¡Cambio de portero!").build();
             } else {
                 b.setContentText("🧤 Cambio de portero").setWhen(end).setShowWhen(true)

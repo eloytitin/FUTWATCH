@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+def appVersion = project.property('appVersion')
+// Esfera del partido en Watch Face Format: solo recursos (sin código). La pinta el propio reloj y los datos
+// (marcador, tiempo, portero, botones de gol) los pone FUTWATCH a través de sus complicaciones.
+android {
+    namespace 'es.futsal.goles.esfera'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'es.futsal.goles.esfera'
+        minSdk 34          // Watch Face Format versión 2 = Wear OS 5 (Galaxy Watch 7)
+        targetSdk 35
+        versionCode project.property('appVersionCode') as int
+        versionName appVersion
+    }
+    signingConfigs {
+        goles {
+            storeFile rootProject.file('goles.jks')
+            storePassword 'golesfutsal'; keyAlias 'goles'; keyPassword 'golesfutsal'
+        }
+    }
+    // como el ejemplo oficial de Google: minify quita el código vacío (hasCode=false) y shrinkResources se queda en false
+    buildTypes { release { signingConfig signingConfigs.goles; minifyEnabled true; shrinkResources false } }
+    lint { checkReleaseBuilds false }
+    applicationVariants.all { v -> v.outputs.all { outputFileName = "FUTWATCH-esfera-v${appVersion}.apk" } }
+}
