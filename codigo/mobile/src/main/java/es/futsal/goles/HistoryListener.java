@@ -24,7 +24,10 @@ public class HistoryListener extends WearableListenerService {
             if (e.getType() != DataEvent.TYPE_CHANGED) continue;
             DataItem it = e.getDataItem();
             if ("/partido".equals(it.getUri().getPath())) uploadLive(cloud, it);
-            else uploadItem(this, cloud, it);
+            else if (it.getUri().getPath() != null && it.getUri().getPath().startsWith("/historial/")) {
+                uploadItem(this, cloud, it);
+                History.publish(this);
+            }
         }
     }
 
@@ -80,6 +83,19 @@ public class HistoryListener extends WearableListenerService {
                     try { cloud.delete(id); }
                     catch (Exception e) { err++; lastError.setLength(0); lastError.append(Cloud.friendly(e.getMessage())); }
                 }
+            // partidos que están en la web pero no en el móvil (los que no llegaron desde el reloj)
+            if (Cloud.configured()) {
+                java.util.Set<String> pend = cloud.pendingDeletes();
+                try {
+                    for (java.util.Map.Entry<String, JSONObject> e : Cloud.fetchAll().entrySet()) {
+                        String id = e.getKey();
+                        if (History.deleted(c, id) || pend.contains(id) || History.version(c, id) >= 0) continue;
+                        History.save(c, id, 0, e.getValue().toString());
+                        cloud.markUploaded(id, 0);
+                    }
+                } catch (Exception ignored) { }   // sin internet: se intenta la próxima vez
+            }
+            History.publish(c);
         } catch (Exception e) {
             err++; lastError.setLength(0); lastError.append(Cloud.friendly(e.getMessage()));
         }

@@ -5,8 +5,8 @@ móvil sube los partidos a la web.
 
 | Qué | Enlace directo |
 |---|---|
-| Reloj | [FUTWATCH-reloj-v1.7.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-reloj-v1.7.apk) |
-| Móvil | [FUTWATCH-movil-v1.7.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.7.apk) |
+| Reloj | [FUTWATCH-reloj-v1.7.1.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-reloj-v1.7.1.apk) |
+| Móvil | [FUTWATCH-movil-v1.7.1.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.7.1.apk) |
 | Web (no se instala) | https://futwatch-b53a8.web.app |
 
 Las versiones anteriores están en la carpeta [`apk/`](apk/).
@@ -33,7 +33,7 @@ El reloj solo instala apps de fuera de la tienda por "depuración inalámbrica".
    ```
    adb pair IP:PUERTO_DE_VINCULAR      (te pide el código)
    adb connect IP:PUERTO_DE_CONEXION   (el que sale en "Depuración inalámbrica", no el de vincular)
-   adb install FUTWATCH-reloj-v1.7.apk
+   adb install FUTWATCH-reloj-v1.7.1.apk
    ```
 
 ### Opción B: sin ordenador
