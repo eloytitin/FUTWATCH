@@ -62,6 +62,7 @@ def policy(primary=None, ptype="EMPTY", system="EMPTY", stype="EMPTY"):
 # ---------------------------------------------------------------- Portero (barra de 5 tramos de 1 minuto)
 A0, A1, GAP = -55.0, 55.0, 2.5           # grados, 0 = las 12, en el sentido de las agujas
 SEG = (A1 - A0) / 5
+KMAX = 300                               # 5 minutos en segundos
 CX, CY, R = 240, 240, 212                # centro de la pantalla (el hueco empieza en 0,0)
 
 
@@ -72,13 +73,14 @@ def keeper_bar():
         arc = f'centerX="{CX}" centerY="{CY}" width="{2*R}" height="{2*R}"'
         out.append(f'<PartDraw x="0" y="0" width="480" height="240"><Arc {arc} startAngle="{s:.2f}" endAngle="{e:.2f}">'
                    f'<Stroke color="{TRACK}" thickness="16"/></Arc></PartDraw>')
-        # parte encendida: lo que falta de ese minuto, pegado al final del tramo (la barra se vacía hacia el 0)
-        frac = f"clamp({V} / 60 - {4 - i}, 0, 1)"
+        # parte encendida: el tiempo ya jugado de ese minuto. La barra se va llenando de izquierda a derecha
+        # (como en la muestra oficial de Google: inicio fijo y Transform sobre endAngle)
+        frac = f"clamp(({KMAX} - ({V})) / 60 - {i}, 0, 1)"
         def fill(color):
-            return (f'<PartDraw x="0" y="0" width="480" height="240"><Arc {arc} startAngle="{e:.2f}" endAngle="{e:.2f}">'
+            return (f'<PartDraw x="0" y="0" width="480" height="240"><Arc {arc} startAngle="{s:.2f}" endAngle="{e:.2f}">'
                     f'<Stroke color="{color}" thickness="16"/>'
-                    f'<Transform target="startAngle" value="{e:.2f} - {e - s:.2f} * {frac}"/></Arc></PartDraw>')
-        out.append(condition([("ultimo", f"{V} < 60", fill(YELLOW))], fill(GREEN)))
+                    f'<Transform target="endAngle" value="{s:.2f} + {e - s:.2f} * {frac}"/></Arc></PartDraw>')
+        out.append(condition([("ultimo", f"({V}) < 60", fill(YELLOW))], fill(GREEN)))
     # números de los minutos que faltan (5 ... 0)
     for i, m in enumerate([5, 4, 3, 2, 1, 0]):
         a = math.radians(A0 + i * SEG)

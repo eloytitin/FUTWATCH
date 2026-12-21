@@ -2,6 +2,7 @@ package es.futsal.goles;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -37,6 +38,30 @@ final class Ui {
     static final float MIN_SP = 13;
     /** Altura mínima de un botón (objetivo táctil recomendado por Android: 48 dp). */
     static final float MIN_BUTTON_DP = 48;
+
+    // ---------- pantallas abiertas desde la esfera del partido ----------
+    /** Extra que marca una pantalla abierta desde la esfera: al acabar se vuelve a la esfera, no a la app. */
+    static final String FACE = "esfera";
+
+    static boolean fromFace(Activity a) { return a.getIntent().getBooleanExtra(FACE, false); }
+
+    /** Pasa la marca de "desde la esfera" a la siguiente pantalla. */
+    static Intent keepFace(Activity a, Intent i) { return i.putExtra(FACE, fromFace(a)); }
+
+    /** Vuelve a la esfera (la pantalla de inicio del reloj). */
+    static void toFace(Context c) {
+        c.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    /**
+     * Abre una pantalla desde la esfera en una tarea propia: así, al acabar o al deslizar atrás, se vuelve
+     * a la esfera y no a la app de FUTWATCH que estuviera abierta por detrás.
+     */
+    static Intent faceTask(Intent i) {
+        return i.putExtra(FACE, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NEW_DOCUMENT
+                | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+    }
 
     static int dp(Context c, float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
 

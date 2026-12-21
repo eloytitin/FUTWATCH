@@ -19,8 +19,10 @@ public class ConfirmActivity extends Activity {
     static void show(Context c, String team, String scorer, String assist) { show(c, team, scorer, assist, false); }
 
     static void show(Context c, String team, String scorer, String assist, boolean ownGoal) {
-        c.startActivity(new Intent(c, ConfirmActivity.class).putExtra("team", team).putExtra("scorer", scorer)
-                .putExtra("assist", assist).putExtra("og", ownGoal));
+        Intent i = new Intent(c, ConfirmActivity.class).putExtra("team", team).putExtra("scorer", scorer)
+                .putExtra("assist", assist).putExtra("og", ownGoal);
+        if (c instanceof Activity) Ui.keepFace((Activity) c, i);   // gol apuntado desde la esfera: volver a ella
+        c.startActivity(i);
     }
 
     @Override protected void onCreate(Bundle b) {
@@ -46,7 +48,7 @@ public class ConfirmActivity extends Activity {
         }
         int[] sc = store.score();
         line(col, sc[0] + " - " + sc[1], 34, fg, true);
-        col.setOnClickListener(v -> finish());
+        col.setOnClickListener(v -> close());
         // TalkBack: lo dice todo de una vez
         String said = og ? "Gol " + Ui.name(team) + ", autogol de " + scorer
                 : "Gol " + Ui.name(team) + " de " + scorer
@@ -55,7 +57,14 @@ public class ConfirmActivity extends Activity {
         col.setContentDescription(said);
         setContentView(col);
         col.announceForAccessibility(said);
-        h.postDelayed(this::finish, SHOW_MS);
+        h.postDelayed(this::close, SHOW_MS);
+    }
+
+    /** Se cierra; si el gol se apuntó desde la esfera, vuelve a la esfera del partido. */
+    private void close() {
+        if (isFinishing()) return;
+        if (Ui.fromFace(this)) Ui.toFace(this);
+        finish();
     }
 
     private void line(LinearLayout col, String s, float sp, int color, boolean bold) {

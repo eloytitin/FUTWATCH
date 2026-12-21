@@ -44,15 +44,15 @@ public class CapturasTest {
         OUT.mkdirs();
         Context c = RuntimeEnvironment.getApplication();
         s = new Store(c, false);
-        PhoneListener.apply(s, new ArrayList<>(Arrays.asList("Alvaro", "Eloy", "David", "Rul", "Rams")),
-                new ArrayList<>(Arrays.asList("Kike", "Sergi", "Manel", "Tia", "Viti")));
+        PhoneListener.apply(s, new ArrayList<>(Arrays.asList("Pablo", "Hugo", "Dani", "Marcos", "Toni")),
+                new ArrayList<>(Arrays.asList("Lucas", "Mario", "Javi", "Nico", "Luis")));
     }
 
     private void playMatch() {
         s.startMatch();
-        s.addGoal(Store.BLANCO, "Alvaro", "Eloy");
-        s.addGoal(Store.COLOR, "Sergi", "Manel");
-        s.addGoal(Store.BLANCO, "Rams", "Eloy");
+        s.addGoal(Store.BLANCO, "Pablo", "Hugo");
+        s.addGoal(Store.COLOR, "Mario", "Javi");
+        s.addGoal(Store.BLANCO, "Toni", "Hugo");
     }
 
     @Test public void marcador() throws Exception {
@@ -76,15 +76,15 @@ public class CapturasTest {
 
     @Test public void asistente() throws Exception {
         s.startMatch();
-        s.addGoal(Store.COLOR, "Sergi", null);
+        s.addGoal(Store.COLOR, "Mario", null);
         shoot(Robolectric.buildActivity(PickActivity.class,
-                new Intent().putExtra("team", Store.COLOR).putExtra("scorer", "Sergi")).setup().get(), "04_asistente");
+                new Intent().putExtra("team", Store.COLOR).putExtra("scorer", "Mario")).setup().get(), "04_asistente");
     }
 
     @Test public void confirmacion() throws Exception {
         playMatch();
         shoot(Robolectric.buildActivity(ConfirmActivity.class, new Intent().putExtra("team", Store.COLOR)
-                .putExtra("scorer", "Sergi").putExtra("assist", "Manel")).setup().get(), "05_confirmacion");
+                .putExtra("scorer", "Mario").putExtra("assist", "Javi")).setup().get(), "05_confirmacion");
     }
 
     @Test public void corregir() throws Exception {

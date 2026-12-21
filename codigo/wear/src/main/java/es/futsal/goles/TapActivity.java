@@ -41,8 +41,7 @@ public class TapActivity extends Activity {
         Complications.disarm(this, key);                              // segundo toque
         if (goal) {
             String team = Complications.GOL_BLANCO.equals(key) ? Store.BLANCO : Store.COLOR;
-            startActivity(new Intent(this, PickActivity.class).putExtra("team", team)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            startActivity(Ui.faceTask(new Intent(this, PickActivity.class).putExtra("team", team)));
         } else {
             GoalkeeperTimer.start(this);                              // para la vibración y empieza otros 5'
         }

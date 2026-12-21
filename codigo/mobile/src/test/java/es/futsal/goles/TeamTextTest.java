@@ -6,12 +6,12 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 public class TeamTextTest {
-    /** El mensaje real del 21/12/2026: el equipo de color venía como "Rojo🔴" y se perdía. */
+    /** Como el mensaje del 21/12/2026 (con nombres inventados): el equipo de color venía como "Rojo🔴" y se perdía. */
     @Test public void rojoEsElEquipoDeColor() {
-        TeamText t = TeamText.parse("Rojo🔴\nGommy\nEloy\nRul\nIvan\nTiá\n\nBlanco⚪\nRobert\nKike\nDavid V.\nSergi\nÁlvaro");
+        TeamText t = TeamText.parse("Rojo🔴\nAdrián\nHugo\nMarcos\nIker\nNicó\n\nBlanco⚪\nÓscar\nLucas\nDani R.\nMario\nPablo");
         assertTrue(t.foundHeader);
-        assertEquals("Robert\nKike\nDavid V.\nSergi\nÁlvaro", t.blanco);
-        assertEquals("Gommy\nEloy\nRul\nIvan\nTiá", t.color);
+        assertEquals("Óscar\nLucas\nDani R.\nMario\nPablo", t.blanco);
+        assertEquals("Adrián\nHugo\nMarcos\nIker\nNicó", t.color);
     }
 
     @Test public void blancoYColorComoAntes() {

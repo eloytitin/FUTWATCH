@@ -28,6 +28,8 @@
         <activity android:name=".VoiceActivity" android:exported="false" />
         <activity android:name=".CalendarActivity" android:exported="false" />
         <activity android:name=".CorrectActivity" android:exported="false" />
+        <activity android:name=".MatchControlActivity" android:exported="false" android:taskAffinity=""
+            android:excludeFromRecents="true" />
         <activity android:name=".ConfirmActivity" android:exported="false" android:noHistory="true" />
         <service android:name=".GoalkeeperTimer" android:exported="false"
             android:foregroundServiceType="specialUse">

@@ -5,16 +5,16 @@ del partido**, **app del móvil** y **web** con el historial. Paquete `es.futsal
 "Goles Futsal".
 
 <p align="center">
-  <img src="capturas/v1.8/esfera_vista_previa.png" width="260" alt="Esfera FUTWATCH Partido">
+  <img src="capturas/v1.9/esfera_vista_previa.png" width="260" alt="Esfera FUTWATCH Partido">
 </p>
 
-## Instalar (versión 1.8)
+## Instalar (versión 1.9)
 
 | Qué | Enlace |
 |---|---|
-| Reloj | [FUTWATCH-reloj-v1.8.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-reloj-v1.8.apk) |
-| Esfera del partido (reloj) | [FUTWATCH-esfera-v1.8.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-esfera-v1.8.apk) |
-| Móvil (no cambia en la 1.8) | [FUTWATCH-movil-v1.7.1.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.7.1.apk) |
+| Reloj | [FUTWATCH-reloj-v1.9.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-reloj-v1.9.apk) |
+| Esfera del partido (reloj) | [FUTWATCH-esfera-v1.9.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-esfera-v1.9.apk) |
+| Móvil | [FUTWATCH-movil-v1.9.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.9.apk) |
 | Web (no se instala) | https://futwatch-b53a8.web.app |
 
 Los pasos, en [INSTALAR.md](INSTALAR.md). Lo nuevo de cada versión, en [`notas/`](notas/) y en **Releases**.
@@ -24,7 +24,8 @@ Los pasos, en [INSTALAR.md](INSTALAR.md). Lo nuevo de cada versión, en [`notas/
 1. **Móvil**: pegas los equipos del mensaje de WhatsApp y los manda al reloj.
 2. **Reloj**: en Configurar partido ajustas los equipos y le das a **Iniciar partido**. Durante el partido apuntas
    los goles con botones o por voz, y llevas la cuenta atrás del portero.
-3. **Esfera**: muestra el partido sin abrir la app y tiene botones de gol y portero.
+3. **Esfera**: muestra el partido sin abrir la app y tiene botones de gol y portero. Tocando el tiempo de partido
+   se inicia o se finaliza el partido.
 4. **Móvil**: recibe cada gol del reloj, sube el partido a la web y guarda el historial.
 5. **Web**: cualquiera con el enlace ve el partido en directo, el calendario y las estadísticas de cada jugador.
 
@@ -42,9 +43,9 @@ Los pasos, en [INSTALAR.md](INSTALAR.md). Lo nuevo de cada versión, en [`notas/
 - **Complicaciones** para cualquier esfera con huecos: Marcador, Tiempo de partido, Portero, Gol Blanco, Gol Color y
   Dictar gol.
 
-Pantallas del reloj en la **1.8** (maqueta recreada a partir del código actual, con datos de ejemplo):
+Pantallas del reloj en la **1.9** (maqueta recreada a partir del código actual, con datos de ejemplo):
 
-<img src="capturas/v1.8/reloj_pantallas.png" width="100%" alt="Pantallas del reloj en la 1.8">
+<img src="capturas/v1.9/reloj_pantallas.png" width="100%" alt="Pantallas del reloj en la 1.9">
 
 ## Esfera del partido (desde la 1.8)
 
@@ -52,19 +53,19 @@ Esfera "FUTWATCH Partido" para jugar, en Watch Face Format (Wear OS 5 o superior
 
 | Hueco | Qué muestra |
 |---|---|
-| Arriba | **Portero**: barra de 5 tramos de 1 minuto. Verde, amarilla en el último minuto y roja con "¡CAMBIO!" |
-| Arriba izquierda / derecha | **Marcador** y **Tiempo de partido** |
+| Arriba | **Portero**: barra de 5 tramos de 1 minuto que se va llenando. Verde, amarilla en el último minuto y "¡CAMBIO!" en rojo |
+| Arriba izquierda / derecha | **Marcador** y **Tiempo de partido** (al tocarlo: Iniciar / Finalizar partido) |
 | Centro | Hora, con los segundos en verde |
 | Derecha | Libre: por defecto la frecuencia cardiaca |
 | Abajo | **GOL BLANCO** y **GOL COLOR** |
 
 **Doble toque** en los botones de gol y en el portero: el primer toque pone el botón en verde con "TOCA OTRA VEZ" y el
-segundo hace la acción. Así no se apunta nada sin querer mientras juegas.
+segundo hace la acción. Así no se apunta nada sin querer mientras juegas. Después de apuntar un gol se vuelve sola a
+la esfera.
 
-<img src="capturas/v1.8/6_final_flat_y_propuestas.png" width="100%" alt="Diseño final de la esfera y propuestas descartadas">
+<img src="capturas/v1.9/esfera.png" width="100%" alt="Esfera FUTWATCH Partido">
 
-Todas las maquetas, paso a paso, en [capturas/v1.8](capturas/v1.8/LEEME.md). Son diseños: la esfera aún no se ha
-probado en un reloj real.
+Es una maqueta con datos de ejemplo, no una captura del reloj.
 
 ## Móvil
 
@@ -73,11 +74,13 @@ probado en un reloj real.
   ver en la web.
 - **Historial**: partidos guardados en el móvil. Se puede **editar** cada gol (gol o autogol, equipo, goleador,
   asistencia y minuto), **añadir** goles o **eliminar** el partido. Los cambios llegan al reloj y a la web.
+- **Datos de prueba** (al final del Historial): borra todos los partidos del móvil, del reloj y de la web y crea
+  partidos inventados los lunes, viernes y sábados desde noviembre hasta ayer, para enseñar la app.
 - Con la cuenta de Firebase conectada, sube cada partido a la web y, si no hay internet, lo reintenta.
 
-Pantallas del móvil en la **1.8** (maqueta recreada a partir del código actual, con datos de ejemplo):
+Pantallas del móvil en la **1.9** (maqueta recreada a partir del código actual, con datos de ejemplo):
 
-<img src="capturas/v1.8/movil_pantallas.png" width="100%" alt="Pantallas del móvil en la 1.8">
+<img src="capturas/v1.9/movil_pantallas.png" width="100%" alt="Pantallas del móvil en la 1.9">
 
 ## Web — https://futwatch-b53a8.web.app
 
@@ -89,13 +92,13 @@ Pantallas del móvil en la **1.8** (maqueta recreada a partir del código actual
   minutos, goles, asistencias…), cada uno con su gráfica por partido.
 - Cualquiera con el enlace puede verla. Solo la cuenta del dueño puede guardar partidos.
 
-Capturas reales de la 1.7 con partidos de verdad:
+Capturas de la web real con los partidos de prueba (nombres inventados):
 
 <p>
-  <img src="capturas/v1.7/web_1_directo.png" width="24%" alt="Web: directo">
-  <img src="capturas/v1.7/web_2_calendario.png" width="24%" alt="Web: calendario">
-  <img src="capturas/v1.7/web_3_jugadores.png" width="24%" alt="Web: jugadores">
-  <img src="capturas/v1.7/web_4_ficha_jugador.png" width="24%" alt="Web: ficha de jugador">
+  <img src="capturas/v1.9/web_1_calendario.png" width="24%" alt="Web: calendario">
+  <img src="capturas/v1.9/web_2_partido.png" width="24%" alt="Web: un partido">
+  <img src="capturas/v1.9/web_3_jugadores.png" width="24%" alt="Web: jugadores">
+  <img src="capturas/v1.9/web_4_ficha_jugador.png" width="24%" alt="Web: ficha de jugador">
 </p>
 
 ## Carpetas
@@ -103,7 +106,7 @@ Capturas reales de la 1.7 con partidos de verdad:
 - `codigo/`: código de la última versión. Proyecto Gradle con `wear` (reloj), `esfera` (esfera del partido),
   `mobile` (móvil) y `comun` (lo que comparten), más la web (`codigo/web`).
 - `apk/`: los APK de cada versión, con la versión en el nombre.
-- `capturas/`: capturas y maquetas por versión, cada carpeta con su `LEEME.md`.
+- `capturas/`: maquetas y capturas de la última versión, con su `LEEME.md`.
 - `diagramas/`: diagramas de flujo de la 1.5.
 - `notas/`: notas de cada versión.
 - `INSTALAR.md`: cómo instalar los APK en el reloj y en el móvil.

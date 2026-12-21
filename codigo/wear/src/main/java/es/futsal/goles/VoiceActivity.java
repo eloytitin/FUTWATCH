@@ -136,7 +136,7 @@ public class VoiceActivity extends Activity {
     }
 
     private void manual(String t) {
-        Intent i = new Intent(this, PickActivity.class);
+        Intent i = Ui.keepFace(this, new Intent(this, PickActivity.class));
         i.putExtra("team", t);
         startActivity(i);
         finish();

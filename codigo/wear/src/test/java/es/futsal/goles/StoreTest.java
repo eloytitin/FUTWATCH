@@ -55,12 +55,12 @@ public class StoreTest {
     @Test public void newListAfterFinishStartsNewMatch() {
         s.addGoal(Store.BLANCO, "Juan", null);
         s.finish();
-        PhoneListener.apply(s, new ArrayList<>(Arrays.asList("Nacho")), new ArrayList<>(Arrays.asList("Iván")));
+        PhoneListener.apply(s, new ArrayList<>(Arrays.asList("Nacho")), new ArrayList<>(Arrays.asList("Iker")));
         assertFalse(s.finished());
         assertEquals(0, s.goals().length());
         assertEquals(0, s.start());
         assertEquals(Arrays.asList("Nacho"), s.team(Store.BLANCO));
-        assertEquals(Arrays.asList("Iván"), s.team(Store.COLOR));
+        assertEquals(Arrays.asList("Iker"), s.team(Store.COLOR));
     }
 
     @Test public void newListMidMatchKeepsGoals() {
