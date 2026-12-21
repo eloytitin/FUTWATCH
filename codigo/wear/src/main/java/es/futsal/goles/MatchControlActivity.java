@@ -56,6 +56,7 @@ public class MatchControlActivity extends Activity {
                     14, Ui.TEXT_DIM, false);
             Ui.button(col, "▶ INICIAR PARTIDO", Ui.GREEN_BG, Ui.TEXT, 60).setOnClickListener(v -> {
                 store.startMatch();
+                GoalkeeperTimer.start(this);   // la cuenta atrás del portero empieza con el partido
                 Toast.makeText(this, "Partido iniciado 0-0", Toast.LENGTH_SHORT).show();
                 back();
             });

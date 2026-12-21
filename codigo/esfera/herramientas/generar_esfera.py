@@ -171,11 +171,13 @@ def goal_slot(sid, name, provider, x, bg):
              f'<Complication type="SHORT_TEXT">{normal()}</Complication>')
     return slot(sid, name, x, 316, w, h, "RANGED_VALUE SHORT_TEXT EMPTY",
                 f'<BoundingRoundBox x="0" y="0" width="{w}" height="{h}" cornerRadius="16"/>',
-                policy(provider, "RANGED_VALUE"), comps, ambient_hide=True)
+                policy(provider, "RANGED_VALUE"), comps)
 
 
 # ---------------------------------------------------------------- Hora
 def clock():
+    # 1.9.1: en pantalla siempre encendida se ve todo (fondo, portero y botones de gol). Solo se ocultan los
+    # segundos, porque en ese modo el reloj redibuja la esfera una vez por minuto y se quedarían parados.
     hide = '<Variant mode="AMBIENT" target="alpha" value="0"/>'
     return (f'<DigitalClock x="52" y="212" width="250" height="92">'
             f'<TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="END" x="0" y="0" width="250" height="92">'
@@ -188,8 +190,7 @@ def clock():
 def watchface():
     bg = ('<PartDraw x="0" y="0" width="480" height="480"><Rectangle x="0" y="0" width="480" height="480">'
           '<Fill color="#FF000000"/></Rectangle></PartDraw>'
-          '<PartImage x="0" y="0" width="480" height="480"><Variant mode="AMBIENT" target="alpha" value="0"/>'
-          '<Image resource="fondo"/></PartImage>')
+          '<PartImage x="0" y="0" width="480" height="480"><Image resource="fondo"/></PartImage>')
     scene = (f'<Group name="fondo" x="0" y="0" width="480" height="480">{bg}</Group>' +
              keeper_slot() + score_slot() + time_slot() + clock() + side_slot() +
              goal_slot(5, "Gol Blanco", "GoalWhiteComplication", 92, WHITE) +

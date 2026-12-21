@@ -1,5 +1,7 @@
 package es.futsal.goles;
 
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -18,6 +20,10 @@ import android.os.Vibrator;
  * Cuenta atrás de 5' para el cambio de portero. Sigue funcionando con la pantalla apagada o fuera de la app.
  * Al llegar a 0 vibra sin parar hasta que se pulsa Reiniciar (en la app, el aviso o la esfera) o Parar.
  * La fuerza de la vibración se elige en Configurar partido (Suave, Media o Fuerte).
+ *
+ * 1.9.1: el aviso lo despierta una alarma exacta del sistema (AlarmManager.setAlarmClock), que salta aunque el reloj
+ * esté en ahorro (Doze, pantalla siempre encendida). Antes solo había un temporizador dentro de la app, y con el reloj
+ * en reposo podía no saltar a tiempo.
  */
 public class GoalkeeperTimer extends Service {
     static final long DURATION = 5 * 60_000L;
@@ -26,7 +32,7 @@ public class GoalkeeperTimer extends Service {
     static final int DEFAULT_LEVEL = 2;   // la vibración de siempre
     /** Cada cuánto se refresca la esfera mientras corre la cuenta atrás (la barra del portero). */
     static final long FACE_REFRESH_MS = 15_000L;
-    static final String START = "start", STOP = "stop";
+    static final String START = "start", STOP = "stop", RING = "ring";
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private PowerManager.WakeLock wake;
@@ -78,6 +84,7 @@ public class GoalkeeperTimer extends Service {
     @Override public int onStartCommand(Intent i, int flags, int id) {
         String a = i == null ? STOP : i.getAction();
         if (START.equals(a)) restart();
+        else if (RING.equals(a)) onAlarm();
         else finishTimer();
         return START_NOT_STICKY;
     }
@@ -89,7 +96,8 @@ public class GoalkeeperTimer extends Service {
         prefs(this).edit().putLong("end", end).putLong("ringAt", 0).apply();
         foreground(false);
         lock(DURATION + 60_000L);
-        h.postDelayed(this::ring, DURATION);
+        schedule(end);
+        h.postDelayed(this::ring, DURATION);   // por si acaso; lo normal es que llegue la alarma
         h.postDelayed(this::faceTick, FACE_REFRESH_MS);
         refreshViews();
     }
@@ -101,9 +109,22 @@ public class GoalkeeperTimer extends Service {
         h.postDelayed(this::faceTick, FACE_REFRESH_MS);
     }
 
+    /** Salta la alarma del sistema a la hora del cambio. */
+    private void onAlarm() {
+        long end = end(this);
+        if (end == 0) { finishTimer(); return; }               // se paró mientras tanto
+        if (System.currentTimeMillis() < end - 2_000L) {       // aún no toca (no debería pasar)
+            foreground(false);
+            schedule(end);
+            return;
+        }
+        ring();
+    }
+
     private void ring() {
         // vibrar y pausa en bucle hasta Reiniciar o Parar
         h.removeCallbacksAndMessages(null);
+        if (ringAt(this) != 0) { foreground(true); return; }  // ya está avisando (llegaron la alarma y el temporizador)
         prefs(this).edit().putLong("ringAt", System.currentTimeMillis()).apply();
         vibrate(pattern(level(this), 0));
         foreground(true);
@@ -119,6 +140,7 @@ public class GoalkeeperTimer extends Service {
 
     private void finishTimer() {
         h.removeCallbacksAndMessages(null);
+        cancelAlarm();
         vibrator().cancel();
         prefs(this).edit().putLong("end", 0).putLong("ringAt", 0).apply();
         if (wake != null && wake.isHeld()) wake.release();
@@ -138,6 +160,31 @@ public class GoalkeeperTimer extends Service {
         vibrator().cancel();
         if (wake != null && wake.isHeld()) wake.release();
         super.onDestroy();
+    }
+
+    // ---------- alarma del sistema ----------
+    private PendingIntent alarmIntent() {
+        return PendingIntent.getForegroundService(this, 77, new Intent(this, GoalkeeperTimer.class).setAction(RING),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** Alarma exacta a la hora del cambio, que salta aunque el reloj esté en reposo. */
+    private void schedule(long at) {
+        AlarmManager am = getSystemService(AlarmManager.class);
+        if (am == null) return;
+        PendingIntent pi = alarmIntent();
+        if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+            PendingIntent show = PendingIntent.getActivity(this, 78, new Intent(this, MainActivity.class),
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), pi);
+        } else {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);   // sin permiso de alarmas exactas
+        }
+    }
+
+    private void cancelAlarm() {
+        AlarmManager am = getSystemService(AlarmManager.class);
+        if (am != null) am.cancel(alarmIntent());
     }
 
     private Vibrator vibrator() { return getSystemService(Vibrator.class); }
