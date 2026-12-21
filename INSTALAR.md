@@ -5,7 +5,7 @@ móvil sube los partidos a la web.
 
 | Qué | Enlace directo |
 |---|---|
-| Reloj | [FUTWATCH-reloj-v1.9.1.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-reloj-v1.9.1.apk) |
+| Reloj | [FUTWATCH-reloj-v1.9.3.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-reloj-v1.9.3.apk) |
 | Esfera del partido (reloj, opcional) | [FUTWATCH-esfera-v1.9.1.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-esfera-v1.9.1.apk) |
 | Móvil | [FUTWATCH-movil-v1.9.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.9.apk) |
 | Web (no se instala) | https://futwatch-b53a8.web.app |
@@ -34,7 +34,7 @@ El reloj solo instala apps de fuera de la tienda por "depuración inalámbrica".
    ```
    adb pair IP:PUERTO_DE_VINCULAR      (te pide el código)
    adb connect IP:PUERTO_DE_CONEXION   (el que sale en "Depuración inalámbrica", no el de vincular)
-   adb install FUTWATCH-reloj-v1.9.1.apk
+   adb install FUTWATCH-reloj-v1.9.3.apk
    adb install FUTWATCH-esfera-v1.9.1.apk     (la esfera del partido)
    ```
 
@@ -43,7 +43,7 @@ Existen apps de pago como **Wear APK Install**, que montan un pequeño servidor 
 
 ### Poner la esfera del partido
 Con las dos instaladas: mantén pulsada la esfera actual, desliza hasta **FUTWATCH Partido** y tócala. Más detalles en
-[notas/v1.8.md](notas/v1.8.md), [notas/v1.9.md](notas/v1.9.md) y [notas/v1.9.1.md](notas/v1.9.1.md).
+[notas/v1.8.md](notas/v1.8.md), [notas/v1.9.md](notas/v1.9.md) , [notas/v1.9.1.md](notas/v1.9.1.md) y [notas/v1.9.3.md](notas/v1.9.3.md).
 
 ### Actualizaciones
 Las nuevas versiones van firmadas con la misma clave (guardada en `keystore/`), así que se instalan encima sin perder los datos.
