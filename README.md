@@ -42,10 +42,9 @@ Los pasos, en [INSTALAR.md](INSTALAR.md). Lo nuevo de cada versión, en [`notas/
 - **Complicaciones** para cualquier esfera con huecos: Marcador, Tiempo de partido, Portero, Gol Blanco, Gol Color y
   Dictar gol.
 
-Pantallas del reloj (capturas de la **1.5**, recreadas a partir del código; desde la 1.7 la pantalla principal y
-Configurar partido han cambiado, ver [notas/v1.7.md](notas/v1.7.md)):
+Pantallas del reloj en la **1.8** (maqueta recreada a partir del código actual, con datos de ejemplo):
 
-<img src="capturas/v1.5/todas_reloj.png" width="100%" alt="Pantallas del reloj en la 1.5">
+<img src="capturas/v1.8/reloj_pantallas.png" width="100%" alt="Pantallas del reloj en la 1.8">
 
 ## Esfera del partido (desde la 1.8)
 
@@ -76,13 +75,9 @@ probado en un reloj real.
   asistencia y minuto), **añadir** goles o **eliminar** el partido. Los cambios llegan al reloj y a la web.
 - Con la cuenta de Firebase conectada, sube cada partido a la web y, si no hay internet, lo reintenta.
 
-Pantallas del móvil (capturas de la **1.5**, recreadas a partir del código; desde la 1.7 han cambiado):
+Pantallas del móvil en la **1.8** (maqueta recreada a partir del código actual, con datos de ejemplo):
 
-<p>
-  <img src="capturas/v1.5/15_movil_partido_alineacion.png" width="30%" alt="Móvil: alineación">
-  <img src="capturas/v1.5/16_movil_partido_finalizado.png" width="30%" alt="Móvil: partido finalizado">
-  <img src="capturas/v1.5/17_movil_historial.png" width="30%" alt="Móvil: historial">
-</p>
+<img src="capturas/v1.8/movil_pantallas.png" width="100%" alt="Pantallas del móvil en la 1.8">
 
 ## Web — https://futwatch-b53a8.web.app
 
