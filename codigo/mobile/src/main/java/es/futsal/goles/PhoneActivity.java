@@ -526,6 +526,8 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
             bg.execute(() -> {
                 try { cloud.upload(id, v, clean); }
                 catch (Exception ignored) { }   // queda "pendiente" y se reintenta al abrir la app
+                try { cloud.fixLive(clean); }    // si sigue en "Directo" de la web, también ahí
+                catch (Exception ignored) { }
                 runOnUiThread(this::renderHistory);
             });
         renderHistory();
@@ -533,6 +535,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
 
     /** Borra un partido del móvil, del reloj (aviso por /borrados) y de la web. */
     private void deleteMatch(String id) {
+        cloud.markDelete(id);   // antes de borrarlo aquí: así no se toma por un partido recuperado en la web
         History.delete(this, id);
         History.publish(this);
         Wearable.getDataClient(this).deleteDataItems(Uri.parse("wear://*/historial/" + id));

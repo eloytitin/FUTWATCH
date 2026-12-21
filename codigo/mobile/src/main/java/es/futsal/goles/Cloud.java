@@ -92,6 +92,51 @@ final class Cloud {
     }
 
     /**
+     * Al corregir un partido del historial: si es el mismo que sigue en "Directo" de la web (directo/actual),
+     * se le ponen también los goles corregidos, para que no se quede con el marcador antiguo.
+     * Se mantiene la hora de "actualizado" para no alargar el tiempo que se queda en Directo.
+     * Devuelve true si lo ha cambiado.
+     */
+    boolean fixLive(JSONObject match) throws Exception {
+        long start = match.optLong("start");
+        if (start == 0) return false;
+        JSONObject doc;
+        try {
+            doc = get("https://firestore.googleapis.com/v1/projects/" + BuildConfig.FIREBASE_PROJECT_ID
+                    + "/databases/(default)/documents/directo/actual?key=" + BuildConfig.FIREBASE_API_KEY);
+        } catch (java.io.FileNotFoundException e) { return false; }   // no hay partido en Directo
+        JSONObject f = doc.optJSONObject("fields");
+        if (f == null || f.optJSONObject("datos") == null) return false;
+        JSONObject live = new JSONObject(f.getJSONObject("datos").optString("stringValue", "{}"));
+        if (live.optLong("start") != start) return false;            // en Directo hay otro partido
+        JSONArray goals = match.optJSONArray("goals");
+        live.put("goals", goals == null ? new JSONArray() : goals);
+        int[] score = Stats.score(live.optJSONArray("goals"));
+        JSONObject nf = new JSONObject();
+        nf.put("actualizado", f.has("actualizado") ? f.getJSONObject("actualizado")
+                : new JSONObject().put("integerValue", String.valueOf(System.currentTimeMillis())));
+        nf.put("blanco", new JSONObject().put("integerValue", String.valueOf(score[0])));
+        nf.put("color", new JSONObject().put("integerValue", String.valueOf(score[1])));
+        nf.put("datos", str(live.toString()));
+        commit("directo/actual", nf);
+        return true;
+    }
+
+    /** GET sin cuenta (lectura pública). Un 404 lanza FileNotFoundException. */
+    private static JSONObject get(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(20000);
+        int code = c.getResponseCode();
+        if (code == 404) throw new java.io.FileNotFoundException(url);
+        InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        if (in != null) { byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) buf.write(b, 0, n); }
+        if (code >= 400) throw new IOException("HTTP " + code);
+        return new JSONObject(buf.toString("UTF-8"));
+    }
+
+    /**
      * Partidos guardados en la web (lectura pública, no hace falta la cuenta): id -> datos del partido.
      * Sirve para que el móvil (y con él el reloj) tenga también los partidos que no le llegaron del reloj.
      */
@@ -138,6 +183,9 @@ final class Cloud {
         return out;
     }
 
+    /** Apunta que hay que borrarlo de la web (aunque ahora no haya cuenta o internet). */
+    void markDelete(String id) { p.edit().putBoolean("pd_" + id, true).apply(); }
+
     /** Borra partidos/{id} de la web. Si falla, queda pendiente y se reintenta con los demás pendientes. */
     void delete(String id) throws Exception {
         p.edit().putBoolean("pd_" + id, true).apply();
@@ -145,7 +193,30 @@ final class Cloud {
         JSONObject write = new JSONObject().put("delete", db + "/partidos/" + id);
         String body = new JSONObject().put("writes", new JSONArray().put(write)).toString();
         http("POST", "https://firestore.googleapis.com/v1/" + db + ":commit", "application/json", body, idToken());
+        deleteLiveIf(id);   // si falla, el borrado sigue pendiente y se reintenta entero
         p.edit().remove("pd_" + id).remove("up_" + id).apply();
+    }
+
+    /**
+     * Si el partido que se queda en "Directo" de la web (directo/actual) es el partido {id} (su hora de inicio),
+     * también se quita de ahí. Si en Directo hay otro partido, no se toca.
+     */
+    void deleteLiveIf(String id) throws Exception {
+        JSONObject live = liveMatch();
+        if (live == null || live.optLong("start") == 0 || !String.valueOf(live.optLong("start")).equals(id)) return;
+        deleteLive();
+    }
+
+    /** Datos del partido de directo/actual, o null si no hay. */
+    private static JSONObject liveMatch() throws Exception {
+        JSONObject doc;
+        try {
+            doc = get("https://firestore.googleapis.com/v1/projects/" + BuildConfig.FIREBASE_PROJECT_ID
+                    + "/databases/(default)/documents/directo/actual?key=" + BuildConfig.FIREBASE_API_KEY);
+        } catch (java.io.FileNotFoundException e) { return null; }   // no hay partido en Directo
+        JSONObject f = doc.optJSONObject("fields");
+        if (f == null || f.optJSONObject("datos") == null) return null;
+        return new JSONObject(f.getJSONObject("datos").optString("stringValue", "{}"));
     }
 
     /** Borra el partido en curso de la web (directo/actual). */
