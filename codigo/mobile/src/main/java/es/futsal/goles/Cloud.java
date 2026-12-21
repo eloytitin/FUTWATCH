@@ -148,6 +148,15 @@ final class Cloud {
         p.edit().remove("pd_" + id).remove("up_" + id).apply();
     }
 
+    /** Borra el partido en curso de la web (directo/actual). */
+    void deleteLive() throws Exception {
+        String db = "projects/" + BuildConfig.FIREBASE_PROJECT_ID + "/databases/(default)/documents";
+        JSONObject write = new JSONObject().put("delete", db + "/directo/actual");
+        String body = new JSONObject().put("writes", new JSONArray().put(write)).toString();
+        http("POST", "https://firestore.googleapis.com/v1/" + db + ":commit", "application/json", body, idToken());
+        p.edit().remove("live_t").apply();
+    }
+
     private void commit(String doc, JSONObject fields) throws Exception {
         String db = "projects/" + BuildConfig.FIREBASE_PROJECT_ID + "/databases/(default)/documents";
         JSONObject write = new JSONObject().put("update",

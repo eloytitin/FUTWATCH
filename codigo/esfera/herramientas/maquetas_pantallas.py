@@ -7,9 +7,9 @@ ROBOTO = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ROBOTO", "/tmp/ro
 E = html.escape
 WHITE_BG, WHITE_FG, COLOR_BG, COLOR_FG = "#F5F5F5", "#111111", "#F57C00", "#111111"
 COLOR_TEXT, GREY, RED, GREEN, TEXT, DIM, ERR = "#FFA040", "#333333", "#C62828", "#2E7D32", "#FFFFFF", "#B0B0B0", "#EF5350"
-B = ["Alvaro", "Eloy", "David", "Rul", "Rams"]
-C = ["Kike", "Sergi", "Manel", "Tia", "Viti"]
-GOALS = [(4, "B", "Alvaro", "Eloy"), (11, "C", "Sergi", "Manel"), (17, "B", "Rams", "Eloy")]
+B = ["Pablo", "Hugo", "Dani", "Marcos", "Toni"]
+C = ["Lucas", "Mario", "Javi", "Nico", "Luis"]
+GOALS = [(4, "B", "Pablo", "Hugo"), (11, "C", "Mario", "Javi"), (17, "B", "Toni", "Hugo")]
 
 # ---------------- reloj (Ui.java) ----------------
 def text(s, sp, color, bold=False, extra=""):
@@ -87,7 +87,7 @@ def confirm():
     fg = COLOR_FG
     l = lambda s, sp, bold: f'<div style="font-size:{sp}px;color:{fg};{"font-weight:700;" if bold else ""}text-align:center;padding:0 24px;white-space:nowrap;line-height:1.17">{E(s)}</div>'
     return ('<div style="display:flex;flex-direction:column;justify-content:center;height:100%">'
-            + l("⚽ GOL COLOR", 16, True) + l("Sergi", 24, True) + l("asist. Manel", 15, False) + l("1 - 1", 34, True) + '</div>')
+            + l("⚽ GOL COLOR", 16, True) + l("Mario", 24, True) + l("asist. Javi", 15, False) + l("1 - 1", 34, True) + '</div>')
 
 W = []   # (título, html)
 W.append(("Inicio sin partido", watch(text("FUTWATCH", 18, TEXT, True) + text("Equipos listos: inicia el partido", 14, DIM)
@@ -99,15 +99,19 @@ W.append(("Portero: ¡CAMBIO! (vibra hasta tocar)", watch(match_body(keeper_ring
 W.append(("Cronología de goles", watch(match_body(keeper_run), ("CRONOLOGÍA", 22))))
 W.append(("Gol Blanco: elegir goleador", watch(text("GOL de:", 16, TEXT, True) + grid(B, "B")
                                        + button("Autogol", RED, TEXT, 48) + button("Dictar", GREY, TEXT, 48))))
-W.append(("Gol Color: asistencia", watch(text("Asistencia de:", 16, TEXT, True) + grid([p for p in C if p != "Sergi"], "C")
+W.append(("Gol Color: asistencia", watch(text("Asistencia de:", 16, TEXT, True) + grid([p for p in C if p != "Mario"], "C")
                                       + button("Sin asistencia", GREY, TEXT, 52))))
 W.append(("Confirmación del gol", watch(confirm(), bg=COLOR_BG, raw=True)))
-W.append(("Corregir un gol", watch(text("11' · Gol Color", 14, COLOR_TEXT, True) + text("Sergi (asist. Manel)", 16, TEXT, True)
+W.append(("Corregir un gol", watch(text("11' · Gol Color", 14, COLOR_TEXT, True) + text("Mario (asist. Javi)", 16, TEXT, True)
                                 + button("Cambiar asistencia", GREY, TEXT, 52) + button("¿Borrar? Toca otra vez", RED, TEXT, 52))))
-W.append(("Calendario", watch(text("Calendario", 16, TEXT, True) + section("diciembre 2026")
-                           + button("Dom 20 · 10:40\nBlanco 2 – 1 Color", GREEN, TEXT, 60, 14)
-                           + button("Dom 13 · 10:40\nBlanco 4 – 4 Color", GREEN, TEXT, 60, 14)
-                           + row(button("◀", GREY, TEXT, 48), button("▶", GREY, TEXT, 48)))))
+W.append(("Calendario (datos de prueba)", watch(text("Calendario", 16, TEXT, True) + section("diciembre 2026")
+                           + button("Sáb 19 · 10:30\nBlanco 8 – 7 Color", GREEN, TEXT, 60, 14)
+                           + button("Vie 18 · 21:00\nBlanco 4 – 8 Color", GREEN, TEXT, 60, 14)
+                           + button("Lun 14 · 21:00\nBlanco 6 – 5 Color", GREEN, TEXT, 60, 14))))
+W.append(("Esfera: tocar el tiempo (sin partido)", watch(text("Partido", 16, TEXT, True) + text("Blanco 5 · Color 5", 14, DIM)
+                           + button("▶ INICIAR PARTIDO", GREEN, TEXT, 60) + button("Volver a la esfera", GREY, TEXT, 48))))
+W.append(("Esfera: tocar el tiempo (en juego)", watch(scoreboard(2, 1) + text("min 18", 13, DIM)
+                           + button("FINALIZAR PARTIDO", RED, TEXT, 56) + button("Volver a la esfera", GREY, TEXT, 48))))
 
 JS = r'''<script>document.fonts.ready.then(()=>{for(const c of document.querySelectorAll('[data-to]')){const t=[...c.querySelectorAll('.t,.b')].find(e=>e.textContent.trim()===c.dataset.to);
 c.style.transform=`translateY(${+c.dataset.y-t.offsetTop}px)`}document.body.dataset.ok=1})</script>'''
@@ -132,10 +136,10 @@ def page_watch():
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 body{{margin:0;background:#101012;font-family:Inter,'Noto Color Emoji',sans-serif;color:#fff}}
 h1{{font-size:22px;margin:0;padding:22px 28px 0}} p.n{{color:#9a9aa0;font-size:13px;margin:6px 28px 0}}
-.g{{display:grid;grid-template-columns:repeat(4,290px);gap:26px 10px;padding:22px 20px 26px;justify-content:center}}
+.g{{display:grid;grid-template-columns:repeat(5,290px);gap:26px 10px;padding:22px 20px 26px;justify-content:center}}
 figure{{margin:0;display:flex;flex-direction:column;align-items:center}} .frame{{padding:12px}}
 figcaption{{font-size:13px;color:#ccc;margin-top:8px;text-align:center}}
-{CSS_W}</style></head><body><h1>FUTWATCH 1.8 · App del reloj</h1>
+{CSS_W}</style></head><body><h1>FUTWATCH 1.9 · App del reloj</h1>
 <p class="n">Maqueta recreada a partir del código (Ui.java y las pantallas del reloj). Datos de ejemplo.</p>
 <div class="g">{cells}</div>{JS}</body></html>"""
 
@@ -173,16 +177,40 @@ def field():
                    f'<text x="{cx}" y="{cy+9+12}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" style="paint-order:stroke" stroke="rgba(0,0,0,.55)" stroke-width="2">{E(n)}</text>')
     return f'<svg width="{w}" height="{h}" style="display:block;margin-top:8px"><defs><clipPath id="cp"><rect width="{w}" height="{h}" rx="10"/></clipPath></defs><g clip-path="url(#cp)">{planks}{lines}</g>{pl}</svg>'
 
-def summary_lines():
-    out = ["⚽ Blanco 2 - 1 Color", "📅 domingo 20/12/2026", "", "Goles"]
+DAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
+def summary(m):
+    """Como mobile/Summary.java: m = {"date": (dia_semana 0-6, d, mes, año), "goals": [(min, t, s, a)]}."""
+    g = m["goals"]
+    b = sum(1 for x in g if x[1] == "B"); c = len(g) - b
+    wd, d, mo, y = m["date"]
+    out = [f"⚽ Blanco {b} - {c} Color", f"📅 {DAYS[wd]} {d}/{mo}/{y}", "", "Goles"]
     b = c = 0
-    for m, t, s, a in GOALS:
+    for mi, t, sc, a in g:
         if t == "B": b += 1
         else: c += 1
-        out.append(f"{m}' {'⚪' if t == 'B' else '🟠'} {goal_text(s, a)} · {b}-{c}")
-    out += ["", "⚪ Blanco (goles / asist.)", "Alvaro: 1 / 0", "Rams: 1 / 0", "Eloy: 0 / 2",
-            "", "🟠 Color (goles / asist.)", "Sergi: 1 / 0", "Manel: 0 / 1"]
+        out.append(f"{mi}' {'⚪' if t == 'B' else '🟠'} {goal_text(sc, a)} · {b}-{c}")
+    for t, name in (("B", "⚪ Blanco"), ("C", "🟠 Color")):
+        rows = {}
+        for mi, tt, sc, a in g:
+            if tt != t: continue
+            rows.setdefault(sc, [0, 0])[0] += 1
+            if a: rows.setdefault(a, [0, 0])[1] += 1
+        if not rows: continue
+        order = sorted(rows.items(), key=lambda kv: (-kv[1][0], -kv[1][1]))   # estable, como Stats.table
+        out += ["", f"{name} (goles / asist.)"] + [f"{k}: {v[0]} / {v[1]}" for k, v in order]
     return "\n".join(out)
+
+EXAMPLE = {"date": (6, 20, 12, 2026), "goals": GOALS}
+
+# Partidos de prueba de Demo.java (los mismos que crea "Cargar partidos de prueba"), los más recientes
+DEMO_LIST = [("Sábado 19 de diciembre de 2026", "10:30", 8, 7), ("Viernes 18 de diciembre de 2026", "21:00", 4, 8),
+             ("Lunes 14 de diciembre de 2026", "21:00", 6, 5), ("Sábado 12 de diciembre de 2026", "10:30", 2, 3),
+             ("Viernes 11 de diciembre de 2026", "21:00", 8, 5)]
+DEMO_SAT12 = {"date": (5, 12, 12, 2026), "minutes": 57, "b": ["Mario", "Dani", "Lucas", "Adrián", "Marcos"],
+              "c": ["Javi", "Hugo", "Pablo", "Luis", "Nico"],
+              "goals": [(8, "C", "Javi", ""), (24, "C", "Hugo", ""), (32, "B", "Lucas", "Mario"),
+                        (38, "C", "Luis", ""), (41, "B", "Adrián", "Dani")]}
 
 def phone(body, hist=False):
     return f'<div class="ph"><div class="sb"><span>10:58</span></div>{tabs(hist)}<div class="pc">{body}</div></div>'
@@ -199,30 +227,43 @@ idle += ptext("🟠 Color", 17, COLOR_TEXT, True) + box(C, COLOR_BG) + ptext("5 
 idle += pbutton("Reenviar al reloj (si los corriges a mano)", GREY)
 P.append(("Partido: pegar equipos", phone(idle)))
 
-live = card(True, "⏱ En juego desde las 10:40\nÚltimo gol: 17' Rams (asist. Eloy)")
+live = card(True, "⏱ En juego desde las 10:40\nÚltimo gol: 17' Toni (asist. Hugo)")
 live += ptext(" ", 6, BG) + ptext("Equipos del partido", 22, TEXT, True) + field()
-live += ptext(" ", 10, BG) + ptext("📊 Resumen del partido", 22, TEXT, True) + ptext(summary_lines(), 16, TEXT)
+live += ptext(" ", 10, BG) + ptext("📊 Resumen del partido", 22, TEXT, True) + ptext(summary(EXAMPLE), 16, TEXT)
 live += pbutton("Enviar por WhatsApp", GREEN) + pbutton("Copiar resumen", GREY) + pbutton("🌐 Ver en la web", GREY)
 P.append(("Partido en marcha", phone(live)))
 
-h = ptext("📅 Partidos jugados", 22, TEXT, True) + ptext("2 partidos. Toca uno para ver el detalle.", 14, DIM)
 hb = lambda s, bg: pbutton(s, bg, "height:64px;justify-content:flex-start;text-align:left;padding:0 18px", 15)
-h += hb("Domingo 20 de diciembre de 2026\n10:40  ·  Blanco 2 - 1 Color", GREEN)
-h += ptext("Duración: 58 min", 14, DIM)
-h += ptext("⚪ Blanco: " + ", ".join(B) + "\n🟠 Color: " + ", ".join(C), 15, TEXT)
-h += ptext("Goles", 18, TEXT, True)
-b = c = 0
-for m, t, s, a in GOALS:
-    if t == "B": b += 1
-    else: c += 1
-    h += (f'<div class="grow"><div style="flex:1;font-size:15px;color:{TEXT if t=="B" else COLOR_TEXT}">{E(f"{m}' {goal_text(s, a)} · {b}-{c}")}</div>'
-          f'<div class="ed">Editar</div></div>')
-h += pbutton("+ Añadir gol", GREY)
-h += ptext(" ", 6, BG) + ptext(summary_lines(), 15, TEXT)
-h += pbutton("Enviar por WhatsApp", GREEN) + pbutton("Copiar resumen", GREY) + pbutton("Eliminar partido", RED)
-h += ptext("Se borra del móvil, del reloj y de la web.", 13, DIM)
-h += hb("Domingo 13 de diciembre de 2026\n10:40  ·  Blanco 4 - 4 Color", CARD)
-P.append(("Historial con el detalle de un partido", phone(h, True)))
+h = ptext("📅 Partidos jugados", 22, TEXT, True) + ptext("21 partidos. Toca uno para ver el detalle.", 14, DIM)
+for day, hm, sb, sc in DEMO_LIST[:4]:
+    is_open = day.startswith("Sábado 12")
+    h += hb(f"{day}\n{hm}  ·  Blanco {sb} - {sc} Color", GREEN if is_open else CARD)
+    if not is_open: continue
+    m = DEMO_SAT12
+    h += ptext(f"Duración: {m['minutes']} min", 14, DIM)
+    h += ptext("⚪ Blanco: " + ", ".join(m["b"]) + "\n🟠 Color: " + ", ".join(m["c"]), 15, TEXT)
+    h += ptext("Goles", 18, TEXT, True)
+    b = c = 0
+    for mi, t, sc2, a in m["goals"]:
+        if t == "B": b += 1
+        else: c += 1
+        h += (f'<div class="grow"><div style="flex:1;font-size:15px;color:{TEXT if t=="B" else COLOR_TEXT}">{E(f"{mi}' {goal_text(sc2, a)} · {b}-{c}")}</div>'
+              f'<div class="ed">Editar</div></div>')
+    h += pbutton("+ Añadir gol", GREY)
+    h += ptext(" ", 6, BG) + ptext(summary(m), 15, TEXT)
+    h += pbutton("Enviar por WhatsApp", GREEN) + pbutton("Copiar resumen", GREY) + pbutton("Eliminar partido", RED)
+    h += ptext("Se borra del móvil, del reloj y de la web.", 13, DIM)
+P.append(("Historial con partidos de prueba", phone(h, True)))
+
+d = hb(f"{DEMO_LIST[4][0]}\n{DEMO_LIST[4][1]}  ·  Blanco {DEMO_LIST[4][2]} - {DEMO_LIST[4][3]} Color", CARD)
+d += ptext("…", 15, DIM, extra="text-align:center")
+d += ptext(" ", 10, BG) + ptext("🌐 Historial en la web", 22, TEXT, True)
+d += ptext("(estado de la cuenta de Firebase)", 14, DIM)
+d += ptext(" ", 10, BG) + ptext("🧪 Datos de prueba", 22, TEXT, True)
+d += ptext("Para enseñar la app: borra todos los partidos del móvil, del reloj y de la web y crea partidos "
+           "inventados (lunes, viernes y sábados desde noviembre, hasta ayer). Lo borrado no se recupera.", 14, DIM)
+d += pbutton("¿Borrar todo y cargar? Toca otra vez", RED)
+P.append(("Historial (final): datos de prueba", phone(d, True)))
 
 def page_phone():
     cells = "".join(f'<figure>{x}<figcaption>{E(t)}</figcaption></figure>' for t, x in P)
@@ -241,7 +282,7 @@ figure{{margin:0;display:flex;flex-direction:column;align-items:center}} figcapt
 .box{{margin-top:6px;background:{CARD};border:2px solid;border-radius:10px;padding:10px;font-size:17px;white-space:pre-line;min-height:{5*22}px;line-height:22px}}
 .grow{{margin-top:6px;background:{CARD};border-radius:12px;padding:4px 4px 4px 12px;display:flex;align-items:center}}
 .ed{{height:44px;padding:0 16px;border-radius:20px;background:{GREY};display:flex;align-items:center;font-size:14px}}
-{CSS_FONT}</style></head><body><h1>FUTWATCH 1.8 · App del móvil</h1>
+{CSS_FONT}</style></head><body><h1>FUTWATCH 1.9 · App del móvil</h1>
 <p class="n">Maqueta recreada a partir del código (PhoneActivity, FieldView y Summary). Datos de ejemplo.</p>
 <div class="g">{cells}</div></body></html>"""
 

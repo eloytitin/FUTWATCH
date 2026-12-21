@@ -162,6 +162,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         cloudBox = new LinearLayout(this);
         cloudBox.setOrientation(LinearLayout.VERTICAL);
         histCol.addView(cloudBox);
+        demoSection(histCol);
         renderCloud();
         renderHistory();
 
@@ -413,6 +414,93 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
             deleteMatch(m.optString("id"));
         });
         text(histList, "Se borra del móvil, del reloj y de la web.", 13, DIM, false);
+    }
+
+    // ---------- datos de prueba (para enseñar la app) ----------
+    /**
+     * "Cargar partidos de prueba": borra todos los partidos (móvil, reloj y web, y el directo de la web) y crea
+     * partidos inventados los lunes, viernes y sábados desde el 1 de noviembre de 2026 hasta ayer.
+     * Pide tocar dos veces, porque lo borrado no se puede recuperar.
+     */
+    private void demoSection(LinearLayout col) {
+        text(col, " ", 10, 0, false);
+        text(col, "🧪 Datos de prueba", 22, TEXT, true);
+        text(col, "Para enseñar la app: borra todos los partidos del móvil, del reloj y de la web y crea partidos "
+                + "inventados (lunes, viernes y sábados desde noviembre, hasta ayer). Lo borrado no se recupera.",
+                14, DIM, false);
+        Button b = button(col, "Cargar partidos de prueba", GREY);
+        b.setOnClickListener(v -> {
+            if (!"armed".equals(b.getTag())) {
+                b.setTag("armed");
+                b.setText("¿Borrar todo y cargar? Toca otra vez");
+                ((GradientDrawable) b.getBackground()).setColor(RED);
+                b.postDelayed(() -> {
+                    b.setTag(null);
+                    b.setText("Cargar partidos de prueba");
+                    ((GradientDrawable) b.getBackground()).setColor(GREY);
+                }, 3000);
+                return;
+            }
+            b.setTag(null);
+            b.setEnabled(false);
+            b.setText("Cargando…");
+            bg.execute(() -> {
+                String msg = loadDemo();
+                runOnUiThread(() -> {
+                    b.setEnabled(true);
+                    b.setText("Cargar partidos de prueba");
+                    ((GradientDrawable) b.getBackground()).setColor(GREY);
+                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                    openMatch = null;
+                    renderHistory();
+                    renderCloud();
+                });
+            });
+        });
+    }
+
+    /** Hace el trabajo de "Cargar partidos de prueba" (fuera del hilo principal). Devuelve el resultado. */
+    private String loadDemo() {
+        boolean web = Cloud.configured() && cloud.signedIn();
+        // 1. todos los partidos que hay: los del móvil y, si hay cuenta, los de la web
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (JSONObject m : History.list(this)) ids.add(m.optString("id"));
+        if (web) {
+            try { ids.addAll(Cloud.fetchAll().keySet()); }
+            catch (Exception e) { return "No se pudo leer la web: " + Cloud.friendly(e.getMessage()) + ". No se ha borrado nada."; }
+        }
+        // 2. borrarlos del móvil, del reloj (/borrados) y de la web
+        int failed = 0;
+        for (String id : ids) {
+            History.delete(this, id);
+            Wearable.getDataClient(this).deleteDataItems(Uri.parse("wear://*/historial/" + id));
+            if (web) {
+                try { cloud.delete(id); } catch (Exception e) { failed++; }
+            }
+        }
+        com.google.android.gms.wearable.PutDataMapRequest del =
+                com.google.android.gms.wearable.PutDataMapRequest.create("/borrados");
+        del.getDataMap().putString("ids", new JSONArray(History.deletedIds(this)).toString());
+        Wearable.getDataClient(this).putDataItem(del.asPutDataRequest().setUrgent());
+        if (web) {
+            try { cloud.deleteLive(); } catch (Exception e) { failed++; }
+        }
+        // 3. crear los partidos de prueba
+        java.util.List<JSONObject> demo = Demo.matches(2026, 11, 1, System.currentTimeMillis(),
+                java.util.TimeZone.getDefault());
+        long v = System.currentTimeMillis();
+        for (JSONObject m : demo) {
+            String id = String.valueOf(m.optLong("start"));
+            History.save(this, id, v, m.toString());
+            if (web) {
+                try { cloud.upload(id, v, m); } catch (Exception e) { failed++; }
+            }
+        }
+        History.publish(this);   // el Calendario del reloj
+        String out = "Borrados " + ids.size() + " partidos y creados " + demo.size() + " de prueba.";
+        if (!web) out += " Sin cuenta de la web: solo en el móvil y el reloj.";
+        if (failed > 0) out += " " + failed + " cambios no llegaron a la web (¿sin internet?).";
+        return out;
     }
 
     // ---------- corregir partidos del historial ----------

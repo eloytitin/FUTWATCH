@@ -116,7 +116,13 @@ final class Complications {
         if (type != ComplicationType.SHORT_TEXT) return null;
         return new ShortTextComplicationData.Builder(t, desc).setTitle(text("PARTIDO"))
                 .setMonochromaticImage(icon(c, R.drawable.ic_stopwatch))
-                .setTapAction(openApp(c, null, 10)).build();
+                .setTapAction(matchControl(c)).build();
+    }
+
+    /** Tocar el tiempo de partido abre Iniciar / Finalizar partido (y luego vuelve a la esfera). */
+    static PendingIntent matchControl(Context c) {
+        Intent i = Ui.faceTask(new Intent(c, MatchControlActivity.class));
+        return PendingIntent.getActivity(c, 10, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     // ---------------- Portero ----------------

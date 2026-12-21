@@ -56,7 +56,7 @@ public final class Stats {
 
     public static boolean isOwnGoal(JSONObject g) { return g != null && g.optBoolean("og"); }
 
-    /** "Rul (asist. Kike)", "Rams" o "Autogol de Iván". */
+    /** "Marcos (asist. Lucas)", "Toni" o "Autogol de Iker". */
     public static String goalText(JSONObject g) {
         if (isOwnGoal(g)) return "Autogol de " + g.optString("s");
         String a = g.optString("a");

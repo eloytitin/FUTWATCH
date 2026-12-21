@@ -41,16 +41,16 @@ public class PickActivity extends Activity {
             Ui.playerGrid(col, store.team(team), team, p -> {
                 store.addGoal(team, p, null);
                 Ui.goalVibe(this, team);
-                startActivity(new Intent(this, PickActivity.class).putExtra("team", team).putExtra("scorer", p));
+                startActivity(Ui.keepFace(this, new Intent(this, PickActivity.class).putExtra("team", team).putExtra("scorer", p)));
                 finish();
             });
             if (!store.team(rival).isEmpty())
                 Ui.button(col, "Autogol", Ui.RED_BG, Ui.TEXT, 48).setOnClickListener(v -> {
-                    startActivity(new Intent(this, PickActivity.class).putExtra("team", team).putExtra("og", true));
+                    startActivity(Ui.keepFace(this, new Intent(this, PickActivity.class).putExtra("team", team).putExtra("og", true)));
                     finish();
                 });
             Ui.button(col, "Dictar", Ui.GREY_BG, Ui.TEXT, 48).setOnClickListener(v -> {
-                startActivity(new Intent(this, VoiceActivity.class).putExtra("team", team));
+                startActivity(Ui.keepFace(this, new Intent(this, VoiceActivity.class).putExtra("team", team)));
                 finish();
             });
             return;
