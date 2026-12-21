@@ -17,7 +17,9 @@ del partido**, **app del móvil** y **web** con el historial. Paquete `es.futsal
 | Móvil (no cambia en la 1.9.1) | [FUTWATCH-movil-v1.9.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.9.apk) |
 | Web (no se instala) | https://futwatch-b53a8.web.app |
 
-Los pasos, en [INSTALAR.md](INSTALAR.md). Lo nuevo de cada versión, en [`notas/`](notas/) y en **Releases**.
+Los pasos, en [INSTALAR.md](INSTALAR.md). **Apple Watch** (Ultra 2, watchOS 26.6): versión en
+[`codigo/applewatch`](codigo/applewatch), sin probar en un reloj de verdad; cómo instalarla y qué cambia en
+[INSTALAR-APPLE-WATCH.md](INSTALAR-APPLE-WATCH.md). Lo nuevo de cada versión, en [`notas/`](notas/) y en **Releases**.
 
 ## Cómo encaja todo
 
