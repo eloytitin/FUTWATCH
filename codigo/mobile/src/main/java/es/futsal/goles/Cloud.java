@@ -191,6 +191,29 @@ final class Cloud {
         String body = new JSONObject().put("writes", new JSONArray().put(write)).toString();
         http("POST", "https://firestore.googleapis.com/v1/" + db + ":commit", "application/json", body, idToken());
         p.edit().remove("pd_" + id).remove("up_" + id).apply();
+        deleteLiveIf(id);
+    }
+
+    /**
+     * Si el partido que se queda en "Directo" de la web (directo/actual) es el partido {id} (su hora de inicio),
+     * también se quita de ahí. Si en Directo hay otro partido, no se toca.
+     */
+    void deleteLiveIf(String id) throws Exception {
+        JSONObject live = liveMatch();
+        if (live == null || live.optLong("start") == 0 || !String.valueOf(live.optLong("start")).equals(id)) return;
+        deleteLive();
+    }
+
+    /** Datos del partido de directo/actual, o null si no hay. */
+    private static JSONObject liveMatch() throws Exception {
+        JSONObject doc;
+        try {
+            doc = get("https://firestore.googleapis.com/v1/projects/" + BuildConfig.FIREBASE_PROJECT_ID
+                    + "/databases/(default)/documents/directo/actual?key=" + BuildConfig.FIREBASE_API_KEY);
+        } catch (java.io.FileNotFoundException e) { return null; }   // no hay partido en Directo
+        JSONObject f = doc.optJSONObject("fields");
+        if (f == null || f.optJSONObject("datos") == null) return null;
+        return new JSONObject(f.getJSONObject("datos").optString("stringValue", "{}"));
     }
 
     /** Borra el partido en curso de la web (directo/actual). */
