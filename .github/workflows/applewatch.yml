@@ -1,0 +1,75 @@
+# Compila la versión de Apple Watch (codigo/applewatch) en un Mac de GitHub y saca capturas del simulador.
+# Sin firmar: para instalarla en un reloj de verdad hace falta un Mac con Xcode y un Apple ID (ver INSTALAR-APPLE-WATCH.md).
+name: Apple Watch
+on:
+  push:
+    paths: ["codigo/applewatch/**", ".github/workflows/applewatch.yml"]
+  pull_request:
+    paths: ["codigo/applewatch/**", ".github/workflows/applewatch.yml"]
+  workflow_dispatch:
+jobs:
+  compilar:
+    runs-on: macos-26
+    defaults: { run: { working-directory: codigo/applewatch } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Elegir Xcode 26
+        run: |
+          ls -d /Applications/Xcode*.app
+          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i watch
+      - name: Generar el proyecto (XcodeGen)
+        run: brew install xcodegen && xcodegen generate
+      - name: Compilar para el reloj (sin firmar)
+        run: |
+          xcodebuild -project FUTWATCH.xcodeproj -scheme FUTWATCH -configuration Release \
+            -destination 'generic/platform=watchOS' -derivedDataPath build-reloj \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          test "${PIPESTATUS[0]}" = 0
+      - name: Compilar para el simulador
+        run: |
+          xcodebuild -project FUTWATCH.xcodeproj -scheme FUTWATCH -configuration Debug \
+            -destination 'generic/platform=watchOS Simulator' -derivedDataPath build-sim \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          test "${PIPESTATUS[0]}" = 0
+      - name: Capturas en el simulador del Apple Watch Ultra 2
+        run: |
+          set -x
+          xcrun simctl list runtimes
+          xcrun simctl list devicetypes | grep -i ultra || true
+          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='watchOS' and x['isAvailable']]; print(sorted(r,key=lambda x:[int(p) for p in x['version'].split('.')])[-1]['identifier'])")
+          DT=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; d=[x for x in json.load(sys.stdin)['devicetypes'] if 'Ultra 2' in x['name']]; print(d[0]['identifier'])")
+          UDID=$(xcrun simctl create "Ultra2" "$DT" "$RT")
+          xcrun simctl boot "$UDID"
+          sleep 20
+          APP=build-sim/Build/Products/Debug-watchsimulator/FUTWATCH.app
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p capturas
+          shot() {   # nombre, argumentos de arranque...
+            n=$1; shift
+            xcrun simctl terminate "$UDID" es.futsal.futwatch || true
+            xcrun simctl launch "$UDID" es.futsal.futwatch "$@"
+            sleep 6
+            xcrun simctl io "$UDID" screenshot "capturas/$n.png"
+          }
+          shot 1_partido -demo
+          shot 2_gol -demo -pantalla gol
+          shot 3_asistencia -demo -pantalla asistencia
+          shot 4_dictar -demo -pantalla dictar
+          xcrun simctl uninstall "$UDID" es.futsal.futwatch
+          xcrun simctl install "$UDID" "$APP"
+          shot 5_inicio -demo -sinpartido
+          shot 6_configurar -demo -sinpartido -pantalla equipos
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: applewatch-capturas
+          path: codigo/applewatch/capturas
+      - name: Empaquetar la app sin firmar
+        run: cd build-reloj/Build/Products/Release-watchos && ditto -c -k --keepParent FUTWATCH.app ../../../../FUTWATCH-applewatch-sin-firmar.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FUTWATCH-applewatch-sin-firmar
+          path: codigo/applewatch/FUTWATCH-applewatch-sin-firmar.zip

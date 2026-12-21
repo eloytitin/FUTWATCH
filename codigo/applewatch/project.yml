@@ -1,0 +1,64 @@
+# Proyecto de Xcode para Apple Watch, generado con XcodeGen (https://github.com/yonaskolb/XcodeGen):
+#   brew install xcodegen && xcodegen generate     -> crea FUTWATCH.xcodeproj
+name: FUTWATCH
+options:
+  bundleIdPrefix: es.futsal
+  deploymentTarget:
+    watchOS: "11.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.9.1"
+    CURRENT_PROJECT_VERSION: "13"
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""          # en Xcode: Signing & Capabilities > Team (tu Apple ID)
+    CODE_SIGN_STYLE: Automatic
+targets:
+  FUTWATCH:
+    type: application
+    platform: watchOS
+    sources:
+      - App
+      - Comun
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: es.futsal.futwatch
+        PRODUCT_NAME: FUTWATCH
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: FUTWATCH
+        INFOPLIST_KEY_WKWatchOnly: YES
+        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES
+        CODE_SIGN_ENTITLEMENTS: App/FUTWATCH.entitlements
+    info:
+      path: App/Info.plist
+      properties:
+        WKApplication: true
+        WKBackgroundModes: [alarm]
+        CFBundleURLTypes:
+          - CFBundleURLName: es.futsal.futwatch
+            CFBundleURLSchemes: [futwatch]
+    dependencies:
+      - target: Complicaciones
+  Complicaciones:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - Complicaciones
+      - Comun
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: es.futsal.futwatch.complicaciones
+        PRODUCT_NAME: Complicaciones
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: FUTWATCH
+        CODE_SIGN_ENTITLEMENTS: Complicaciones/Complicaciones.entitlements
+    info:
+      path: Complicaciones/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+schemes:
+  FUTWATCH:
+    build:
+      targets:
+        FUTWATCH: all
+        Complicaciones: all
