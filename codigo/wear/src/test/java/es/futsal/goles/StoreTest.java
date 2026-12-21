@@ -79,6 +79,35 @@ public class StoreTest {
         assertTrue(s.inProgress());
     }
 
+    @Test public void startButtonStartsTheMatch() {
+        assertFalse(s.inProgress());                      // equipos cargados: aún no hay partido en marcha
+        assertTrue(s.teamsReady());
+        s.startMatch();
+        assertTrue(s.inProgress());
+        assertTrue(s.start() != 0);
+        s.finish();
+        assertFalse(s.inProgress());
+    }
+
+    @Test public void ownGoalCountsForTheOtherTeam() {
+        s.startMatch();
+        s.addGoal(Store.BLANCO, "Ana", "Pedro", true);    // Ana (Color) mete en propia puerta: suma Blanco
+        assertArrayEquals(new int[]{1, 0}, s.score());
+        assertTrue(s.lastGoal().optBoolean("og"));
+        assertEquals("", s.lastGoal().optString("a"));    // un autogol no tiene asistencia
+        assertTrue(Stats.table(s.goals(), Store.COLOR).isEmpty());
+    }
+
+    @Test public void correctAnyGoalFromTimeline() {
+        s.startMatch();
+        s.addGoal(Store.BLANCO, "Juan", null);
+        s.addGoal(Store.COLOR, "Ana", null);
+        s.setAssistAt(0, "Pedro");
+        assertEquals("Pedro", s.goals().optJSONObject(0).optString("a"));
+        assertEquals("Juan", s.removeAt(0).optString("s"));
+        assertArrayEquals(new int[]{0, 1}, s.score());
+    }
+
     // ---------- contexto y preferencias en memoria ----------
     static final class FakeContext extends ContextWrapper {
         private final Map<String, FakePrefs> files = new HashMap<>();

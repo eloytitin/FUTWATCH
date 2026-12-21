@@ -3,7 +3,7 @@
     <!-- para abrir WhatsApp directamente al compartir el resumen -->
     <queries><package android:name="com.whatsapp" /></queries>
     <uses-permission android:name="android.permission.INTERNET" />
-    <application android:label="Goles Futsal" android:icon="@drawable/ic_launcher"
+    <application android:label="FUTWATCH" android:icon="@drawable/ic_launcher"
         android:theme="@android:style/Theme.DeviceDefault" android:allowBackup="true">
         <activity android:name=".PhoneActivity" android:exported="true" android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
@@ -11,7 +11,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- "Compartir" un mensaje de WhatsApp (o cualquier texto) con Goles Futsal -->
+            <!-- "Compartir" un mensaje de WhatsApp (o cualquier texto) con FUTWATCH -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

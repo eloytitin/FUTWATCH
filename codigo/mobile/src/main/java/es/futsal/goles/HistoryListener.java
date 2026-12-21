@@ -15,7 +15,7 @@ import org.json.JSONObject;
 
 /**
  * Cuando el reloj finaliza un partido, llega aquí (aunque la app del móvil esté cerrada)
- * y se sube a Firebase. También el partido en curso (/partido), para el "En directo" de la web. Lo que no se pueda subir (sin internet) se reintenta al abrir la app.
+ * y se sube a Firebase (salvo que se haya borrado en el móvil). También el partido en curso (/partido), para el "En directo" de la web. Lo que no se pueda subir (sin internet) se reintenta al abrir la app.
  */
 public class HistoryListener extends WearableListenerService {
     @Override public void onDataChanged(DataEventBuffer events) {
@@ -43,6 +43,8 @@ public class HistoryListener extends WearableListenerService {
         DataMap m = DataMapItem.fromDataItem(it).getDataMap();
         String id = path.substring("/historial/".length());
         long version = m.getLong("t");
+        if (History.deleted(c, id)) return null;                   // borrado en el móvil: no se vuelve a subir
+        if (version < History.version(c, id)) return null;         // ya hay una versión más nueva (corregida en el móvil)
         History.save(c, id, version, m.getString("json", "{}"));   // pestaña Historial del móvil
         if (!Cloud.configured() || !cloud.signedIn()) return "Falta conectar la cuenta de Firebase";
         if (cloud.uploaded(id, version)) return null;
@@ -65,6 +67,7 @@ public class HistoryListener extends WearableListenerService {
                 String id = it.getUri().getPath().substring("/historial/".length());
                 DataMap dm = DataMapItem.fromDataItem(it).getDataMap();
                 long v = dm.getLong("t");
+                if (History.deleted(c, id) || v < History.version(c, id)) continue;
                 History.save(c, id, v, dm.getString("json", "{}"));
                 if (!Cloud.configured() || !cloud.signedIn()) continue;
                 if (cloud.uploaded(id, v)) continue;
@@ -72,6 +75,11 @@ public class HistoryListener extends WearableListenerService {
                 if (e == null) ok++; else { err++; lastError.setLength(0); lastError.append(e); }
             }
             buf.release();
+            if (Cloud.configured() && cloud.signedIn())
+                for (String id : cloud.pendingDeletes()) {
+                    try { cloud.delete(id); }
+                    catch (Exception e) { err++; lastError.setLength(0); lastError.append(Cloud.friendly(e.getMessage())); }
+                }
         } catch (Exception e) {
             err++; lastError.setLength(0); lastError.append(Cloud.friendly(e.getMessage()));
         }

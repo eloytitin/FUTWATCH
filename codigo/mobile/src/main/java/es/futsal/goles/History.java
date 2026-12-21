@@ -21,8 +21,25 @@ final class History {
     /** Guarda o sustituye un partido (id = hora de inicio, como en el reloj y en la web). */
     static void save(Context c, String id, long version, String json) {
         SharedPreferences p = p(c);
+        if (deleted(c, id)) return;                       // borrado en el móvil: no vuelve aunque el reloj lo mande
         if (p.getLong("v_" + id, -1) > version) return;
         p.edit().putString("m_" + id, json).putLong("v_" + id, version).apply();
+    }
+
+    static long version(Context c, String id) { return p(c).getLong("v_" + id, -1); }
+
+    /** Borra un partido del móvil y lo recuerda, para que no vuelva a entrar desde el reloj. */
+    static void delete(Context c, String id) {
+        p(c).edit().remove("m_" + id).remove("v_" + id).putBoolean("x_" + id, true).apply();
+    }
+
+    static boolean deleted(Context c, String id) { return p(c).getBoolean("x_" + id, false); }
+
+    /** Ids borrados (se mandan al reloj para que tampoco salgan en su calendario). */
+    static List<String> deletedIds(Context c) {
+        List<String> out = new ArrayList<>();
+        for (String k : p(c).getAll().keySet()) if (k.startsWith("x_")) out.add(k.substring(2));
+        return out;
     }
 
     /** Partidos guardados, del más reciente al más antiguo. Cada uno lleva su "id" y "version". */

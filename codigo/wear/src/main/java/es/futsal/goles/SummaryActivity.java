@@ -3,42 +3,53 @@ package es.futsal.goles;
 import android.app.Activity;
 import android.os.Bundle;
 import android.widget.LinearLayout;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Marcador, lista de goles y estadísticas por jugador. */
+/**
+ * Un partido entero: día, marcador, goles y equipos. Con extra "match" (JSON) enseña ese partido
+ * (desde el Calendario); sin él, el partido actual.
+ */
 public class SummaryActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
-        Store store = new Store(this);
+        JSONObject m;
+        try {
+            String json = getIntent().getStringExtra("match");
+            m = json != null ? new JSONObject(json) : new Store(this, false).matchJson();
+        } catch (Exception e) { finish(); return; }
         LinearLayout col = Ui.screen(this);
-        JSONArray g = store.goals();
+        long start = m.optLong("start"), end = m.optLong("end");
+        if (start > 0) {
+            Ui.text(col, CalendarActivity.cap(new SimpleDateFormat("EEE d MMM · HH:mm", CalendarActivity.ES)
+                    .format(new Date(start))), 14, Ui.TEXT_DIM, false);
+            if (end > start) Ui.text(col, "Duración: " + ((end - start) / 60000) + " min", 13, Ui.TEXT_DIM, false);
+        }
+        JSONArray g = m.optJSONArray("goals");
+        if (g == null) g = new JSONArray();
         Ui.scoreboard(col, Stats.score(g));
 
-        if (g.length() == 0) { Ui.text(col, "Sin goles todavía", 14, Ui.TEXT_DIM, false); return; }
-
         Ui.section(col, "Goles");
+        if (g.length() == 0) Ui.text(col, "Sin goles", 14, Ui.TEXT_DIM, false);
         int b = 0, c = 0;
         for (int i = 0; i < g.length(); i++) {
             JSONObject o = g.optJSONObject(i);
             String t = o.optString("t");
             if (Store.BLANCO.equals(t)) b++; else c++;
-            String a = o.optString("a");
-            String line = o.optInt("m") + "'  " + b + "-" + c + "  " + o.optString("s")
-                    + (a.isEmpty() ? "" : "\n(asist. " + a + ")");
-            Ui.text(col, line, 14, Ui.textColor(t), false)
-                    .setContentDescription("Minuto " + o.optInt("m") + ", gol de " + o.optString("s")
-                            + " para " + Ui.name(t) + (a.isEmpty() ? "" : ", asistencia de " + a) + ". " + b + " a " + c);
+            Ui.text(col, o.optInt("m") + "' " + Stats.goalText(o) + " · " + b + "-" + c, 14, Ui.textColor(t), false)
+                    .setContentDescription("Minuto " + o.optInt("m") + ", " + Stats.goalText(o)
+                            + ", para " + Ui.name(t) + ". " + b + " a " + c);
         }
 
-        for (String t : new String[]{Store.BLANCO, Store.COLOR}) {
-            java.util.List<Stats.Row> rows = Stats.table(g, t);
-            if (rows.isEmpty()) continue;
-            Ui.section(col, Ui.name(t) + " · goles / asist.");
-            for (Stats.Row r : rows)
-                Ui.text(col, r.name + "  " + r.goals + " / " + r.assists, 14, Ui.textColor(t), false)
-                        .setContentDescription(r.name + ": " + r.goals + (r.goals == 1 ? " gol, " : " goles, ")
-                                + r.assists + (r.assists == 1 ? " asistencia" : " asistencias"));
+        Ui.section(col, "Equipos");
+        for (String[] k : new String[][]{{"b", Store.BLANCO}, {"c", Store.COLOR}}) {
+            JSONArray a = m.optJSONArray(k[0]);
+            StringBuilder s = new StringBuilder();
+            if (a != null) for (int i = 0; i < a.length(); i++) s.append(i == 0 ? "" : ", ").append(a.optString(i));
+            Ui.text(col, s.length() == 0 ? "—" : s.toString(), 14, Ui.textColor(k[1]), false)
+                    .setContentDescription(Ui.name(k[1]) + ": " + s);
         }
     }
 }

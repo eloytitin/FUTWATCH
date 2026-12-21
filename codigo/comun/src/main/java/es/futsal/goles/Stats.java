@@ -8,7 +8,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Cuentas del partido a partir de su lista de goles ({t: "B"|"C", s: goleador, a: asistente, m: minuto}).
+ * Cuentas del partido a partir de su lista de goles ({t: "B"|"C", s: goleador, a: asistente, m: minuto,
+ * og: true si es autogol}). En un autogol, t es el equipo al que SUMA y s el jugador rival que lo metió en
+ * propia puerta: no cuenta como gol ni asistencia de nadie.
  * Lo usan el reloj (marcador y resumen) y el móvil (resumen para WhatsApp e historial), para que salga lo mismo.
  */
 public final class Stats {
@@ -42,7 +44,7 @@ public final class Stats {
         if (goals != null)
             for (int i = 0; i < goals.length(); i++) {
                 JSONObject g = goals.optJSONObject(i);
-                if (g == null || !team.equals(g.optString("t"))) continue;
+                if (g == null || !team.equals(g.optString("t")) || isOwnGoal(g)) continue;
                 String s = g.optString("s"), a = g.optString("a");
                 if (!s.isEmpty()) st.computeIfAbsent(s, Row::new).goals++;
                 if (!a.isEmpty()) st.computeIfAbsent(a, Row::new).assists++;
@@ -50,6 +52,15 @@ public final class Stats {
         List<Row> rows = new ArrayList<>(st.values());
         rows.sort((x, y) -> x.goals != y.goals ? y.goals - x.goals : y.assists - x.assists);
         return rows;
+    }
+
+    public static boolean isOwnGoal(JSONObject g) { return g != null && g.optBoolean("og"); }
+
+    /** "Rul (asist. Kike)", "Rams" o "Autogol de Iván". */
+    public static String goalText(JSONObject g) {
+        if (isOwnGoal(g)) return "Autogol de " + g.optString("s");
+        String a = g.optString("a");
+        return g.optString("s") + (a.isEmpty() ? "" : " (asist. " + a + ")");
     }
 
     /** Texto para lectores de pantalla: "Blanco 2, Color 1". */

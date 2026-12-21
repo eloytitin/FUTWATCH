@@ -26,7 +26,7 @@ android {
     buildTypes { release { signingConfig signingConfigs.goles; minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
     lint { checkReleaseBuilds false }
-    applicationVariants.all { v -> v.outputs.all { outputFileName = "GolesFutsal-movil-v${appVersion}.apk" } }
+    applicationVariants.all { v -> v.outputs.all { outputFileName = "FUTWATCH-movil-v${appVersion}.apk" } }
 }
 dependencies {
     implementation project(':comun')

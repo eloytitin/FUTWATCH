@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Icono FUTWATCH (v1.7): mitad Blanco, mitad Color y un balón clásico en el centro. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#2E7D32" android:pathData="M24,0a24,24 0 1,0 0.01,0z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M24,9a15,15 0 1,0 0.01,0z"/>
-    <path android:fillColor="#212121" android:pathData="M24,17l6.7,4.9 -2.6,7.9h-8.2l-2.6,-7.9z"/>
+    <path android:fillColor="#F5F5F5" android:pathData="M0.00,24 a24.00,24.00 0 1,0 48.00,0 a24.00,24.00 0 1,0 -48.00,0 Z"/>
+    <path android:fillColor="#F57C00" android:pathData="M24,0 a24,24 0 0,1 0,48 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M9.01,24 a14.99,14.99 0 1,0 29.97,0 a14.99,14.99 0 1,0 -29.97,0 Z"/>
+    <group>
+        <clip-path android:pathData="M9.01,24 a14.99,14.99 0 1,0 29.97,0 a14.99,14.99 0 1,0 -29.97,0 Z"/>
+        <path android:fillColor="#121212" android:pathData="M24.00,19.23 L28.54,22.53 L26.81,27.86 L21.19,27.86 L19.46,22.53 Z M24.00,14.79 L19.46,11.49 L21.19,6.15 L26.81,6.15 L28.54,11.49 Z M32.76,21.15 L34.50,15.82 L40.11,15.82 L41.84,21.15 L37.30,24.45 Z M29.42,31.45 L35.03,31.45 L36.76,36.79 L32.22,40.09 L27.68,36.79 Z M18.58,31.45 L20.32,36.79 L15.78,40.09 L11.24,36.79 L12.97,31.45 Z M15.24,21.15 L10.70,24.45 L6.16,21.15 L7.89,15.82 L13.50,15.82 Z"/>
+        <path android:strokeColor="#121212" android:strokeWidth="1.1" android:pathData="M24.00,19.23 L24.00,14.79 M28.54,22.53 L32.76,21.15 M26.81,27.86 L29.42,31.45 M21.19,27.86 L18.58,31.45 M19.46,22.53 L15.24,21.15 M28.54,11.49 L34.50,15.82 M37.30,24.45 L35.03,31.45 M27.68,36.79 L20.32,36.79 M12.97,31.45 L10.70,24.45 M13.50,15.82 L19.46,11.49"/>
+    </group>
+    <path android:strokeColor="#121212" android:strokeWidth="2" android:pathData="M9.01,24 a14.99,14.99 0 1,0 29.97,0 a14.99,14.99 0 1,0 -29.97,0 Z"/>
 </vector>

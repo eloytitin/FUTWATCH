@@ -49,6 +49,7 @@ public class CapturasTest {
     }
 
     private void playMatch() {
+        s.startMatch();
         s.addGoal(Store.BLANCO, "Alvaro", "Eloy");
         s.addGoal(Store.COLOR, "Sergi", "Manel");
         s.addGoal(Store.BLANCO, "Rams", "Eloy");
@@ -59,9 +60,8 @@ public class CapturasTest {
         shoot(Robolectric.buildActivity(MainActivity.class).setup().get(), "01_marcador");
     }
 
-    @Test public void sinEquipos() throws Exception {
-        s.clearTeams();
-        shoot(Robolectric.buildActivity(MainActivity.class).setup().get(), "02_sin_equipos");
+    @Test public void inicio() throws Exception {
+        shoot(Robolectric.buildActivity(MainActivity.class).setup().get(), "02_inicio");
     }
 
     @Test public void goleador() throws Exception {
@@ -69,7 +69,13 @@ public class CapturasTest {
                 new Intent().putExtra("team", Store.COLOR)).setup().get(), "03_goleador");
     }
 
+    @Test public void autogol() throws Exception {
+        shoot(Robolectric.buildActivity(PickActivity.class,
+                new Intent().putExtra("team", Store.COLOR).putExtra("og", true)).setup().get(), "03b_autogol");
+    }
+
     @Test public void asistente() throws Exception {
+        s.startMatch();
         s.addGoal(Store.COLOR, "Sergi", null);
         shoot(Robolectric.buildActivity(PickActivity.class,
                 new Intent().putExtra("team", Store.COLOR).putExtra("scorer", "Sergi")).setup().get(), "04_asistente");
@@ -81,14 +87,14 @@ public class CapturasTest {
                 .putExtra("scorer", "Sergi").putExtra("assist", "Manel")).setup().get(), "05_confirmacion");
     }
 
-    @Test public void resumen() throws Exception {
+    @Test public void corregir() throws Exception {
         playMatch();
-        shoot(Robolectric.buildActivity(SummaryActivity.class).setup().get(), "06_resumen");
+        shoot(Robolectric.buildActivity(CorrectActivity.class,
+                new Intent().putExtra("index", 1)).setup().get(), "06_corregir_gol");
     }
 
     @Test public void equipos() throws Exception {
-        s.addPlayer("Iván", null);
-        shoot(Robolectric.buildActivity(TeamsActivity.class).setup().get(), "07_equipos");
+        shoot(Robolectric.buildActivity(TeamsActivity.class).setup().get(), "07_configurar_partido");
     }
 
     @Test public void finalizado() throws Exception {

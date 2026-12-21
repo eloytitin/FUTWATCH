@@ -99,16 +99,26 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         row.addView(dash);
         liveC = scoreCell(row, "COLOR", COLOR_TEXT);
         row.setFocusable(true);
-        liveState = text(card, "Esperando datos del reloj…", 15, DIM, false);
+        liveState = text(card, "", 15, DIM, false);
         liveState.setGravity(Gravity.CENTER);
         liveRow = row;
         setScore(new int[]{0, 0});
+
+        // sin partido en marcha: cajas para pegar los equipos. Con partido: campo con la alineación y resumen.
+        LinearLayout page = col;
+        idleBox = new LinearLayout(this);
+        idleBox.setOrientation(LinearLayout.VERTICAL);
+        page.addView(idleBox);
+        liveBox = new LinearLayout(this);
+        liveBox.setOrientation(LinearLayout.VERTICAL);
+        page.addView(liveBox);
+        col = idleBox;
 
         text(col, " ", 6, 0, false);
         text(col, "⚽ Equipos del partido", 22, TEXT, true);
         lineupDate = text(col, "", 17, NOTE, true);
         text(col, "Copia en WhatsApp el mensaje (o el trozo de chat) con los equipos y abre esta app: "
-                + "se envían solos al reloj. También puedes compartir el mensaje con \"Goles Futsal\" "
+                + "se envían solos al reloj. También puedes compartir el mensaje con \"FUTWATCH\" "
                 + "o pulsar el botón de pegar.", 14, DIM, false);
         button(col, "📋 Pegar de WhatsApp y enviar", GREEN).setOnClickListener(v -> pasteClipboard(true));
         status = text(col, "", 15, OK, true);
@@ -125,9 +135,16 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         nc = text(col, "", 13, DIM, false);
         button(col, "Reenviar al reloj (si los corriges a mano)", GREY).setOnClickListener(v -> send());
 
+        col = liveBox;
+        text(col, " ", 6, 0, false);
+        text(col, "Equipos del partido", 22, TEXT, true);
+        field = new FieldView(this);
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(-1, -2);
+        flp.topMargin = dp(8);
+        col.addView(field, flp);
         text(col, " ", 10, 0, false);
         text(col, "📊 Resumen del partido", 22, TEXT, true);
-        summary = text(col, "Esperando datos del reloj…", 16, TEXT, false);
+        summary = text(col, "", 16, TEXT, false);
         summary.setTextIsSelectable(true);
         button(col, "Enviar por WhatsApp", GREEN).setOnClickListener(v -> shareSummary());
         button(col, "Copiar resumen", GREY).setOnClickListener(v -> copySummary());
@@ -160,11 +177,13 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         counts();
         showLineupDate();
         handleShare(getIntent());
+        showLive(null);
     }
 
     // ---------- marcador ----------
     private TextView liveB, liveC, liveState;
-    private LinearLayout liveRow;
+    private LinearLayout liveRow, idleBox, liveBox;
+    private FieldView field;
 
     private TextView scoreCell(LinearLayout row, String label, int color) {
         LinearLayout cell = new LinearLayout(this);
@@ -193,22 +212,37 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         liveRow.setContentDescription("Marcador: " + Stats.spoken(sc));
     }
 
-    /** Marcador, estado y último gol del partido que manda el reloj. */
+    /**
+     * Con partido en marcha: marcador, "En juego desde…", último gol, campo con la alineación y resumen.
+     * Sin partido en marcha (o finalizado): solo "Sin partido en marcha" y las cajas para pegar los equipos.
+     * Los partidos pasados están en la pestaña Historial.
+     */
     private void showLive(JSONObject match) {
+        boolean live = match != null && !match.optBoolean("finished") && match.optLong("start") != 0;
+        liveRow.setVisibility(live ? android.view.View.VISIBLE : android.view.View.GONE);
+        liveBox.setVisibility(live ? android.view.View.VISIBLE : android.view.View.GONE);
+        idleBox.setVisibility(live ? android.view.View.GONE : android.view.View.VISIBLE);
+        if (!live) {
+            liveState.setText("Sin partido en marcha\nPega los equipos y empieza el partido en el reloj.");
+            liveState.setTextColor(DIM);
+            return;
+        }
         JSONArray g = match.optJSONArray("goals");
         setScore(Stats.score(g));
-        long start = match.optLong("start");
-        String state;
-        if (match.optBoolean("finished")) state = "✅ Finalizado";
-        else if (start == 0) state = "Preparado: empieza con el primer gol";
-        else state = "⏱ En juego desde las " + History.time(start);
+        String state = "⏱ En juego desde las " + History.time(match.optLong("start"));
         if (g != null && g.length() > 0) {
             JSONObject last = g.optJSONObject(g.length() - 1);
-            String a = last.optString("a");
-            state += "\nÚltimo gol: " + last.optInt("m") + "' " + last.optString("s") + (a.isEmpty() ? "" : " (asist. " + a + ")");
+            state += "\nÚltimo gol: " + last.optInt("m") + "' " + Stats.goalText(last);
         }
         liveState.setText(state);
-        liveState.setTextColor(match.optBoolean("finished") ? OK : DIM);
+        liveState.setTextColor(DIM);
+        field.setTeams(names(match.optJSONArray("b")), names(match.optJSONArray("c")));
+    }
+
+    private static List<String> names(JSONArray a) {
+        List<String> out = new java.util.ArrayList<>();
+        if (a != null) for (int i = 0; i < a.length(); i++) out.add(a.optString(i));
+        return out;
     }
 
     // ---------- pestañas ----------
@@ -301,16 +335,61 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         }
     }
 
+    private boolean deleteArmed = false;
+
+    /** Detalle de un partido del historial: equipos, goles (cada uno con Editar), resumen y Eliminar partido. */
     private void matchDetail(JSONObject m) {
+        long start = m.optLong("start"), end = m.optLong("end");
+        if (end > start) text(histList, "Duración: " + ((end - start) / 60000) + " min", 14, DIM, false);
         StringBuilder teams = new StringBuilder();
         for (String[] k : new String[][]{{"b", "⚪ Blanco"}, {"c", "🟠 Color"}}) {
-            JSONArray a = m.optJSONArray(k[0]);
-            List<String> n = new java.util.ArrayList<>();
-            if (a != null) for (int i = 0; i < a.length(); i++) n.add(a.optString(i));
+            List<String> n = names(m.optJSONArray(k[0]));
             teams.append(k[1]).append(": ").append(n.isEmpty() ? "—" : String.join(", ", n)).append('\n');
         }
         text(histList, teams.toString().trim(), 15, TEXT, false);
+
+        text(histList, "Goles", 18, TEXT, true);
+        JSONArray g = m.optJSONArray("goals");
+        if (g == null || g.length() == 0) text(histList, "Sin goles", 14, DIM, false);
+        int b = 0, c = 0;
+        for (int i = 0; g != null && i < g.length(); i++) {
+            JSONObject o = g.optJSONObject(i);
+            boolean white = Stats.BLANCO.equals(o.optString("t"));
+            if (white) b++; else c++;
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(12), dp(4), dp(4), dp(4));
+            GradientDrawable bgd = new GradientDrawable();
+            bgd.setColor(CARD);
+            bgd.setCornerRadius(dp(12));
+            row.setBackground(bgd);
+            TextView t = new TextView(this);
+            t.setText(o.optInt("m") + "' " + Stats.goalText(o) + " · " + b + "-" + c);
+            t.setTextSize(15);
+            t.setTextColor(white ? TEXT : COLOR_TEXT);
+            row.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
+            Button e = new Button(this);
+            e.setText("Editar");
+            e.setAllCaps(false);
+            e.setTextColor(TEXT);
+            e.setStateListAnimator(null);
+            GradientDrawable ed = new GradientDrawable();
+            ed.setColor(GREY);
+            ed.setCornerRadius(dp(20));
+            e.setBackground(ed);
+            e.setContentDescription("Editar gol del minuto " + o.optInt("m") + ", " + Stats.goalText(o));
+            int index = i;
+            e.setOnClickListener(v -> editGoal(m, index));
+            row.addView(e, new LinearLayout.LayoutParams(-2, dp(44)));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.topMargin = dp(6);
+            histList.addView(row, lp);
+        }
+        button(histList, "+ Añadir gol", GREY).setOnClickListener(v -> editGoal(m, -1));
+
         String txt = Summary.text(m);
+        text(histList, " ", 6, 0, false);
         TextView t = text(histList, txt.replace("*", ""), 15, TEXT, false);   // los * son negritas de WhatsApp
         t.setTextIsSelectable(true);
         if (Cloud.configured() && cloud.signedIn())
@@ -322,6 +401,185 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
             prefs.edit().putString("lastClip", String.valueOf(txt.hashCode())).apply();
             Toast.makeText(this, "Resumen copiado", Toast.LENGTH_SHORT).show();
         });
+        Button del = button(histList, "Eliminar partido", RED);
+        deleteArmed = false;
+        del.setOnClickListener(v -> {
+            if (!deleteArmed) {
+                deleteArmed = true;
+                del.setText("¿Eliminar? Toca otra vez");
+                del.postDelayed(() -> { deleteArmed = false; del.setText("Eliminar partido"); }, 3000);
+                return;
+            }
+            deleteMatch(m.optString("id"));
+        });
+        text(histList, "Se borra del móvil, del reloj y de la web.", 13, DIM, false);
+    }
+
+    // ---------- corregir partidos del historial ----------
+    /** Guarda el partido corregido: en el móvil, en el reloj (su calendario) y en la web. */
+    private void saveEdited(JSONObject m) {
+        String id = m.optString("id");
+        JSONObject clean;
+        try {
+            clean = new JSONObject(m.toString());
+            clean.remove("id");
+            clean.remove("version");
+        } catch (Exception e) { return; }
+        long v = System.currentTimeMillis();
+        String json = clean.toString();
+        History.save(this, id, v, json);
+        com.google.android.gms.wearable.PutDataMapRequest req =
+                com.google.android.gms.wearable.PutDataMapRequest.create("/historial/" + id);
+        req.getDataMap().putString("json", json);
+        req.getDataMap().putLong("t", v);
+        Wearable.getDataClient(this).putDataItem(req.asPutDataRequest().setUrgent());
+        if (Cloud.configured() && cloud.signedIn())
+            bg.execute(() -> {
+                try { cloud.upload(id, v, clean); }
+                catch (Exception ignored) { }   // queda "pendiente" y se reintenta al abrir la app
+                runOnUiThread(this::renderHistory);
+            });
+        renderHistory();
+    }
+
+    /** Borra un partido del móvil, del reloj (aviso por /borrados) y de la web. */
+    private void deleteMatch(String id) {
+        History.delete(this, id);
+        Wearable.getDataClient(this).deleteDataItems(Uri.parse("wear://*/historial/" + id));
+        com.google.android.gms.wearable.PutDataMapRequest req =
+                com.google.android.gms.wearable.PutDataMapRequest.create("/borrados");
+        req.getDataMap().putString("ids", new JSONArray(History.deletedIds(this)).toString());
+        Wearable.getDataClient(this).putDataItem(req.asPutDataRequest().setUrgent());
+        openMatch = null;
+        if (Cloud.configured() && cloud.signedIn())
+            bg.execute(() -> {
+                try { cloud.delete(id); }
+                catch (Exception ignored) { }   // se reintenta con "Reintentar subida" o al abrir la app
+                runOnUiThread(this::renderCloud);
+            });
+        Toast.makeText(this, "Partido eliminado", Toast.LENGTH_SHORT).show();
+        renderHistory();
+    }
+
+    /** Editar (index >= 0) o añadir (index = -1) un gol: tipo, equipo, goleador, asistencia y minuto. */
+    private void editGoal(JSONObject m, int index) {
+        JSONArray goals = m.optJSONArray("goals");
+        if (goals == null) goals = new JSONArray();
+        JSONObject g0 = index >= 0 ? goals.optJSONObject(index) : null;
+        final String[] st = {
+                g0 == null ? Stats.BLANCO : g0.optString("t"),        // 0: equipo al que suma
+                g0 == null ? "" : g0.optString("s"),                    // 1: goleador
+                g0 == null ? "" : g0.optString("a"),                    // 2: asistencia
+                g0 != null && g0.optBoolean("og") ? "og" : "gol"};      // 3: tipo
+        ScrollView sv = new ScrollView(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(8), dp(20), dp(8));
+        box.setBackgroundColor(BG);
+        sv.addView(box);
+        EditText minute = new EditText(this);
+        minute.setInputType(InputType.TYPE_CLASS_NUMBER);
+        minute.setTextColor(TEXT);
+        minute.setHint("Minuto");
+        minute.setHintTextColor(DIM);
+        minute.setContentDescription("Minuto del gol");
+        minute.setText(g0 == null ? "" : String.valueOf(g0.optInt("m")));
+        Runnable[] draw = new Runnable[1];
+        draw[0] = () -> {
+            box.removeAllViews();
+            if (g0 != null) text(box, "Antes: " + Stats.goalText(g0) + " · " + (Stats.BLANCO.equals(g0.optString("t")) ? "Blanco" : "Color"), 13, DIM, false);
+            text(box, "Tipo", 16, TEXT, true);
+            chips(box, new String[]{"Gol", "Autogol"}, "og".equals(st[3]) ? "Autogol" : "Gol", GREEN, v -> {
+                st[3] = "Autogol".equals(v) ? "og" : "gol"; st[1] = ""; st[2] = ""; draw[0].run(); });
+            text(box, "Suma al equipo", 16, TEXT, true);
+            chips(box, new String[]{"Blanco", "Color"}, Stats.BLANCO.equals(st[0]) ? "Blanco" : "Color", GREEN, v -> {
+                st[0] = "Blanco".equals(v) ? Stats.BLANCO : Stats.COLOR; st[1] = ""; st[2] = ""; draw[0].run(); });
+            boolean og = "og".equals(st[3]);
+            String scorerTeam = og ? (Stats.BLANCO.equals(st[0]) ? "c" : "b") : (Stats.BLANCO.equals(st[0]) ? "b" : "c");
+            List<String> pool = names(m.optJSONArray(scorerTeam));
+            text(box, og ? "Autogol de (equipo rival)" : "Gol de", 16, TEXT, true);
+            chips(box, pool.toArray(new String[0]), st[1], "b".equals(scorerTeam) ? WHITE_TEAM : COLOR_TEAM, v -> {
+                st[1] = v; if (v.equals(st[2])) st[2] = ""; draw[0].run(); });
+            if (!og) {
+                text(box, "Asistencia de", 16, TEXT, true);
+                List<String> mates = names(m.optJSONArray(scorerTeam));
+                mates.remove(st[1]);
+                mates.add("Sin asistencia");
+                chips(box, mates.toArray(new String[0]), st[2].isEmpty() ? "Sin asistencia" : st[2],
+                        "b".equals(scorerTeam) ? WHITE_TEAM : COLOR_TEAM, v -> {
+                            st[2] = "Sin asistencia".equals(v) ? "" : v; draw[0].run(); });
+            }
+            text(box, "Minuto", 16, TEXT, true);
+            if (minute.getParent() != null) ((LinearLayout) minute.getParent()).removeView(minute);
+            box.addView(minute);
+        };
+        draw[0].run();
+        JSONArray all = goals;
+        android.app.AlertDialog.Builder db = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(g0 == null ? "Añadir gol" : "Editar gol · " + g0.optInt("m") + "'")
+                .setView(sv)
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Guardar cambios", null);
+        if (g0 != null) db.setNeutralButton("Borrar este gol", (d, w) -> {
+            all.remove(index);
+            saveEdited(m);
+        });
+        android.app.AlertDialog dlg = db.create();
+        dlg.setOnShowListener(x -> dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            if (st[1].isEmpty()) { Toast.makeText(this, "Elige quién lo marcó", Toast.LENGTH_SHORT).show(); return; }
+            try {
+                int min;
+                try { min = Integer.parseInt(minute.getText().toString().trim()); } catch (Exception e) { min = g0 == null ? 1 : g0.optInt("m"); }
+                JSONObject o = new JSONObject().put("t", st[0]).put("s", st[1])
+                        .put("a", "og".equals(st[3]) ? "" : st[2]).put("m", min);
+                if ("og".equals(st[3])) o.put("og", true);
+                if (index >= 0) all.put(index, o);
+                else {   // añadido: en su sitio según el minuto
+                    int at = all.length();
+                    for (int i = 0; i < all.length(); i++) if (all.optJSONObject(i).optInt("m") > min) { at = i; break; }
+                    for (int i = all.length(); i > at; i--) all.put(i, all.get(i - 1));
+                    all.put(at, o);
+                }
+                m.put("goals", all);
+            } catch (Exception e) { return; }
+            dlg.dismiss();
+            saveEdited(m);
+        }));
+        dlg.show();
+    }
+
+    /** Fila de opciones (una marcada) para el diálogo de editar gol. */
+    private void chips(LinearLayout p, String[] options, String selected, int color, java.util.function.Consumer<String> pick) {
+        LinearLayout row = null;
+        for (int i = 0; i < options.length; i++) {
+            if (i % 3 == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                p.addView(row, new LinearLayout.LayoutParams(-1, -2));
+            }
+            String o = options[i];
+            boolean on = o.equals(selected);
+            Button b = new Button(this);
+            b.setText(on ? "✓ " + o : o);
+            b.setAllCaps(false);
+            b.setTextSize(14);
+            b.setSingleLine(true);
+            b.setStateListAnimator(null);
+            boolean neutral = color == GREEN;
+            GradientDrawable d = new GradientDrawable();
+            d.setColor(neutral ? (on ? GREEN : GREY) : (on ? color : GREY));
+            d.setCornerRadius(dp(20));
+            if (on && !neutral) d.setStroke(dp(3), NOTE);
+            b.setBackground(d);
+            b.setTextColor(neutral ? TEXT : (on ? 0xFF121212 : TEXT));
+            b.setContentDescription(o + (on ? ", elegido" : ""));
+            b.setOnClickListener(v -> pick.accept(o));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1f);
+            lp.setMargins(dp(3), dp(4), dp(3), dp(4));
+            row.addView(b, lp);
+        }
+        if (row != null) for (int i = options.length % 3; i != 0 && i < 3; i++)
+            row.addView(new android.view.View(this), new LinearLayout.LayoutParams(0, 1, 1f));
     }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); handleShare(i); }
@@ -436,7 +694,13 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         cloudStatus.setText("Conectado como " + cloud.email() + ".\nEl partido en curso sale en directo en la web, y al pulsar \"Finalizar partido\" en el reloj se guarda en el historial.");
         button(cloudBox, "Abrir el historial", GREEN).setOnClickListener(v ->
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(webUrl()))));
-        button(cloudBox, "Subir partidos pendientes", GREY).setOnClickListener(v -> syncHistory());
+        int pending = cloud.pendingDeletes().size();
+        for (JSONObject m : History.list(this)) if (!cloud.uploaded(m.optString("id"), m.optLong("version"))) pending++;
+        if (pending > 0) {
+            text(cloudBox, pending + (pending == 1 ? " cambio pendiente" : " cambios pendientes")
+                    + " de subir a la web (¿sin internet?)", 15, NOTE, false);
+            button(cloudBox, "Reintentar subida", GREY).setOnClickListener(v -> syncHistory());
+        }
         Button out = button(cloudBox, "Desconectar cuenta", GREY);
         out.setOnClickListener(v -> {
             // como en el reloj: toca otra vez para confirmar (sin cuenta no se suben los partidos)
@@ -459,6 +723,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
             int[] r = HistoryListener.uploadPending(this, err);
             runOnUiThread(() -> {
                 renderHistory();
+                renderCloud();
                 if (r[0] > 0) Toast.makeText(this, r[0] + " partido(s) subidos a la web", Toast.LENGTH_SHORT).show();
                 if (r[1] > 0) cloudStatus.setText("No se pudo subir algún partido: " + err + "\nSe reintentará al abrir la app.");
             });
