@@ -26,7 +26,6 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: FUTWATCH
         INFOPLIST_KEY_WKWatchOnly: YES
-        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES
         CODE_SIGN_ENTITLEMENTS: App/FUTWATCH.entitlements
     info:
       path: App/Info.plist
