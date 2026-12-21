@@ -62,6 +62,8 @@ jobs:
           xcrun simctl install "$UDID" "$APP"
           shot 5_inicio -demo -sinpartido
           shot 6_configurar -demo -sinpartido -pantalla equipos
+      - name: Capturas en el registro (base64, para revisarlas sin descargar artefactos)
+        run: for f in capturas/*.png; do echo "IMG $f $(base64 -i "$f" | tr -d '\n')"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
