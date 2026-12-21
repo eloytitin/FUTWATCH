@@ -16,14 +16,16 @@ import android.os.Vibrator;
 
 /**
  * Cuenta atrás de 5' para el cambio de portero. Sigue funcionando con la pantalla apagada o fuera de la app.
- * Al llegar a 0:
- *  - con "reinicio automático" (por defecto): vibra unos segundos y empieza solo los 5' siguientes;
- *  - sin él: vibra sin parar hasta que se pulsa Parar o Reiniciar.
+ * Al llegar a 0 vibra sin parar hasta que se pulsa Reiniciar (en la app, el aviso o la esfera) o Parar.
+ * La fuerza de la vibración se elige en Configurar partido (Suave, Media o Fuerte).
  */
 public class GoalkeeperTimer extends Service {
     static final long DURATION = 5 * 60_000L;
-    /** Cuánto se muestra "¡Cambio de portero!" (y vibra) en modo automático. */
-    static final long ALERT_MS = 10_000L;
+    /** Fuerza de la vibración: índices de {@link #LEVELS}. */
+    static final String[] LEVELS = {"Suave", "Media", "Fuerte"};
+    static final int DEFAULT_LEVEL = 2;   // la vibración de siempre
+    /** Cada cuánto se refresca la esfera mientras corre la cuenta atrás (la barra del portero). */
+    static final long FACE_REFRESH_MS = 15_000L;
     static final String START = "start", STOP = "stop";
 
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -35,16 +37,34 @@ public class GoalkeeperTimer extends Service {
     static long end(Context c) { return prefs(c).getLong("end", 0); }
     /** Hora del último aviso de cambio. */
     static long ringAt(Context c) { return prefs(c).getLong("ringAt", 0); }
-    static boolean auto(Context c) { return prefs(c).getBoolean("auto", true); }
-    static void setAuto(Context c, boolean on) { prefs(c).edit().putBoolean("auto", on).apply(); }
+    static int level(Context c) {
+        int l = prefs(c).getInt("nivel", DEFAULT_LEVEL);
+        return l < 0 || l >= LEVELS.length ? DEFAULT_LEVEL : l;
+    }
+    static void setLevel(Context c, int l) { prefs(c).edit().putInt("nivel", l).apply(); }
 
-    /** Está avisando del cambio ahora mismo. */
+    /** Está avisando del cambio ahora mismo (vibra hasta que se pulse). */
     static boolean ringing(Context c) {
-        long end = end(c), now = System.currentTimeMillis();
-        if (end == 0) return false;
-        if (now >= end) return true;                                   // modo manual: hasta que se pulse
-        long r = ringAt(c);
-        return auto(c) && r != 0 && now - r < ALERT_MS;               // modo auto: los primeros segundos
+        long end = end(c);
+        return end != 0 && System.currentTimeMillis() >= end;
+    }
+
+    /** Vibración del aviso: 1 ciclo (vibrar y pausa) según la fuerza; repeat 0 = en bucle, -1 = una vez. */
+    static VibrationEffect pattern(int level, int repeat) {
+        long[] t;
+        int[] a;
+        switch (level) {
+            case 0:  t = new long[]{0, 400, 1200}; a = new int[]{0, 90, 0}; break;     // suave
+            case 1:  t = new long[]{0, 700, 800};  a = new int[]{0, 170, 0}; break;    // media
+            default: t = new long[]{0, 1000, 600}; a = new int[]{0, 255, 0}; break;    // fuerte (la de siempre)
+        }
+        return VibrationEffect.createWaveform(t, a, repeat);
+    }
+
+    /** Prueba de la vibración elegida (una sola vez), desde Configurar partido. */
+    static void preview(Context c, int level) {
+        Vibrator v = c.getSystemService(Vibrator.class);
+        if (v != null) v.vibrate(pattern(level, -1));
     }
 
     static void start(Context c) {
@@ -70,27 +90,24 @@ public class GoalkeeperTimer extends Service {
         foreground(false);
         lock(DURATION + 60_000L);
         h.postDelayed(this::ring, DURATION);
+        h.postDelayed(this::faceTick, FACE_REFRESH_MS);
         refreshViews();
     }
 
+    /** Mientras corre la cuenta atrás, la esfera vuelve a pedir el dato del portero para mover la barra. */
+    private void faceTick() {
+        if (end(this) == 0 || ringing(this)) return;
+        Complications.refreshKeeper(this);
+        h.postDelayed(this::faceTick, FACE_REFRESH_MS);
+    }
+
     private void ring() {
-        boolean auto = auto(this);
-        if (auto) {
-            // aviso de unos segundos y los 5' siguientes empiezan ya
-            long now = System.currentTimeMillis();
-            prefs(this).edit().putLong("ringAt", now).putLong("end", now + DURATION).apply();
-            vibrate(VibrationEffect.createWaveform(new long[]{0, 1000, 600, 1000, 600, 1000, 600, 1000, 600, 1000}, -1));
-            foreground(true);
-            lock(DURATION + 60_000L);
-            h.postDelayed(this::ring, DURATION);
-            h.postDelayed(() -> { foreground(false); refreshViews(); }, ALERT_MS);
-        } else {
-            // vibrar 1 s, pausa 0,6 s... en bucle hasta Parar o Reiniciar
-            prefs(this).edit().putLong("ringAt", System.currentTimeMillis()).apply();
-            vibrate(VibrationEffect.createWaveform(new long[]{0, 1000, 600}, 0));
-            foreground(true);
-            lock(30 * 60_000L);
-        }
+        // vibrar y pausa en bucle hasta Reiniciar o Parar
+        h.removeCallbacksAndMessages(null);
+        prefs(this).edit().putLong("ringAt", System.currentTimeMillis()).apply();
+        vibrate(pattern(level(this), 0));
+        foreground(true);
+        lock(30 * 60_000L);
         refreshViews();
     }
 
@@ -112,7 +129,7 @@ public class GoalkeeperTimer extends Service {
 
     private void refreshViews() {
         MatchStatus.update(this);
-        ScoreComplication.refresh(this);
+        Complications.refreshAll(this);
         ScoreTile.refresh(this);
     }
 

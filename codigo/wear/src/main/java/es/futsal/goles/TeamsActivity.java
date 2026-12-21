@@ -90,9 +90,14 @@ public class TeamsActivity extends Activity {
 
         // ajustes: aquí y no durante el partido
         Ui.section(col, "Ajustes");
-        Button auto = Ui.button(col, "", Ui.GREY_BG, Ui.TEXT, 56);
-        autoText(auto);
-        auto.setOnClickListener(v -> { GoalkeeperTimer.setAuto(this, !GoalkeeperTimer.auto(this)); autoText(auto); });
+        Button vib = Ui.button(col, "", Ui.GREY_BG, Ui.TEXT, 56);
+        vibText(vib);
+        vib.setOnClickListener(v -> {
+            int l = (GoalkeeperTimer.level(this) + 1) % GoalkeeperTimer.LEVELS.length;
+            GoalkeeperTimer.setLevel(this, l);
+            vibText(vib);
+            GoalkeeperTimer.preview(this, l);   // para notar cómo vibra
+        });
 
         if (store.teamsReady()) startButton(col);
         else Ui.text(col, "Iniciar partido aparece con jugadores en los dos equipos", 13, Ui.TEXT_DIM, false);
@@ -106,11 +111,11 @@ public class TeamsActivity extends Activity {
         });
     }
 
-    private void autoText(Button b) {
-        boolean on = GoalkeeperTimer.auto(this);
-        b.setText("Portero: reinicio automático\n" + (on ? "SÍ ✓" : "NO ✗"));
+    private void vibText(Button b) {
+        String l = GoalkeeperTimer.LEVELS[GoalkeeperTimer.level(this)];
+        b.setText("Vibración del portero\n" + l.toUpperCase() + " (toca para cambiar)");
         b.setTextSize(14);
-        b.setContentDescription("Portero: reinicio automático, " + (on ? "activado" : "desactivado"));
+        b.setContentDescription("Vibración del cambio de portero: " + l + ". Toca para cambiar");
     }
 
     private void add(String team) {

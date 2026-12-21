@@ -31,7 +31,7 @@ final class Sync {
             req.getDataMap().putLong("t", System.currentTimeMillis());
             Wearable.getDataClient(c).putDataItem(req.asPutDataRequest().setUrgent());
         } catch (Exception ignored) { }
-        ScoreComplication.refresh(c);
+        Complications.refreshAll(c);
         ScoreTile.refresh(c);
         MatchStatus.update(c);
     }
