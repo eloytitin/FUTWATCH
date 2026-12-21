@@ -16,7 +16,7 @@ El móvil no cambia en la 1.8.
 - `codigo/`: código fuente de la última versión (desde la 1.3, proyecto Gradle con los módulos `wear` y `mobile`;
   desde la 1.6 también `comun`, lo que comparten los dos; desde la 1.8 `esfera`, la esfera del partido) y la web (`codigo/web`).
 - `apk/`: los APK de cada versión, con la versión en el nombre.
-- `capturas/`: capturas de pantalla de la app.
+- `capturas/`: capturas de pantalla de la app (en `capturas/v1.8`, los diseños de la esfera del partido).
 - `notas/`: notas de cada versión.
 - `INSTALAR.md`: cómo instalar los APK en el reloj y en el móvil.
 
