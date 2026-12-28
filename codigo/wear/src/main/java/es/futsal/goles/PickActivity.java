@@ -10,8 +10,8 @@ import java.util.List;
  * Gol con botones, en 2 toques:
  *  1. "GOL de:" elegir goleador: el gol se guarda ya (si cierras aquí, queda sin asistencia).
  *     Abajo: "Autogol" (elegir el jugador rival que la metió en propia puerta) y "Dictar".
- *  2. "Asistencia de:" (extra "scorer"): elegir asistente; "Sin asistencia" al final.
- * Con extra "index" (desde la cronología) se cambia la asistencia de ese gol.
+ *  2. "Asistencia de:" (extra "scorer"): elegir asistente; al final, "Sin asistencia" y "Penalti (P)".
+ * Con extra "index" (desde la cronología) se cambia la asistencia de ese gol (o se marca como penalti).
  */
 public class PickActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
@@ -62,16 +62,21 @@ public class PickActivity extends Activity {
         Ui.playerGrid(col, mates, team, p -> {
             if (index >= 0) { store.setAssistAt(index, p); finish(); return; }
             store.setLastAssist(scorer, p);
-            done(team, scorer, p);
+            done(team, scorer, p, false);
         });
         Ui.button(col, "Sin asistencia", Ui.GREY_BG, Ui.TEXT, 52).setOnClickListener(v -> {
             if (index >= 0) { store.setAssistAt(index, null); finish(); return; }
-            done(team, scorer, null);
+            done(team, scorer, null, false);
+        });
+        Ui.button(col, "Penalti (P)", Ui.GREY_BG, Ui.TEXT, 52).setOnClickListener(v -> {
+            if (index >= 0) { store.setPenaltyAt(index); finish(); return; }
+            store.setLastPenalty(scorer);
+            done(team, scorer, null, true);
         });
     }
 
-    private void done(String team, String scorer, String assist) {
-        ConfirmActivity.show(this, team, scorer, assist, false);
+    private void done(String team, String scorer, String assist, boolean penalty) {
+        ConfirmActivity.show(this, team, scorer, assist, false, penalty);
         finish();
     }
 }

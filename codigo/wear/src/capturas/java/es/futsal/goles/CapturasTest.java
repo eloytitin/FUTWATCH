@@ -87,6 +87,15 @@ public class CapturasTest {
                 .putExtra("scorer", "Mario").putExtra("assist", "Javi")).setup().get(), "05_confirmacion");
     }
 
+    @Test public void penalti() throws Exception {
+        playMatch();
+        s.addGoal(Store.COLOR, "Mario", null);
+        s.setLastPenalty("Mario");
+        shoot(Robolectric.buildActivity(ConfirmActivity.class, new Intent().putExtra("team", Store.COLOR)
+                .putExtra("scorer", "Mario").putExtra("p", true)).setup().get(), "05b_confirmacion_penalti");
+        shoot(Robolectric.buildActivity(MainActivity.class).setup().get(), "01b_marcador_penalti");
+    }
+
     @Test public void corregir() throws Exception {
         playMatch();
         shoot(Robolectric.buildActivity(CorrectActivity.class,

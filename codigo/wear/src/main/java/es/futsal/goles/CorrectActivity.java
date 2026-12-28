@@ -10,7 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.Toast;
 import org.json.JSONObject;
 
-/** Corregir un gol de la cronología: cambiar la asistencia o borrarlo (pide "toca otra vez"). */
+/** Corregir un gol de la cronología: cambiar la asistencia, marcarlo como penalti o borrarlo (pide "toca otra vez"). */
 public class CorrectActivity extends Activity {
     private final Handler h = new Handler(Looper.getMainLooper());
     private boolean armed = false;
@@ -32,7 +32,7 @@ public class CorrectActivity extends Activity {
         Ui.text(col, g.optInt("m") + "' · Gol " + Ui.name(t), 14, Ui.textColor(t), true);
         Ui.text(col, Stats.goalText(g), 16, Ui.TEXT, true);
         if (!Stats.isOwnGoal(g))
-            Ui.button(col, "Cambiar asistencia", Ui.GREY_BG, Ui.TEXT, 52).setOnClickListener(v -> {
+            Ui.button(col, "Asistencia o penalti", Ui.GREY_BG, Ui.TEXT, 52).setOnClickListener(v -> {
                 startActivity(new Intent(this, PickActivity.class).putExtra("team", t)
                         .putExtra("scorer", g.optString("s")).putExtra("index", index));
                 finish();

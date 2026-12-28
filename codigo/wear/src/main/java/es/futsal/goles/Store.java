@@ -150,7 +150,7 @@ final class Store {
         if (g.length() == 0) return;
         JSONObject last = g.optJSONObject(g.length() - 1);
         if (!scorer.equals(last.optString("s"))) return;
-        try { last.put("a", assist == null ? "" : assist); } catch (JSONException ignored) { }
+        setAssist(last, assist);
         p.edit().putString("goals", g.toString()).apply();
         changed();
     }
@@ -160,7 +160,29 @@ final class Store {
         JSONArray g = goals();
         JSONObject o = g.optJSONObject(i);
         if (o == null || o.optBoolean("og")) return;
+        setAssist(o, assist);
+        p.edit().putString("goals", g.toString()).apply();
+        changed();
+    }
+
+    /** Un gol con asistencia (o marcado "Sin asistencia") deja de ser de penalti. */
+    private static void setAssist(JSONObject o, String assist) {
         try { o.put("a", assist == null ? "" : assist); } catch (JSONException ignored) { }
+        o.remove("p");
+    }
+
+    /** Marca como penalti el último gol si es de ese goleador. */
+    void setLastPenalty(String scorer) {
+        JSONObject last = lastGoal();
+        if (last != null && scorer.equals(last.optString("s"))) setPenaltyAt(goals().length() - 1);
+    }
+
+    /** Marca como penalti el gol número i (desde la cronología): se queda sin asistencia. */
+    void setPenaltyAt(int i) {
+        JSONArray g = goals();
+        JSONObject o = g.optJSONObject(i);
+        if (o == null || o.optBoolean("og")) return;
+        try { o.put("a", "").put("p", true); } catch (JSONException ignored) { }
         p.edit().putString("goals", g.toString()).apply();
         changed();
     }

@@ -16,9 +16,11 @@ struct Goal: Codable, Hashable {
     var a: String
     var m: Int
     var og: Bool?
+    var p: Bool? = nil   // de penalti: se enseña con (P) y va sin asistencia
 
     var team: Team { Team(rawValue: t) ?? .color }
     var isOwnGoal: Bool { og ?? false }
+    var isPenalty: Bool { p ?? false }
 }
 
 /// Un partido con el mismo JSON que la versión Wear OS: {start, end, b, c, goals}. Horas en milisegundos.
@@ -43,9 +45,10 @@ enum Stats {
         return (b, c)
     }
 
-    /// "Marcos (asist. Lucas)", "Toni" o "Autogol de Iker".
+    /// "Marcos (asist. Lucas)", "Toni", "Toni (P)" si fue de penalti o "Autogol de Iker".
     static func goalText(_ g: Goal) -> String {
         if g.isOwnGoal { return "Autogol de " + g.s }
+        if g.isPenalty { return g.s + " (P)" }
         return g.s + (g.a.isEmpty ? "" : " (asist. " + g.a + ")")
     }
 

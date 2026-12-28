@@ -39,6 +39,14 @@ public class StatsTest {
         assertEquals("Marcos (asist. Lucas)", Stats.goalText(goals.getJSONObject(0)));
     }
 
+    @Test public void penalty() throws Exception {
+        JSONArray goals = new JSONArray().put(g("B", "Marcos", "").put("p", true));
+        assertEquals("Marcos (P)", Stats.goalText(goals.getJSONObject(0)));
+        assertEquals("Marcos, de penalti", Stats.spokenGoal(goals.getJSONObject(0)));
+        assertEquals(1, Stats.table(goals, Stats.BLANCO).get(0).goals);     // cuenta como gol normal
+        assertEquals("Marcos (P)", Stats.goalText(Names.canonicalGoals(goals).getJSONObject(0)));
+    }
+
     @Test public void emptyAndNull() {
         assertArrayEquals(new int[]{0, 0}, Stats.score(null));
         assertTrue(Stats.table(new JSONArray(), Stats.COLOR).isEmpty());

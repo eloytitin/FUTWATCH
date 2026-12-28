@@ -39,7 +39,7 @@ public class SummaryActivity extends Activity {
             String t = o.optString("t");
             if (Store.BLANCO.equals(t)) b++; else c++;
             Ui.text(col, o.optInt("m") + "' " + Stats.goalText(o) + " · " + b + "-" + c, 14, Ui.textColor(t), false)
-                    .setContentDescription("Minuto " + o.optInt("m") + ", " + Stats.goalText(o)
+                    .setContentDescription("Minuto " + o.optInt("m") + ", " + Stats.spokenGoal(o)
                             + ", para " + Ui.name(t) + ". " + b + " a " + c);
         }
 
