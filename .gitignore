@@ -8,3 +8,8 @@ firebase.properties
 web-deploy/
 .firebaserc
 .firebase/
+
+# Apple Watch (lo genera XcodeGen y xcodebuild)
+codigo/applewatch/*.xcodeproj/
+codigo/applewatch/build-*/
+codigo/applewatch/capturas/
