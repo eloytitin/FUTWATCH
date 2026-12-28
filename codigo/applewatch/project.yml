@@ -7,8 +7,8 @@ options:
     watchOS: "11.0"
 settings:
   base:
-    MARKETING_VERSION: "1.9.1"
-    CURRENT_PROJECT_VERSION: "13"
+    MARKETING_VERSION: "1.9.5"
+    CURRENT_PROJECT_VERSION: "17"
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""          # en Xcode: Signing & Capabilities > Team (tu Apple ID)
     CODE_SIGN_STYLE: Automatic

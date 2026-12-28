@@ -54,6 +54,53 @@ enum Stats {
 
 /// Convierte "juan, pedro y luis" (o una lista, una persona por línea) en [Juan, Pedro, Luis] (Names.java).
 enum Names {
+    /// Nombres de la misma persona (1.9.5). El primero es el que se guarda y se enseña; los demás también se reconocen,
+    /// también al dictar. Da igual cómo estén los acentos y las mayúsculas. Solo cuenta el nombre completo.
+    /// Es la misma lista que ALIASES en codigo/comun/.../Names.java y en codigo/web/public/index.html:
+    /// al cambiar una hay que cambiar las otras.
+    static let aliases: [[String]] = [
+        ["Rober", "Robert"],
+        ["Iván"],
+        ["Tià"],
+        ["Danny", "Dani", "Dany", "Fugi", "Fugy"],
+    ]
+
+    private static func key(_ s: String) -> String {
+        s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            .folding(options: .diacriticInsensitive, locale: Locale(identifier: "es"))
+    }
+
+    private static func group(_ name: String) -> [String]? {
+        let k = key(name)
+        return aliases.first { g in g.contains { key($0) == k } }
+    }
+
+    /// Nombre con el que se guarda y se enseña a esa persona: "Fugi" -> "Danny".
+    static func canonical(_ name: String) -> String { group(name)?.first ?? name }
+
+    /// Todas las formas de llamar a esa persona, empezando por la que se enseña (para el dictado).
+    static func variants(_ name: String) -> [String] { group(name) ?? [name] }
+
+    /// La lista con cada persona una sola vez y con su nombre bueno.
+    static func canonical(_ names: [String]) -> [String] {
+        var out: [String] = []
+        for n in names { let c = canonical(n); if !out.contains(c) { out.append(c) } }
+        return out
+    }
+
+    static func canonical(_ goals: [Goal]) -> [Goal] {
+        goals.map { g in
+            var g = g
+            g.s = canonical(g.s)
+            if !g.a.isEmpty { g.a = canonical(g.a) }
+            return g
+        }
+    }
+
+    static func canonical(_ m: Match) -> Match {
+        Match(start: m.start, end: m.end, b: canonical(m.b), c: canonical(m.c), goals: canonical(m.goals))
+    }
+
     private static let separator = try! NSRegularExpression(pattern: "\\s*(?:[,;\\n]|\\s+y\\s+)\\s*")
     private static let symbols = try! NSRegularExpression(pattern: "[\\p{So}\\p{Sk}\\x{FE0F}\\x{200D}]")
     private static let bullets = try! NSRegularExpression(pattern: "^[\\s\\d.)\\-*•·]+")
@@ -72,6 +119,7 @@ enum Names {
             n = replace(spaces, n.trimmingCharacters(in: .whitespacesAndNewlines), " ")
             if n.isEmpty { continue }
             n = n.prefix(1).uppercased(with: Locale(identifier: "es")) + n.dropFirst()
+            n = canonical(n)
             if !out.contains(n) { out.append(n) }
         }
         return out
@@ -125,21 +173,23 @@ enum Voice {
     private static func find(_ w: [String], _ from: Int, _ to: Int, _ names: [(String, Team)]) -> [Hit] {
         var hits: [Hit] = []
         for (name, team) in names {
-            let nt = norm(name).split(separator: " ").map(String.init)
-            if nt.isEmpty { continue }
             var best: Hit? = nil
-            for len in [nt.count, 1] {   // nombre completo, o solo el primer nombre
-                let target = nt.prefix(len).joined(separator: " ")
-                var i = from
-                while i + len <= to {
-                    let win = w[i..<(i + len)].joined(separator: " ")
-                    let partial = len < nt.count ? 0.05 : 0
-                    let s = sim(win, target) - partial
-                    let need = target.count <= 3 ? 0.99 : target.count <= 5 ? 0.79 : 0.74
-                    if s + partial >= need && (best == nil || s > best!.score) {
-                        best = Hit(name: name, team: team, pos: i, score: s)
+            for variant in Names.variants(name) {   // "gol de Fugi" también encuentra a Danny
+                let nt = norm(variant).split(separator: " ").map(String.init)
+                if nt.isEmpty { continue }
+                for len in [nt.count, 1] {   // nombre completo, o solo el primer nombre
+                    let target = nt.prefix(len).joined(separator: " ")
+                    var i = from
+                    while i + len <= to {
+                        let win = w[i..<(i + len)].joined(separator: " ")
+                        let partial = len < nt.count ? 0.05 : 0
+                        let s = sim(win, target) - partial
+                        let need = target.count <= 3 ? 0.99 : target.count <= 5 ? 0.79 : 0.74
+                        if s + partial >= need && (best == nil || s > best!.score) {
+                            best = Hit(name: name, team: team, pos: i, score: s)
+                        }
+                        i += 1
                     }
-                    i += 1
                 }
             }
             if let b = best { hits.append(b) }

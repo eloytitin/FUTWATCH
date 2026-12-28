@@ -1,6 +1,7 @@
 # FUTWATCH en Apple Watch (Ultra 2, watchOS 26.6)
 
-Versión de Apple Watch de la app del reloj, escrita en SwiftUI a partir de la 1.9.1 de Wear OS. El código está en
+Versión de Apple Watch de la app del reloj, escrita en SwiftUI a partir de la 1.9.1 de Wear OS, con la lista de nombres de la misma persona de la 1.9.5
+("Fugi" sale como Danny, también al dictar). El código está en
 [`codigo/applewatch`](codigo/applewatch). **No se ha probado en un Apple Watch de verdad**: solo compila (Xcode 26.6
 en un Mac de GitHub Actions) y arranca en el simulador del Apple Watch Ultra 2.
 
@@ -30,6 +31,7 @@ Capturas del simulador con datos de ejemplo.
 | Dictar gol con el reconocedor de voz | Con el dictado del teclado de watchOS: toca el campo, dicta "Juan, asistencia de Pedro" y se interpreta igual que en Wear OS |
 | Portero: 5' que empiezan con el partido y vibran sin parar hasta Reiniciar o Parar | Alarma programada del sistema (sesión de "alarma" de watchOS): a los 5' el reloj despierta la app y vibra en bucle; si no está delante, watchOS enseña su alerta de alarma. Respaldo: notificación local |
 | — | **Doble toque** del Ultra 2 (juntar índice y pulgar) con la app abierta: reinicia el portero |
+| 1.9.5: un solo nombre para cada jugador (Rober/Robert, Danny/Dani/Fugi…) | Igual, con la misma lista (`Names.aliases` en `codigo/applewatch/Comun/Modelo.swift`). Si se añade un nombre, hay que añadirlo también ahí |
 | Calendario (reloj + móvil + web) | Solo los partidos finalizados en este reloj |
 | Esfera del partido | Complicaciones: **Marcador**, **Tiempo de partido**, **Portero** (barra de 5'), **Gol Blanco**, **Gol Color** y **Dictar gol**. Al tocarlas se abre la app en esa pantalla |
 | Tile | Las complicaciones también se pueden poner en el Smart Stack |

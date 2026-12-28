@@ -6,7 +6,7 @@ enum Demo {
         let args = ProcessInfo.processInfo.arguments
         guard args.contains("-demo") else { return }
         let s = Store.shared
-        for (n, t) in [("Pablo", Team.blanco), ("Hugo", .blanco), ("Mario", .blanco), ("Lucas", .blanco), ("Dani", .blanco),
+        for (n, t) in [("Pablo", Team.blanco), ("Hugo", .blanco), ("Mario", .blanco), ("Lucas", .blanco), ("Diego", .blanco),
                        ("Adrián", .color), ("Javi", .color), ("Marcos", .color), ("Nico", .color), ("Óscar", .color)] {
             s.addPlayer(n, t)
         }
@@ -15,7 +15,7 @@ enum Demo {
         s.defaults.set(Store.nowMs() - 23 * 60_000, forKey: "start")
         s.addGoal(.blanco, scorer: "Hugo", assist: "Pablo")
         s.addGoal(.color, scorer: "Marcos", assist: nil)
-        s.addGoal(.blanco, scorer: "Lucas", assist: "Dani")
+        s.addGoal(.blanco, scorer: "Lucas", assist: "Diego")
         s.keeperEnd = Date().addingTimeInterval(3 * 60 + 12)
     }
 

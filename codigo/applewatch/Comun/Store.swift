@@ -29,8 +29,8 @@ final class Store: ObservableObject {
     private func list(_ key: String) -> [String] { defaults.stringArray(forKey: key) ?? [] }
     private func put(_ key: String, _ l: [String]) { defaults.set(l, forKey: key) }
 
-    var roster: [String] { list("roster") }
-    func team(_ t: Team) -> [String] { list(t == .blanco ? "blanco" : "color") }
+    var roster: [String] { Names.canonical(list("roster")) }
+    func team(_ t: Team) -> [String] { Names.canonical(list(t == .blanco ? "blanco" : "color")) }
 
     func teamOf(_ name: String) -> Team? {
         if team(.blanco).contains(name) { return .blanco }
@@ -78,7 +78,7 @@ final class Store: ObservableObject {
 
     var goals: [Goal] {
         guard let d = defaults.data(forKey: "goals"), let g = try? JSONDecoder().decode([Goal].self, from: d) else { return [] }
-        return g
+        return Names.canonical(g)
     }
     private func putGoals(_ g: [Goal]) { defaults.set(try? JSONEncoder().encode(g), forKey: "goals") }
 
@@ -139,7 +139,7 @@ final class Store: ObservableObject {
 
     /// Día, equipos y goles del partido actual (si está finalizado, tal y como se cerró).
     var currentMatch: Match {
-        if finished, let d = defaults.data(forKey: "last"), let m = try? JSONDecoder().decode(Match.self, from: d) { return m }
+        if finished, let d = defaults.data(forKey: "last"), let m = try? JSONDecoder().decode(Match.self, from: d) { return Names.canonical(m) }
         return liveMatch()
     }
 
@@ -166,7 +166,7 @@ final class Store: ObservableObject {
     /// Partidos finalizados en este reloj, del más reciente al más antiguo.
     var history: [Match] {
         guard let d = defaults.data(forKey: "history"), let h = try? JSONDecoder().decode([Match].self, from: d) else { return [] }
-        return h.sorted { $0.start > $1.start }
+        return h.map { Names.canonical($0) }.sorted { $0.start > $1.start }
     }
 
     // ---------- portero (lo escribe Keeper en la app; lo leen las complicaciones) ----------
