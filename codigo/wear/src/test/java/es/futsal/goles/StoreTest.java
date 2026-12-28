@@ -23,6 +23,19 @@ public class StoreTest {
                 new ArrayList<>(Arrays.asList("Ana", "Marta")));
     }
 
+    @Test public void samePersonWithSeveralNames() {
+        PhoneListener.apply(s, new ArrayList<>(Arrays.asList("Dany", "Juan")), new ArrayList<>(Arrays.asList("Ivan")));
+        assertEquals(Arrays.asList("Danny", "Juan"), s.team(Store.BLANCO));   // también lo que ya estaba guardado
+        s.addGoal(Store.BLANCO, "Danny", null);
+        s.setLastAssist("Danny", "Juan");
+        assertEquals("Juan", s.lastGoal().optString("a"));
+        s.setTeam("Danny", null);
+        assertEquals(Arrays.asList("Juan"), s.team(Store.BLANCO));
+        // dictar cualquiera de sus nombres encuentra al jugador
+        assertEquals("Danny|Juan|B", Voice.parse("gol de Fugi asistencia de Juan",
+                Arrays.asList("Danny", "Juan"), Arrays.asList("Iván"), null).toString());
+    }
+
     @Test public void goalThenAssist() {
         s.addGoal(Store.BLANCO, "Juan", null);          // 1.er toque: goleador (ya guardado)
         assertEquals(1, s.score(Store.BLANCO));

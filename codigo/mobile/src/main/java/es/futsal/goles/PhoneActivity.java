@@ -835,7 +835,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         long t = m.getLong("t");
         if (t < summaryTime) return;   // nos quedamos con el más reciente
         try {
-            JSONObject match = new JSONObject(m.getString("json", "{}"));
+            JSONObject match = Names.canonicalMatch(new JSONObject(m.getString("json", "{}")));
             summaryText = Summary.text(match);
             summaryTime = t;
             summary.setText(summaryText.replace("*", ""));   // los * son negritas de WhatsApp

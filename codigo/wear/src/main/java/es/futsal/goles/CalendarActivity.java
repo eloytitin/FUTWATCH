@@ -67,7 +67,7 @@ public class CalendarActivity extends Activity {
                     }
                     buf.release();
                     for (java.util.Map.Entry<String, JSONObject> e : byId.entrySet())
-                        if (!deleted.contains(e.getKey())) matches.add(e.getValue());
+                        if (!deleted.contains(e.getKey())) matches.add(Names.canonicalMatch(e.getValue()));
                     matches.sort((a, b) -> Long.compare(b.optLong("start"), a.optLong("start")));
                     if (!loaded && !matches.isEmpty()) month.setTimeInMillis(matches.get(0).optLong("start"));
                     loaded = true;
