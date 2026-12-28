@@ -1,6 +1,8 @@
 package es.futsal.goles;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -30,5 +32,13 @@ public class TeamTextTest {
         TeamText t = TeamText.parse("Blanco\nRosa\nLuis\nColor\nAna");
         assertEquals("Rosa\nLuis", t.blanco);
         assertEquals("Ana", t.color);
+    }
+
+    /** Un mensaje a medias (28/12/2026) se envió solo al reloj y salió en la web como próximo partido. */
+    @Test public void alineacionAMediasNoSeEnviaSola() {
+        assertNotNull(TeamText.parse("Blanco: Óscar\nNegro: Ana, Hugo, Iker\nRosa: Luis\nMario\nPablo\nLucas").problem());
+        assertNotNull(TeamText.parse("Blanco: Ana, Hugo, Iker\nNegro: Luis, Mario, Rosa: Pablo").problem());
+        assertNotNull(TeamText.parse("Blanco: Ana\nColor: Luis").problem());
+        assertNull(TeamText.parse("Blanco: Ana, Hugo, Iker, Leo, Juan\nRojo: Luis, Mario, Pablo, Óscar").problem());
     }
 }
