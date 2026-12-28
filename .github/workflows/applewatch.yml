@@ -20,6 +20,8 @@ jobs:
           sudo xcode-select -s "$XC"
           xcodebuild -version
           xcodebuild -showsdks | grep -i watch
+      - name: Pruebas de nombres y dictado
+        run: swiftc Comun/Modelo.swift Pruebas/main.swift -o pruebas && ./pruebas
       - name: Generar el proyecto (XcodeGen)
         run: brew install xcodegen && xcodegen generate
       - name: Compilar para el reloj (sin firmar)
