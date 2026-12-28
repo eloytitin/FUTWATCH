@@ -92,7 +92,7 @@ Pantallas del móvil en la **1.9** (maqueta recreada a partir del código actual
 
 - **Directo**: fecha, hora de inicio, alineaciones en la pista, marcador y cronología de goles y asistencias.
   Al terminar: hora de fin y duración.
-- **Calendario**: días con partido. Al tocar uno salen el resultado, los equipos, los goles y la duración, y se puede
+- **Calendario**: días con partido, con el color del equipo que ganó (mitad y mitad si hubo empate). Al tocar uno salen el resultado, los equipos, los goles y la duración, y se puede
   copiar el resumen para WhatsApp.
 - **Jugadores**: tabla de todos los partidos y **ficha de jugador** con 16 datos (partidos, victorias, rachas,
   minutos, goles, asistencias…), cada uno con su gráfica por partido.
