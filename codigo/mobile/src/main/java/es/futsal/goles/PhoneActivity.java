@@ -348,6 +348,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
             teams.append(k[1]).append(": ").append(n.isEmpty() ? "—" : String.join(", ", n)).append('\n');
         }
         text(histList, teams.toString().trim(), 15, TEXT, false);
+        button(histList, "Cambiar jugador", GREY).setOnClickListener(v -> changePlayer(m));
 
         text(histList, "Goles", 18, TEXT, true);
         JSONArray g = m.optJSONArray("goals");
@@ -552,6 +553,52 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
             });
         Toast.makeText(this, "Partido eliminado", Toast.LENGTH_SHORT).show();
         renderHistory();
+    }
+
+    /** Cambia a un jugador por otro solo en este partido: equipo, goles y asistencias. */
+    private void changePlayer(JSONObject m) {
+        final String[] old = {""};
+        ScrollView sv = new ScrollView(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(8), dp(20), dp(8));
+        box.setBackgroundColor(BG);
+        sv.addView(box);
+        EditText name = new EditText(this);
+        name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        name.setTextColor(TEXT);
+        name.setHint("Nombre del que jugó");
+        name.setHintTextColor(DIM);
+        name.setContentDescription("Nombre del jugador que jugó de verdad");
+        Runnable[] draw = new Runnable[1];
+        draw[0] = () -> {
+            box.removeAllViews();
+            text(box, "Quita a", 16, TEXT, true);
+            chips(box, names(m.optJSONArray("b")).toArray(new String[0]), old[0], WHITE_TEAM, v -> { old[0] = v; draw[0].run(); });
+            chips(box, names(m.optJSONArray("c")).toArray(new String[0]), old[0], COLOR_TEAM, v -> { old[0] = v; draw[0].run(); });
+            text(box, "Pon a", 16, TEXT, true);
+            box.addView(name);
+            text(box, "Sus goles y asistencias de este partido pasan al nuevo. Los demás partidos no cambian.", 13, DIM, false);
+        };
+        draw[0].run();
+        android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Cambiar jugador")
+                .setView(sv)
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Guardar cambios", null)
+                .create();
+        dlg.setOnShowListener(x -> dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            if (old[0].isEmpty()) { Toast.makeText(this, "Elige a quién quitas", Toast.LENGTH_SHORT).show(); return; }
+            List<String> n = Names.split(name.getText().toString());
+            if (n.size() != 1) { Toast.makeText(this, "Escribe un solo nombre", Toast.LENGTH_SHORT).show(); return; }
+            if (!Names.replacePlayer(m, old[0], n.get(0))) {
+                Toast.makeText(this, n.get(0) + " ya está en este partido", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            dlg.dismiss();
+            saveEdited(m);
+        }));
+        dlg.show();
     }
 
     /** Editar (index >= 0) o añadir (index = -1) un gol: tipo, equipo, goleador, asistencia y minuto. */

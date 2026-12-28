@@ -67,4 +67,17 @@ public class StatsTest {
         assertEquals("Danny", color.get(1).name);
         assertEquals(1, color.get(1).assists);
     }
+
+    @Test public void replacePlayerInOneMatch() throws Exception {
+        JSONObject m = new JSONObject().put("b", new JSONArray().put("Rul")).put("c", new JSONArray().put("Tià").put("Sergi"))
+                .put("goals", new JSONArray().put(g("C", "Tià", "Sergi")).put(g("C", "Sergi", "Tià"))
+                        .put(new JSONObject().put("t", "B").put("s", "Sergi").put("a", "").put("m", 5).put("og", true)));
+        String before = m.toString();
+        assertFalse(Names.replacePlayer(m, "Sergi", "tia"));                // ya juega
+        assertFalse(Names.replacePlayer(m, "Sergi", " "));
+        assertFalse(Names.replacePlayer(m, "Kike", "Perdy"));               // no juega
+        assertEquals(before, m.toString());
+        assertTrue(Names.replacePlayer(m, "Sergi", "Perdy"));
+        assertEquals(before.replace("Sergi", "Perdy"), m.toString());
+    }
 }

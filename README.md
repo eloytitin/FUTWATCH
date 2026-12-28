@@ -8,13 +8,13 @@ del partido**, **app del móvil** y **web** con el historial. Paquete `es.futsal
   <img src="capturas/v1.9/esfera_vista_previa.png" width="260" alt="Esfera FUTWATCH Partido">
 </p>
 
-## Instalar (versión 1.9.5)
+## Instalar (versión 1.9.6)
 
 | Qué | Enlace |
 |---|---|
 | Reloj | [FUTWATCH-reloj-v1.9.5.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-reloj-v1.9.5.apk) |
 | Esfera del partido (reloj) | [FUTWATCH-esfera-v1.9.1.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-esfera-v1.9.1.apk) |
-| Móvil | [FUTWATCH-movil-v1.9.5.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.9.5.apk) |
+| Móvil | [FUTWATCH-movil-v1.9.6.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.9.6.apk) |
 | Web (no se instala) | https://futwatch-b53a8.web.app |
 
 Los pasos, en [INSTALAR.md](INSTALAR.md). **Apple Watch** (Ultra 2, watchOS 26.6): versión en
@@ -78,7 +78,7 @@ del reloj.
 - **Partido en marcha**: marcador y los equipos dibujados en una pista de parqué. **Resumen**, **WhatsApp**, copiar y
   ver en la web.
 - **Historial**: partidos guardados en el móvil. Se puede **editar** cada gol (gol o autogol, equipo, goleador,
-  asistencia y minuto), **añadir** goles o **eliminar** el partido. Los cambios llegan al reloj y a la web.
+  asistencia y minuto), **añadir** goles, **cambiar un jugador** por otro o **eliminar** el partido. Los cambios llegan al reloj y a la web.
 - **Datos de prueba** (al final del Historial): borra todos los partidos del móvil, del reloj y de la web y crea
   partidos inventados los lunes, viernes y sábados desde noviembre hasta ayer, para enseñar la app.
 - Con la cuenta de Firebase conectada, sube cada partido a la web y, si no hay internet, lo reintenta.
