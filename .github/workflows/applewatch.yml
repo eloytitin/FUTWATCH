@@ -1,9 +1,9 @@
 # Compila la versión de Apple Watch (codigo/applewatch) en un Mac de GitHub y saca capturas del simulador.
 # Sin firmar: para instalarla en un reloj de verdad hace falta un Mac con Xcode y un Apple ID (ver INSTALAR-APPLE-WATCH.md).
 name: Apple Watch
+# Solo en los pull requests (y a mano): con "push" cada cambio pedía dos o tres Macs, y cuando GitHub no tiene
+# ninguno libre cancela el trabajo a los 15 minutos y manda un correo de fallo.
 on:
-  push:
-    paths: ["codigo/applewatch/**", ".github/workflows/applewatch.yml"]
   pull_request:
     paths: ["codigo/applewatch/**", ".github/workflows/applewatch.yml"]
   workflow_dispatch:

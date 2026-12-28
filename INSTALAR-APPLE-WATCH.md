@@ -64,6 +64,6 @@ los certificados, y guardarlos como secretos del repositorio. Este flujo **todav
 
 ## Compilación automática
 
-`.github/workflows/applewatch.yml` (Mac `macos-26`, Xcode 26.6, SDK watchOS 26.5) en cada cambio de
+`.github/workflows/applewatch.yml` (Mac `macos-26`, Xcode 26.6, SDK watchOS 26.5) en cada pull request que toca
 `codigo/applewatch`: genera el proyecto, compila para el reloj y para el simulador, y saca capturas en el simulador
 del Apple Watch Ultra 2 (artefacto `applewatch-capturas`).
