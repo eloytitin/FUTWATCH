@@ -62,8 +62,16 @@
   .day.empty { visibility:hidden; }
   .day.has { background:var(--green); color:#fff; font-weight:700; cursor:pointer; }
   .day.has small { font-size:12px; font-weight:400; }
+  /* el color del día dice quién ganó; en un empate, mitad y mitad */
+  .day.B, .key.B { background:var(--white); } .day.C, .key.C { background:var(--orange); }
+  .day.E, .key.E { background:linear-gradient(135deg,var(--white) 50%,var(--orange) 50%); }
+  .day.B, .day.C, .day.E { color:#121212; }
+  .day.B small, .day.C small, .day.E small { font-size:13px; font-weight:700; }
+  .keys { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; margin-top:12px; font-size:13px; color:var(--dim); }
+  .keys span { display:inline-flex; align-items:center; gap:6px; }
+  .key { width:14px; height:14px; border-radius:4px; }
   .day.today { box-shadow:inset 0 0 0 2px #777; }
-  .day[aria-pressed="true"] { box-shadow:inset 0 0 0 3px #fff; }
+  .day[aria-pressed="true"] { box-shadow:0 0 0 3px var(--focus); }
 
   /* detalle de un partido */
   .teams { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
@@ -78,7 +86,11 @@
   .btn.primary { background:var(--green); }
   .msg { color:var(--dim); margin-top:14px; }
   .list button { display:flex; justify-content:space-between; gap:8px; width:100%; min-height:48px; text-align:left;
-                 background:var(--card); color:var(--txt); border:0; border-radius:12px; padding:10px 14px; margin-top:6px; font-size:16px; }
+                 background:var(--card); color:var(--txt); border:0; border-radius:12px; padding:10px 14px; margin-top:6px; font-size:16px;
+                 align-items:center; }
+  .res { flex-shrink:0; text-align:right; white-space:nowrap; }
+  .res b { font-size:18px; } .res .lose { color:var(--dim); font-weight:400; }
+  .res small { display:block; font-size:13px; font-weight:700; }
 
   /* jugadores */
   th button { background:none; border:0; color:var(--dim); font-weight:700; padding:6px 0; min-height:40px; }
@@ -146,6 +158,9 @@
         <button id="next" aria-label="Mes siguiente">▶</button>
       </div>
       <div class="grid" id="grid"></div>
+      <div class="keys" aria-hidden="true">
+        <span><i class="key B"></i>Ganó Blanco</span><span><i class="key C"></i>Ganó Color</span><span><i class="key E"></i>Empate</span>
+      </div>
     </div>
     <div id="detail" aria-live="polite"></div>
     <div class="list" id="list"></div>
@@ -359,6 +374,19 @@ function goalList(goals) {
 }
 
 // ---------- calendario ----------
+/** B: ganó Blanco · C: ganó Color · E: empate */
+function winner(m) { return m.b > m.c ? "B" : m.c > m.b ? "C" : "E"; }
+const WON = { B: "Ganó Blanco", C: "Ganó Color", E: "Empate" };
+
+/** "⚪ 6 - 10 🟠" con el ganador resaltado y, debajo, quién ganó. */
+function resultBlock(m) {
+  const w = winner(m), box = el("span", "res"), score = el("b");
+  score.append("⚪ ", el("span", w === "C" ? "lose" : "white", String(m.b)), " - ",
+               el("span", w === "B" ? "lose" : "orange", String(m.c)), " 🟠");
+  box.append(score, el("small", w === "B" ? "white" : w === "C" ? "orange" : "dim", WON[w]));
+  return box;
+}
+
 function byDay() {
   const m = {};
   for (const x of matches) (m[x.fecha] = m[x.fecha] || []).push(x);
@@ -385,9 +413,10 @@ function drawCalendar() {
     const label = n + " de " + MONTHS[view.getMonth()];
     if (list) {
       b.classList.add("has");
+      if (list.length === 1) b.classList.add(winner(list[0]));
       b.append(el("small", null, list.length === 1 ? list[0].b + "-" + list[0].c : list.length + " part."));
       b.setAttribute("aria-label", label + ": " + (list.length === 1
-          ? "Blanco " + list[0].b + ", Color " + list[0].c : list.length + " partidos"));
+          ? "Blanco " + list[0].b + ", Color " + list[0].c + ". " + WON[winner(list[0])] : list.length + " partidos"));
       b.setAttribute("aria-pressed", String(key === selected));
       b.addEventListener("click", () => { selected = key; drawCalendar(); drawDetail(); });
     } else {
@@ -463,8 +492,8 @@ function drawList() {
     const mins = minutes(m.data);
     b.append(el("span", null, d.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" }) + " · " + hhmm(d)
                               + (mins ? " · " + mins + " min" : "")),
-             el("b", null, m.b + " - " + m.c));
-    b.setAttribute("aria-label", longDay(d) + ", " + hhmm(d) + ". Blanco " + m.b + ", Color " + m.c);
+             resultBlock(m));
+    b.setAttribute("aria-label", longDay(d) + ", " + hhmm(d) + ". Blanco " + m.b + ", Color " + m.c + ". " + WON[winner(m)]);
     b.addEventListener("click", () => { view = new Date(d.getFullYear(), d.getMonth(), 1); selected = m.fecha; drawCalendar(); drawDetail(); });
     box.append(b);
   }
