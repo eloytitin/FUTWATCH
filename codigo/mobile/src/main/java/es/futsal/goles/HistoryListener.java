@@ -85,15 +85,20 @@ public class HistoryListener extends WearableListenerService {
                 }
             // partidos que están en la web pero no en el móvil (los que no llegaron desde el reloj)
             if (Cloud.configured()) {
-                java.util.Set<String> pend = cloud.pendingDeletes();
+                boolean restored = false;
                 try {
                     for (java.util.Map.Entry<String, JSONObject> e : Cloud.fetchAll().entrySet()) {
                         String id = e.getKey();
-                        if (History.deleted(c, id) || pend.contains(id) || History.version(c, id) >= 0) continue;
+                        if (cloud.pendingDeletes().contains(id)) continue;              // borrado en el móvil, aún sin borrar de la web
+                        // borrado en el móvil y ya quitado de la web, pero alguien lo ha vuelto a guardar en la web:
+                        // vuelve también al móvil y al reloj
+                        if (History.deleted(c, id)) { History.restore(c, id); restored = true; }
+                        else if (History.version(c, id) >= 0) continue;
                         History.save(c, id, 0, e.getValue().toString());
                         cloud.markUploaded(id, 0);
                     }
                 } catch (Exception ignored) { }   // sin internet: se intenta la próxima vez
+                if (restored) History.publishDeleted(c);
             }
             History.publish(c);
         } catch (Exception e) {

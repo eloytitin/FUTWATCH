@@ -48,4 +48,23 @@ public class StatsTest {
         assertEquals(Arrays.asList("Juan", "Pedro", "Luis"), Names.split("1. juan, ⚪ Pedro y luis"));
         assertEquals(Arrays.asList("Ana"), Names.split("Ana\nAna"));
     }
+
+    @Test public void samePersonWithSeveralNames() throws Exception {
+        assertEquals(Arrays.asList("Rober", "Iván", "Tià", "Danny"), Names.split("Robert, ivan, Tiá, Dany, Fugi y Rober"));
+        for (String n : new String[]{"Danny", "Dani", "Dany", "Fugi", "Fugy"}) assertEquals("Danny", Names.canonical(n));
+        assertEquals("Dani G.", Names.canonical("Dani G."));                // otra persona: no se toca
+        assertEquals("Roberto", Names.canonical("Roberto"));
+        assertEquals("", Names.canonical(""));
+
+        JSONObject m = Names.canonicalMatch(new JSONObject().put("b", new JSONArray().put("Robert").put("Kike"))
+                .put("c", new JSONArray().put("Fugy").put("Ivan"))
+                .put("goals", new JSONArray().put(g("C", "Ivan", "Fugy")).put(g("C", "Iván", "")).put(g("B", "Robert", "Kike"))));
+        assertEquals("[\"Rober\",\"Kike\"]", m.getJSONArray("b").toString());
+        List<Stats.Row> color = Stats.table(m.getJSONArray("goals"), Stats.COLOR);
+        assertEquals(2, color.size());                                      // Ivan e Iván suman juntos
+        assertEquals("Iván", color.get(0).name);
+        assertEquals(2, color.get(0).goals);
+        assertEquals("Danny", color.get(1).name);
+        assertEquals(1, color.get(1).assists);
+    }
 }

@@ -33,6 +33,20 @@ final class History {
         p(c).edit().remove("m_" + id).remove("v_" + id).putBoolean("x_" + id, true).apply();
     }
 
+    /** Quita la marca de borrado (el partido se ha vuelto a guardar en la web). */
+    static void restore(Context c, String id) { p(c).edit().remove("x_" + id).apply(); }
+
+    /** Manda al reloj la lista de borrados, para que su calendario no los enseñe. */
+    static void publishDeleted(Context c) {
+        try {
+            com.google.android.gms.wearable.PutDataMapRequest req =
+                    com.google.android.gms.wearable.PutDataMapRequest.create("/borrados");
+            req.getDataMap().putString("ids", new org.json.JSONArray(deletedIds(c)).toString());
+            com.google.android.gms.wearable.Wearable.getDataClient(c.getApplicationContext())
+                    .putDataItem(req.asPutDataRequest().setUrgent());
+        } catch (Exception ignored) { }
+    }
+
     static boolean deleted(Context c, String id) { return p(c).getBoolean("x_" + id, false); }
 
     /** Ids borrados (se mandan al reloj para que tampoco salgan en su calendario). */
@@ -50,7 +64,7 @@ final class History {
             if (!e.getKey().startsWith("m_")) continue;
             try {
                 String id = e.getKey().substring(2);
-                JSONObject o = new JSONObject((String) e.getValue());
+                JSONObject o = Names.canonicalMatch(new JSONObject((String) e.getValue()));
                 o.put("id", id);
                 o.put("version", p.getLong("v_" + id, 0));
                 out.add(o);

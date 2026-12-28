@@ -24,6 +24,12 @@ import android.os.Vibrator;
  * 1.9.1: el aviso lo despierta una alarma exacta del sistema (AlarmManager.setAlarmClock), que salta aunque el reloj
  * esté en ahorro (Doze, pantalla siempre encendida). Antes solo había un temporizador dentro de la app, y con el reloj
  * en reposo podía no saltar a tiempo.
+ *
+ * 1.9.3: la cuenta atrás ya no se pierde si Android cierra la app (falta de memoria, un fallo en otra pantalla) ni al
+ * reiniciar el reloj o actualizar la app: el servicio se recupera solo a partir de la hora guardada ({@link #recover})
+ * y {@link KeeperBoot} vuelve a poner la alarma tras reiniciar. Antes, si el proceso moría, desaparecían el aviso con
+ * la cuenta atrás y el refresco de la barra de la esfera hasta que saltaba la alarma; y tras reiniciar el reloj la
+ * alarma se perdía: llegaba a 0 sin vibrar.
  */
 public class GoalkeeperTimer extends Service {
     static final long DURATION = 5 * 60_000L;
@@ -32,7 +38,9 @@ public class GoalkeeperTimer extends Service {
     static final int DEFAULT_LEVEL = 2;   // la vibración de siempre
     /** Cada cuánto se refresca la esfera mientras corre la cuenta atrás (la barra del portero). */
     static final long FACE_REFRESH_MS = 15_000L;
-    static final String START = "start", STOP = "stop", RING = "ring";
+    static final String START = "start", STOP = "stop", RING = "ring", RESUME = "resume";
+    /** Tras reiniciar el reloj no se recupera un aviso de cambio de hace más de esto (partido de otro día). */
+    static final long STALE_MS = 2 * 60 * 60_000L;
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private PowerManager.WakeLock wake;
@@ -81,25 +89,78 @@ public class GoalkeeperTimer extends Service {
 
     @Override public IBinder onBind(Intent i) { return null; }
 
+    /**
+     * Tras reiniciar el reloj o actualizar la app (lo llama {@link KeeperBoot}): vuelve a poner la alarma del cambio,
+     * que Android borra al reiniciar, y la cuenta atrás. Si ya tocaba cambiar, vuelve a vibrar.
+     */
+    static void restore(Context c) {
+        long end = end(c);
+        if (end == 0) return;
+        if (System.currentTimeMillis() - end > STALE_MS) {      // aviso de hace horas: no ponerse a vibrar ahora
+            prefs(c).edit().putLong("end", 0).putLong("ringAt", 0).apply();
+            return;
+        }
+        prefs(c).edit().putLong("ringAt", 0).apply();         // si estaba avisando, que vuelva a vibrar
+        schedule(c, end);
+        try { c.startForegroundService(new Intent(c, GoalkeeperTimer.class).setAction(RESUME)); }
+        catch (RuntimeException ignored) { }                    // no pasa nada: la alarma lo despierta a su hora
+    }
+
     @Override public int onStartCommand(Intent i, int flags, int id) {
-        String a = i == null ? STOP : i.getAction();
+        // i == null: Android ha vuelto a arrancar el servicio tras cerrarlo (START_STICKY). Antes eso se trataba como
+        // "Parar"; ahora se recupera la cuenta atrás guardada. Solo STOP (Parar o Finalizar partido) la para.
+        String a = i == null ? RESUME : i.getAction();
         if (START.equals(a)) restart();
         else if (RING.equals(a)) onAlarm();
-        else finishTimer();
-        return START_NOT_STICKY;
+        else if (STOP.equals(a)) finishTimer();
+        else recover();
+        return START_STICKY;
     }
 
     private void restart() {
-        h.removeCallbacksAndMessages(null);
         vibrator().cancel();
         long end = System.currentTimeMillis() + DURATION;
         prefs(this).edit().putLong("end", end).putLong("ringAt", 0).apply();
+        run(end);
+    }
+
+    /** Cuenta atrás en marcha hasta "end": aviso fijo, alarma del sistema, temporizador de respaldo y barra. */
+    private void run(long end) {
+        h.removeCallbacksAndMessages(null);
+        long left = Math.max(0, end - System.currentTimeMillis());
         foreground(false);
-        lock(DURATION + 60_000L);
-        schedule(end);
-        h.postDelayed(this::ring, DURATION);   // por si acaso; lo normal es que llegue la alarma
+        lock(left + 60_000L);
+        schedule(this, end);
+        h.postDelayed(this::onAlarm, left);   // por si acaso; lo normal es que llegue la alarma
         h.postDelayed(this::faceTick, FACE_REFRESH_MS);
         refreshViews();
+    }
+
+    /**
+     * Vuelve a montar la cuenta atrás a partir de lo guardado, después de que Android cerrara el proceso o de reiniciar
+     * el reloj. No cambia la hora del cambio: la cuenta sigue donde iba.
+     */
+    private void recover() {
+        long end = end(this);
+        if (end == 0) {                       // no había cuenta atrás
+            try { foreground(false); } catch (RuntimeException ignored) { }
+            finishTimer();
+            return;
+        }
+        try {
+            if (System.currentTimeMillis() < end) run(end);
+            else {
+                prefs(this).edit().putLong("ringAt", 0).apply();   // se cortó avisando: que vuelva a vibrar
+                ring();
+            }
+        } catch (RuntimeException e) {
+            // Android no deja ponerlo en primer plano ahora: se deja todo guardado y la alarma lo despierta a su hora
+            // (o enseguida, si ya tocaba cambiar)
+            prefs(this).edit().putLong("ringAt", 0).apply();
+            schedule(this, Math.max(end, System.currentTimeMillis()));
+            h.removeCallbacksAndMessages(null);
+            stopSelf();
+        }
     }
 
     /** Mientras corre la cuenta atrás, la esfera vuelve a pedir el dato del portero para mover la barra. */
@@ -113,9 +174,8 @@ public class GoalkeeperTimer extends Service {
     private void onAlarm() {
         long end = end(this);
         if (end == 0) { finishTimer(); return; }               // se paró mientras tanto
-        if (System.currentTimeMillis() < end - 2_000L) {       // aún no toca (no debería pasar)
-            foreground(false);
-            schedule(end);
+        if (System.currentTimeMillis() < end - 2_000L) {       // aún no toca (p. ej. se cambió la hora del reloj)
+            run(end);
             return;
         }
         ring();
@@ -163,18 +223,18 @@ public class GoalkeeperTimer extends Service {
     }
 
     // ---------- alarma del sistema ----------
-    private PendingIntent alarmIntent() {
-        return PendingIntent.getForegroundService(this, 77, new Intent(this, GoalkeeperTimer.class).setAction(RING),
+    private static PendingIntent alarmIntent(Context c) {
+        return PendingIntent.getForegroundService(c, 77, new Intent(c, GoalkeeperTimer.class).setAction(RING),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     /** Alarma exacta a la hora del cambio, que salta aunque el reloj esté en reposo. */
-    private void schedule(long at) {
-        AlarmManager am = getSystemService(AlarmManager.class);
+    private static void schedule(Context c, long at) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
         if (am == null) return;
-        PendingIntent pi = alarmIntent();
+        PendingIntent pi = alarmIntent(c);
         if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
-            PendingIntent show = PendingIntent.getActivity(this, 78, new Intent(this, MainActivity.class),
+            PendingIntent show = PendingIntent.getActivity(c, 78, new Intent(c, MainActivity.class),
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), pi);
         } else {
@@ -184,7 +244,7 @@ public class GoalkeeperTimer extends Service {
 
     private void cancelAlarm() {
         AlarmManager am = getSystemService(AlarmManager.class);
-        if (am != null) am.cancel(alarmIntent());
+        if (am != null) am.cancel(alarmIntent(this));
     }
 
     private Vibrator vibrator() { return getSystemService(Vibrator.class); }
