@@ -16,6 +16,10 @@ comprobar(Names.canonical(Match(start: 1, end: 2, b: ["Fugy", "Danny"], c: ["Rob
           Match(start: 1, end: 2, b: ["Danny"], c: ["Rober"], goals: [Goal(t: "B", s: "Danny", a: "Danny", m: 3, og: nil)]),
           "partido guardado con alias")
 
+comprobar(Stats.goalText(Goal(t: "B", s: "Hugo", a: "", m: 3, og: nil, p: true)), "Hugo (P)", "gol de penalti")
+comprobar(try? JSONDecoder().decode(Goal.self, from: Data(#"{"t":"B","s":"Hugo","a":"","m":3}"#.utf8)),
+          Goal(t: "B", s: "Hugo", a: "", m: 3, og: nil), "gol guardado antes de los penaltis")
+
 let blanco = ["Danny", "Pablo", "Hugo"], color = ["Marcos", "Rober"]
 comprobar(Voice.parse("gol de Fugi asistencia de Pablo", blanco: blanco, color: color, team: nil),
           Voice.Result(scorer: "Danny", assist: "Pablo", team: .blanco), "dictado con alias")

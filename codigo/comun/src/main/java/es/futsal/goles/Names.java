@@ -82,6 +82,37 @@ public final class Names {
         return match;
     }
 
+    /**
+     * Cambia a un jugador por otro en un solo partido: en su equipo, en sus goles (también en propia puerta) y en
+     * sus asistencias. No toca el partido y devuelve false si oldName no juega o si newName está vacío o ya juega.
+     */
+    public static boolean replacePlayer(JSONObject match, String oldName, String newName) {
+        if (match == null || oldName == null || newName == null || newName.trim().isEmpty()) return false;
+        String to = canonical(newName.trim());
+        boolean found = false;
+        for (String k : new String[]{"b", "c"}) {
+            JSONArray a = match.optJSONArray(k);
+            for (int i = 0; a != null && i < a.length(); i++) {
+                if (key(a.optString(i)).equals(key(to))) return false;
+                if (a.optString(i).equals(oldName)) found = true;
+            }
+        }
+        if (!found) return false;
+        try {
+            for (String k : new String[]{"b", "c"}) {
+                JSONArray a = match.optJSONArray(k);
+                for (int i = 0; a != null && i < a.length(); i++) if (a.optString(i).equals(oldName)) a.put(i, to);
+            }
+            JSONArray goals = match.optJSONArray("goals");
+            for (int i = 0; goals != null && i < goals.length(); i++) {
+                JSONObject g = goals.optJSONObject(i);
+                if (g == null) continue;
+                for (String k : new String[]{"s", "a"}) if (oldName.equals(g.optString(k))) g.put(k, to);
+            }
+        } catch (JSONException e) { return false; }
+        return true;
+    }
+
     /** Convierte "juan, pedro y luis" (o una lista, una persona por línea) en [Juan, Pedro, Luis]. */
     public static List<String> split(String s) {
         List<String> out = new ArrayList<>();

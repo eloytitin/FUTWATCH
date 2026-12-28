@@ -7,6 +7,7 @@ struct Confirmation: Identifiable {
     let scorer: String
     let assist: String?
     let ownGoal: Bool
+    var penalty = false
 }
 
 final class GoalConfirm: ObservableObject {
@@ -30,7 +31,7 @@ struct ConfirmView: View {
                 Text("de " + item.scorer).font(.system(size: 15))
             } else {
                 Text(item.scorer).font(.system(size: 24, weight: .bold)).lineLimit(1)
-                Text(item.assist.map { "asist. " + $0 } ?? "sin asistencia").font(.system(size: 15)).lineLimit(1)
+                Text(item.penalty ? "de penalti (P)" : item.assist.map { "asist. " + $0 } ?? "sin asistencia").font(.system(size: 15)).lineLimit(1)
             }
             Text("\(sc.0) - \(sc.1)").font(.system(size: 34, weight: .heavy, design: .rounded))
         }
@@ -74,7 +75,7 @@ struct PickView: View {
     }
 }
 
-/// "Asistencia de:"; con index (desde la cronología) cambia la asistencia de ese gol.
+/// "Asistencia de:"; con index (desde la cronología) cambia la asistencia de ese gol (o lo marca como penalti).
 struct AssistView: View {
     let team: Team
     let scorer: String
@@ -88,6 +89,7 @@ struct AssistView: View {
                 Text("Asistencia de:").font(.system(size: 16, weight: .bold))
                 PlayerGrid(players: store.team(team).filter { $0 != scorer }, team: team) { done($0) }
                 BigButton("Sin asistencia", height: 52) { done(nil) }
+                BigButton("Penalti (P)", height: 52) { penalty() }
             }
         }
         .navigationTitle(scorer)
@@ -99,6 +101,16 @@ struct AssistView: View {
         } else {
             store.setLastAssist(scorer: scorer, assist)
             GoalConfirm.shared.show(Confirmation(team: team, scorer: scorer, assist: assist, ownGoal: false))
+        }
+        path = []
+    }
+
+    private func penalty() {
+        if let i = index {
+            store.setPenalty(at: i)
+        } else {
+            store.setLastPenalty(scorer: scorer)
+            GoalConfirm.shared.show(Confirmation(team: team, scorer: scorer, assist: nil, ownGoal: false, penalty: true))
         }
         path = []
     }
@@ -196,7 +208,7 @@ struct DictateView: View {
     private func manual(_ t: Team) { path = [.pick(t)] }
 }
 
-/// Corregir un gol de la cronología: cambiar la asistencia o borrarlo (CorrectActivity.java).
+/// Corregir un gol de la cronología: cambiar la asistencia, marcarlo como penalti o borrarlo (CorrectActivity.java).
 struct CorrectView: View {
     let index: Int
     @Binding var path: [Route]
@@ -211,7 +223,7 @@ struct CorrectView: View {
                     Text("\(g.m)' · Gol \(g.team.name)").font(.system(size: 14, weight: .bold)).foregroundColor(Ui.text(g.team))
                     Text(Stats.goalText(g)).font(.system(size: 16, weight: .bold)).multilineTextAlignment(.center)
                     if !g.isOwnGoal {
-                        BigButton("Cambiar asistencia", height: 52) {
+                        BigButton("Asistencia o penalti", height: 52) {
                             path.removeLast()
                             path.append(.assist(g.team, scorer: g.s, index: index))
                         }

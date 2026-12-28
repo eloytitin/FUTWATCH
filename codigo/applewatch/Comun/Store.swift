@@ -112,6 +112,7 @@ final class Store: ObservableObject {
         var g = goals
         guard let last = g.indices.last, g[last].s == scorer else { return }
         g[last].a = assist ?? ""
+        g[last].p = nil   // con asistencia o "Sin asistencia" deja de ser de penalti
         putGoals(g)
         changed()
     }
@@ -121,6 +122,24 @@ final class Store: ObservableObject {
         var g = goals
         guard g.indices.contains(i), !g[i].isOwnGoal else { return }
         g[i].a = assist ?? ""
+        g[i].p = nil
+        putGoals(g)
+        changed()
+    }
+
+    /// Marca como penalti el último gol si es de ese goleador.
+    func setLastPenalty(scorer: String) {
+        let g = goals
+        guard let last = g.indices.last, g[last].s == scorer else { return }
+        setPenalty(at: last)
+    }
+
+    /// Marca como penalti el gol número i (desde la cronología): se queda sin asistencia.
+    func setPenalty(at i: Int) {
+        var g = goals
+        guard g.indices.contains(i), !g[i].isOwnGoal else { return }
+        g[i].a = ""
+        g[i].p = true
         putGoals(g)
         changed()
     }

@@ -39,6 +39,14 @@ public class StatsTest {
         assertEquals("Marcos (asist. Lucas)", Stats.goalText(goals.getJSONObject(0)));
     }
 
+    @Test public void penalty() throws Exception {
+        JSONArray goals = new JSONArray().put(g("B", "Marcos", "").put("p", true));
+        assertEquals("Marcos (P)", Stats.goalText(goals.getJSONObject(0)));
+        assertEquals("Marcos, de penalti", Stats.spokenGoal(goals.getJSONObject(0)));
+        assertEquals(1, Stats.table(goals, Stats.BLANCO).get(0).goals);     // cuenta como gol normal
+        assertEquals("Marcos (P)", Stats.goalText(Names.canonicalGoals(goals).getJSONObject(0)));
+    }
+
     @Test public void emptyAndNull() {
         assertArrayEquals(new int[]{0, 0}, Stats.score(null));
         assertTrue(Stats.table(new JSONArray(), Stats.COLOR).isEmpty());
@@ -66,5 +74,18 @@ public class StatsTest {
         assertEquals(2, color.get(0).goals);
         assertEquals("Danny", color.get(1).name);
         assertEquals(1, color.get(1).assists);
+    }
+
+    @Test public void replacePlayerInOneMatch() throws Exception {
+        JSONObject m = new JSONObject().put("b", new JSONArray().put("Rul")).put("c", new JSONArray().put("Tià").put("Sergi"))
+                .put("goals", new JSONArray().put(g("C", "Tià", "Sergi")).put(g("C", "Sergi", "Tià"))
+                        .put(new JSONObject().put("t", "B").put("s", "Sergi").put("a", "").put("m", 5).put("og", true)));
+        String before = m.toString();
+        assertFalse(Names.replacePlayer(m, "Sergi", "tia"));                // ya juega
+        assertFalse(Names.replacePlayer(m, "Sergi", " "));
+        assertFalse(Names.replacePlayer(m, "Kike", "Perdy"));               // no juega
+        assertEquals(before, m.toString());
+        assertTrue(Names.replacePlayer(m, "Sergi", "Perdy"));
+        assertEquals(before.replace("Sergi", "Perdy"), m.toString());
     }
 }

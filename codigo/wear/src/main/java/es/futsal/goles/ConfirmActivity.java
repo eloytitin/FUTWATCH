@@ -19,8 +19,12 @@ public class ConfirmActivity extends Activity {
     static void show(Context c, String team, String scorer, String assist) { show(c, team, scorer, assist, false); }
 
     static void show(Context c, String team, String scorer, String assist, boolean ownGoal) {
+        show(c, team, scorer, assist, ownGoal, false);
+    }
+
+    static void show(Context c, String team, String scorer, String assist, boolean ownGoal, boolean penalty) {
         Intent i = new Intent(c, ConfirmActivity.class).putExtra("team", team).putExtra("scorer", scorer)
-                .putExtra("assist", assist).putExtra("og", ownGoal);
+                .putExtra("assist", assist).putExtra("og", ownGoal).putExtra("p", penalty);
         if (c instanceof Activity) Ui.keepFace((Activity) c, i);   // gol apuntado desde la esfera: volver a ella
         c.startActivity(i);
     }
@@ -31,6 +35,7 @@ public class ConfirmActivity extends Activity {
         String scorer = getIntent().getStringExtra("scorer");
         String assist = getIntent().getStringExtra("assist");
         boolean og = getIntent().getBooleanExtra("og", false);
+        boolean penalty = getIntent().getBooleanExtra("p", false);
         Store store = new Store(this, false);
 
         LinearLayout col = new LinearLayout(this);
@@ -44,7 +49,7 @@ public class ConfirmActivity extends Activity {
             line(col, "de " + scorer, 15, fg, false);
         } else {
             line(col, scorer, 24, fg, true);
-            line(col, assist == null || assist.isEmpty() ? "sin asistencia" : "asist. " + assist, 15, fg, false);
+            line(col, penalty ? "de penalti (P)" : assist == null || assist.isEmpty() ? "sin asistencia" : "asist. " + assist, 15, fg, false);
         }
         int[] sc = store.score();
         line(col, sc[0] + " - " + sc[1], 34, fg, true);
@@ -52,7 +57,7 @@ public class ConfirmActivity extends Activity {
         // TalkBack: lo dice todo de una vez
         String said = og ? "Gol " + Ui.name(team) + ", autogol de " + scorer
                 : "Gol " + Ui.name(team) + " de " + scorer
-                + (assist == null || assist.isEmpty() ? ", sin asistencia" : ", asistencia de " + assist)
+                + (penalty ? ", de penalti" : assist == null || assist.isEmpty() ? ", sin asistencia" : ", asistencia de " + assist)
                 + ". " + Stats.spoken(store.score());
         col.setContentDescription(said);
         setContentView(col);

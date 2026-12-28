@@ -348,6 +348,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
             teams.append(k[1]).append(": ").append(n.isEmpty() ? "—" : String.join(", ", n)).append('\n');
         }
         text(histList, teams.toString().trim(), 15, TEXT, false);
+        button(histList, "Cambiar jugador", GREY).setOnClickListener(v -> changePlayer(m));
 
         text(histList, "Goles", 18, TEXT, true);
         JSONArray g = m.optJSONArray("goals");
@@ -379,7 +380,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
             ed.setColor(GREY);
             ed.setCornerRadius(dp(20));
             e.setBackground(ed);
-            e.setContentDescription("Editar gol del minuto " + o.optInt("m") + ", " + Stats.goalText(o));
+            e.setContentDescription("Editar gol del minuto " + o.optInt("m") + ", " + Stats.spokenGoal(o));
             int index = i;
             e.setOnClickListener(v -> editGoal(m, index));
             row.addView(e, new LinearLayout.LayoutParams(-2, dp(44)));
@@ -554,6 +555,52 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         renderHistory();
     }
 
+    /** Cambia a un jugador por otro solo en este partido: equipo, goles y asistencias. */
+    private void changePlayer(JSONObject m) {
+        final String[] old = {""};
+        ScrollView sv = new ScrollView(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(8), dp(20), dp(8));
+        box.setBackgroundColor(BG);
+        sv.addView(box);
+        EditText name = new EditText(this);
+        name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        name.setTextColor(TEXT);
+        name.setHint("Nombre del que jugó");
+        name.setHintTextColor(DIM);
+        name.setContentDescription("Nombre del jugador que jugó de verdad");
+        Runnable[] draw = new Runnable[1];
+        draw[0] = () -> {
+            box.removeAllViews();
+            text(box, "Quita a", 16, TEXT, true);
+            chips(box, names(m.optJSONArray("b")).toArray(new String[0]), old[0], WHITE_TEAM, v -> { old[0] = v; draw[0].run(); });
+            chips(box, names(m.optJSONArray("c")).toArray(new String[0]), old[0], COLOR_TEAM, v -> { old[0] = v; draw[0].run(); });
+            text(box, "Pon a", 16, TEXT, true);
+            box.addView(name);
+            text(box, "Sus goles y asistencias de este partido pasan al nuevo. Los demás partidos no cambian.", 13, DIM, false);
+        };
+        draw[0].run();
+        android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Cambiar jugador")
+                .setView(sv)
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Guardar cambios", null)
+                .create();
+        dlg.setOnShowListener(x -> dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            if (old[0].isEmpty()) { Toast.makeText(this, "Elige a quién quitas", Toast.LENGTH_SHORT).show(); return; }
+            List<String> n = Names.split(name.getText().toString());
+            if (n.size() != 1) { Toast.makeText(this, "Escribe un solo nombre", Toast.LENGTH_SHORT).show(); return; }
+            if (!Names.replacePlayer(m, old[0], n.get(0))) {
+                Toast.makeText(this, n.get(0) + " ya está en este partido", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            dlg.dismiss();
+            saveEdited(m);
+        }));
+        dlg.show();
+    }
+
     /** Editar (index >= 0) o añadir (index = -1) un gol: tipo, equipo, goleador, asistencia y minuto. */
     private void editGoal(JSONObject m, int index) {
         JSONArray goals = m.optJSONArray("goals");
@@ -563,7 +610,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
                 g0 == null ? Stats.BLANCO : g0.optString("t"),        // 0: equipo al que suma
                 g0 == null ? "" : g0.optString("s"),                    // 1: goleador
                 g0 == null ? "" : g0.optString("a"),                    // 2: asistencia
-                g0 != null && g0.optBoolean("og") ? "og" : "gol"};      // 3: tipo
+                Stats.isOwnGoal(g0) ? "og" : Stats.isPenalty(g0) ? "p" : "gol"};      // 3: tipo
         ScrollView sv = new ScrollView(this);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -582,8 +629,10 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
             box.removeAllViews();
             if (g0 != null) text(box, "Antes: " + Stats.goalText(g0) + " · " + (Stats.BLANCO.equals(g0.optString("t")) ? "Blanco" : "Color"), 13, DIM, false);
             text(box, "Tipo", 16, TEXT, true);
-            chips(box, new String[]{"Gol", "Autogol"}, "og".equals(st[3]) ? "Autogol" : "Gol", GREEN, v -> {
-                st[3] = "Autogol".equals(v) ? "og" : "gol"; st[1] = ""; st[2] = ""; draw[0].run(); });
+            chips(box, new String[]{"Gol", "Penalti", "Autogol"}, "og".equals(st[3]) ? "Autogol" : "p".equals(st[3]) ? "Penalti" : "Gol", GREEN, v -> {
+                String type = "Autogol".equals(v) ? "og" : "Penalti".equals(v) ? "p" : "gol";
+                if ("og".equals(type) != "og".equals(st[3])) st[1] = "";   // el goleador pasa a ser del otro equipo
+                st[3] = type; st[2] = ""; draw[0].run(); });
             text(box, "Suma al equipo", 16, TEXT, true);
             chips(box, new String[]{"Blanco", "Color"}, Stats.BLANCO.equals(st[0]) ? "Blanco" : "Color", GREEN, v -> {
                 st[0] = "Blanco".equals(v) ? Stats.BLANCO : Stats.COLOR; st[1] = ""; st[2] = ""; draw[0].run(); });
@@ -593,7 +642,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
             text(box, og ? "Autogol de (equipo rival)" : "Gol de", 16, TEXT, true);
             chips(box, pool.toArray(new String[0]), st[1], "b".equals(scorerTeam) ? WHITE_TEAM : COLOR_TEAM, v -> {
                 st[1] = v; if (v.equals(st[2])) st[2] = ""; draw[0].run(); });
-            if (!og) {
+            if ("gol".equals(st[3])) {
                 text(box, "Asistencia de", 16, TEXT, true);
                 List<String> mates = names(m.optJSONArray(scorerTeam));
                 mates.remove(st[1]);
@@ -624,8 +673,9 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
                 int min;
                 try { min = Integer.parseInt(minute.getText().toString().trim()); } catch (Exception e) { min = g0 == null ? 1 : g0.optInt("m"); }
                 JSONObject o = new JSONObject().put("t", st[0]).put("s", st[1])
-                        .put("a", "og".equals(st[3]) ? "" : st[2]).put("m", min);
+                        .put("a", "gol".equals(st[3]) ? st[2] : "").put("m", min);
                 if ("og".equals(st[3])) o.put("og", true);
+                if ("p".equals(st[3])) o.put("p", true);
                 if (index >= 0) all.put(index, o);
                 else {   // añadido: en su sitio según el minuto
                     int at = all.length();

@@ -9,7 +9,7 @@ import org.json.JSONObject;
 
 /**
  * Cuentas del partido a partir de su lista de goles ({t: "B"|"C", s: goleador, a: asistente, m: minuto,
- * og: true si es autogol}). En un autogol, t es el equipo al que SUMA y s el jugador rival que lo metió en
+ * og: true si es autogol, p: true si es de penalti, que va sin asistencia}). En un autogol, t es el equipo al que SUMA y s el jugador rival que lo metió en
  * propia puerta: no cuenta como gol ni asistencia de nadie.
  * Lo usan el reloj (marcador y resumen) y el móvil (resumen para WhatsApp e historial), para que salga lo mismo.
  */
@@ -56,11 +56,19 @@ public final class Stats {
 
     public static boolean isOwnGoal(JSONObject g) { return g != null && g.optBoolean("og"); }
 
-    /** "Marcos (asist. Lucas)", "Toni" o "Autogol de Iker". */
+    public static boolean isPenalty(JSONObject g) { return g != null && g.optBoolean("p"); }
+
+    /** "Marcos (asist. Lucas)", "Toni", "Toni (P)" si fue de penalti o "Autogol de Iker". */
     public static String goalText(JSONObject g) {
         if (isOwnGoal(g)) return "Autogol de " + g.optString("s");
+        if (isPenalty(g)) return g.optString("s") + " (P)";
         String a = g.optString("a");
         return g.optString("s") + (a.isEmpty() ? "" : " (asist. " + a + ")");
+    }
+
+    /** Como goalText, para lectores de pantalla: "Toni, de penalti" en vez de "Toni (P)". */
+    public static String spokenGoal(JSONObject g) {
+        return isPenalty(g) && !isOwnGoal(g) ? g.optString("s") + ", de penalti" : goalText(g);
     }
 
     /** Texto para lectores de pantalla: "Blanco 2, Color 1". */

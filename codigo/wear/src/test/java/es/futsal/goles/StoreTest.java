@@ -111,6 +111,26 @@ public class StoreTest {
         assertTrue(Stats.table(s.goals(), Store.COLOR).isEmpty());
     }
 
+    @Test public void penalty() {
+        s.startMatch();
+        s.addGoal(Store.BLANCO, "Juan", null);
+        s.setLastPenalty("Luis");                         // no es el goleador del último gol: no cambia
+        assertEquals("Juan", Stats.goalText(s.lastGoal()));
+        s.setLastPenalty("Juan");
+        assertEquals("Juan (P)", Stats.goalText(s.lastGoal()));
+        s.setAssistAt(0, "Pedro");                        // corregido: ya no es de penalti
+        assertEquals("Juan (asist. Pedro)", Stats.goalText(s.lastGoal()));
+        s.setPenaltyAt(0);                                // y al revés: pierde la asistencia
+        assertEquals("Juan (P)", Stats.goalText(s.lastGoal()));
+        assertEquals("", s.lastGoal().optString("a"));
+        s.setLastAssist("Juan", null);
+        assertEquals("Juan", Stats.goalText(s.lastGoal()));
+        s.addGoal(Store.BLANCO, "Ana", null, true);
+        s.setPenaltyAt(1);                                // un autogol no puede ser de penalti
+        assertEquals("Autogol de Ana", Stats.goalText(s.lastGoal()));
+        assertArrayEquals(new int[]{2, 0}, s.score());
+    }
+
     @Test public void correctAnyGoalFromTimeline() {
         s.startMatch();
         s.addGoal(Store.BLANCO, "Juan", null);

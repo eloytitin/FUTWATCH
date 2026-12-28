@@ -182,7 +182,7 @@ function hhmm(d) { return d.toLocaleTimeString("es-ES", { hour: "2-digit", minut
 function tally(goals) { let b = 0, c = 0; for (const g of goals || []) { if (g.t === "B") b++; else c++; } return [b, c]; }
 function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
 function minutes(d) { return d.end > d.start && d.start > 0 ? Math.floor((d.end - d.start) / 60000) : 0; }
-function goalText(g) { return g.og ? "Autogol de " + g.s : g.s + (g.a ? " (asist. " + g.a + ")" : ""); }
+function goalText(g) { return g.og ? "Autogol de " + g.s : g.p ? g.s + " (P)" : g.s + (g.a ? " (asist. " + g.a + ")" : ""); }
 function fmt(n) { return Number.isInteger(n) ? String(n) : n.toLocaleString("es-ES", { maximumFractionDigits: 2 }); }
 
 // ---------- nombres ----------

@@ -137,7 +137,7 @@ public class MainActivity extends Activity {
                 String label = g.optInt("m") + "' " + Stats.goalText(g) + " · " + b + "-" + c;
                 Button gl = Ui.button(col, label, 0xFF222222, Ui.textColor(t), 48);
                 gl.setTextSize(13);
-                gl.setContentDescription("Minuto " + g.optInt("m") + ", " + Stats.goalText(g) + ", para "
+                gl.setContentDescription("Minuto " + g.optInt("m") + ", " + Stats.spokenGoal(g) + ", para "
                         + Ui.name(t) + ". " + b + " a " + c + ". Toca para corregir");
                 int index = i;
                 gl.setOnClickListener(v -> startActivity(new Intent(this, CorrectActivity.class).putExtra("index", index)));

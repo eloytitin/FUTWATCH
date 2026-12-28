@@ -95,7 +95,7 @@ final class Cloud {
 
     /**
      * Al corregir un partido del historial: si es el mismo que sigue en "Directo" de la web (directo/actual),
-     * se le ponen también los goles corregidos, para que no se quede con el marcador antiguo.
+     * se le ponen también los equipos y los goles corregidos, para que no se quede con el marcador antiguo.
      * Se mantiene la hora de "actualizado" para no alargar el tiempo que se queda en Directo.
      * Devuelve true si lo ha cambiado.
      */
@@ -113,6 +113,7 @@ final class Cloud {
         if (live.optLong("start") != start) return false;            // en Directo hay otro partido
         JSONArray goals = match.optJSONArray("goals");
         live.put("goals", goals == null ? new JSONArray() : goals);
+        for (String k : new String[]{"b", "c"}) if (match.optJSONArray(k) != null) live.put(k, match.getJSONArray(k));
         Names.canonicalMatch(live);
         int[] score = Stats.score(live.optJSONArray("goals"));
         JSONObject nf = new JSONObject();
