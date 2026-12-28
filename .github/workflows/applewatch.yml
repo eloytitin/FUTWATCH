@@ -21,7 +21,7 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks | grep -i watch
       - name: Pruebas de nombres y dictado
-        run: swiftc Comun/Modelo.swift Pruebas/main.swift -o pruebas && ./pruebas
+        run: swiftc Comun/Modelo.swift Pruebas/main.swift -o "$RUNNER_TEMP/pruebas-modelo" && "$RUNNER_TEMP/pruebas-modelo"
       - name: Generar el proyecto (XcodeGen)
         run: brew install xcodegen && xcodegen generate
       - name: Compilar para el reloj (sin firmar)

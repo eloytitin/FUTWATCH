@@ -1,5 +1,5 @@
 // Pruebas de Modelo.swift (nombres, alias de la 1.9.5 y dictado). En GitHub Actions:
-//   swiftc Comun/Modelo.swift Pruebas/main.swift -o pruebas && ./pruebas
+//   swiftc Comun/Modelo.swift Pruebas/main.swift -o /tmp/pruebas-modelo && /tmp/pruebas-modelo
 import Foundation
 
 var fallos = 0
