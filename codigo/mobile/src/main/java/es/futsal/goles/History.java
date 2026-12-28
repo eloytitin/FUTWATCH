@@ -64,7 +64,7 @@ final class History {
             if (!e.getKey().startsWith("m_")) continue;
             try {
                 String id = e.getKey().substring(2);
-                JSONObject o = new JSONObject((String) e.getValue());
+                JSONObject o = Names.canonicalMatch(new JSONObject((String) e.getValue()));
                 o.put("id", id);
                 o.put("version", p.getLong("v_" + id, 0));
                 out.add(o);

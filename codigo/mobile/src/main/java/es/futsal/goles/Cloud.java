@@ -59,6 +59,7 @@ final class Cloud {
 
     /** Crea o sustituye el documento partidos/{id}. */
     void upload(String id, long version, JSONObject match) throws Exception {
+        Names.canonicalMatch(match);
         long start = match.optLong("start");
         int[] score = Stats.score(match.optJSONArray("goals"));
         int sb = score[0], sc = score[1];
@@ -81,6 +82,7 @@ final class Cloud {
      */
     void uploadLive(JSONObject match, long updated) throws Exception {
         if (updated <= p.getLong("live_t", 0)) return;     // ya subido (o llega uno más antiguo)
+        Names.canonicalMatch(match);
         int[] score = Stats.score(match.optJSONArray("goals"));
         JSONObject f = new JSONObject();
         f.put("actualizado", new JSONObject().put("integerValue", String.valueOf(updated)));
@@ -111,6 +113,7 @@ final class Cloud {
         if (live.optLong("start") != start) return false;            // en Directo hay otro partido
         JSONArray goals = match.optJSONArray("goals");
         live.put("goals", goals == null ? new JSONArray() : goals);
+        Names.canonicalMatch(live);
         int[] score = Stats.score(live.optJSONArray("goals"));
         JSONObject nf = new JSONObject();
         nf.put("actualizado", f.has("actualizado") ? f.getJSONObject("actualizado")

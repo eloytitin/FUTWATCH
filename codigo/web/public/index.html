@@ -185,6 +185,31 @@ function minutes(d) { return d.end > d.start && d.start > 0 ? Math.floor((d.end 
 function goalText(g) { return g.og ? "Autogol de " + g.s : g.s + (g.a ? " (asist. " + g.a + ")" : ""); }
 function fmt(n) { return Number.isInteger(n) ? String(n) : n.toLocaleString("es-ES", { maximumFractionDigits: 2 }); }
 
+// ---------- nombres ----------
+// Misma persona con varios nombres: primero el que se enseña. Es la misma lista que ALIASES en Names.java (apps).
+const ALIASES = [["Rober", "Robert"], ["Iván"], ["Tià"], ["Danny", "Dani", "Dany", "Fugi", "Fugy"]];
+const nameKey = (s) => s.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+const NAME_OF = new Map(ALIASES.flatMap(g => g.map(n => [nameKey(n), g[0]])));
+function canonical(n) { return NAME_OF.get(nameKey(n || "")) ?? n; }
+
+/** Pone a cada jugador su nombre bueno en equipos y goles (también en los partidos ya guardados). */
+function canonicalMatch(d) {
+  for (const k of ["b", "c"]) if (d[k]) d[k] = [...new Set(d[k].map(canonical))];
+  for (const g of d.goals || []) { g.s = canonical(g.s); g.a = canonical(g.a); }
+  return d;
+}
+
+/** Lo mismo en el resumen de WhatsApp, que es texto. names: los nombres tal y como se guardaron en el partido. */
+function canonicalText(text, names) {
+  for (const n of new Set(names)) {
+    const good = canonical(n);
+    if (!n || good === n) continue;
+    const re = new RegExp("(?<![\\p{L}\\p{N}])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{M}\\p{N}]| \\p{L})", "gu");
+    text = text.replace(re, good);
+  }
+  return text;
+}
+
 // ---------- datos ----------
 async function load() {
   const body = { structuredQuery: { from: [{ collectionId: "partidos" }],
@@ -197,8 +222,10 @@ async function load() {
     const f = x.document.fields;
     let data = {};
     try { data = JSON.parse(val(f.datos) || "{}"); } catch (e) { }
+    const raw = [...(data.b || []), ...(data.c || []), ...(data.goals || []).flatMap(g => [g.s, g.a])];
+    canonicalMatch(data);
     return { id: x.document.name.split("/").pop(), start: Number(val(f.start)), end: Number(data.end || val(f.end) || 0),
-             fecha: val(f.fecha), b: Number(val(f.blanco)), c: Number(val(f.color)), data, resumen: val(f.resumen) || "" };
+             fecha: val(f.fecha), b: Number(val(f.blanco)), c: Number(val(f.color)), data, resumen: canonicalText(val(f.resumen) || "", raw) };
   });
 }
 
@@ -226,7 +253,7 @@ function drawLive(doc) {
   let data = null, updated = 0;
   if (doc && doc.fields) {
     updated = Number(val(doc.fields.actualizado));
-    try { data = JSON.parse(val(doc.fields.datos) || "{}"); } catch (e) { }
+    try { data = canonicalMatch(JSON.parse(val(doc.fields.datos) || "{}")); } catch (e) { }
   }
   liveState = liveKind(data, updated);
   box.replaceChildren();

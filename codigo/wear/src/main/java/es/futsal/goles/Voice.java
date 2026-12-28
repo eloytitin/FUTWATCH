@@ -45,17 +45,19 @@ final class Voice {
     private static List<Hit> find(String[] w, int from, int to, List<String> names, List<String> teams) {
         List<Hit> hits = new ArrayList<>();
         for (int k = 0; k < names.size(); k++) {
-            String[] nt = norm(names.get(k)).split(" ");
             Hit best = null;
-            // nombre completo, o solo el primer nombre
-            for (int len : new int[]{nt.length, 1}) {
-                String target = String.join(" ", java.util.Arrays.copyOf(nt, len));
-                for (int i = from; i + len <= to; i++) {
-                    String win = String.join(" ", java.util.Arrays.copyOfRange(w, i, i + len));
-                    double s = sim(win, target) - (len < nt.length ? 0.05 : 0);
-                    double need = target.length() <= 3 ? 0.99 : target.length() <= 5 ? 0.79 : 0.74;
-                    if (s + (len < nt.length ? 0.05 : 0) >= need && (best == null || s > best.score)) {
-                        best = new Hit(); best.name = names.get(k); best.team = teams.get(k); best.pos = i; best.score = s;
+            for (String variant : Names.variants(names.get(k))) {   // "gol de Fugi" también encuentra a Danny
+                String[] nt = norm(variant).split(" ");
+                // nombre completo, o solo el primer nombre
+                for (int len : new int[]{nt.length, 1}) {
+                    String target = String.join(" ", java.util.Arrays.copyOf(nt, len));
+                    for (int i = from; i + len <= to; i++) {
+                        String win = String.join(" ", java.util.Arrays.copyOfRange(w, i, i + len));
+                        double s = sim(win, target) - (len < nt.length ? 0.05 : 0);
+                        double need = target.length() <= 3 ? 0.99 : target.length() <= 5 ? 0.79 : 0.74;
+                        if (s + (len < nt.length ? 0.05 : 0) >= need && (best == null || s > best.score)) {
+                            best = new Hit(); best.name = names.get(k); best.team = teams.get(k); best.pos = i; best.score = s;
+                        }
                     }
                 }
             }

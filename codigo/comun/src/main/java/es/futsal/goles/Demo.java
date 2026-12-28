@@ -16,7 +16,7 @@ import org.json.JSONObject;
  */
 public final class Demo {
     /** Nombres inventados (no son los del grupo de verdad). */
-    public static final String[] NAMES = {"Pablo", "Hugo", "Mario", "Lucas", "Dani", "Adrián", "Javi", "Marcos",
+    public static final String[] NAMES = {"Pablo", "Hugo", "Mario", "Lucas", "Diego", "Adrián", "Javi", "Marcos",
             "Nico", "Óscar", "Toni", "Luis"};
 
     private Demo() { }

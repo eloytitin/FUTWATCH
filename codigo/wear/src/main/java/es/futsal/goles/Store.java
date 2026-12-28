@@ -44,8 +44,9 @@ final class Store {
         changed();
     }
 
-    List<String> roster() { return list("roster"); }
-    List<String> team(String t) { return list(BLANCO.equals(t) ? "blanco" : "color"); }
+    // al leer se juntan los nombres de una misma persona, también en lo que ya estaba guardado en el reloj
+    List<String> roster() { return Names.canonical(list("roster")); }
+    List<String> team(String t) { return Names.canonical(list(BLANCO.equals(t) ? "blanco" : "color")); }
 
     /** null = sin equipo */
     String teamOf(String name) {
@@ -109,7 +110,7 @@ final class Store {
     boolean hasTeams() { return !team(BLANCO).isEmpty() || !team(COLOR).isEmpty(); }
 
     JSONArray goals() {
-        try { return new JSONArray(p.getString("goals", "[]")); }
+        try { return Names.canonicalGoals(new JSONArray(p.getString("goals", "[]"))); }
         catch (JSONException e) { return new JSONArray(); }
     }
 
@@ -196,7 +197,7 @@ final class Store {
     /** Día, equipos y goles del partido actual (si está finalizado, tal y como se cerró). */
     JSONObject matchJson() {
         if (finished()) {
-            try { return new JSONObject(p.getString("last", "")); } catch (JSONException ignored) { }
+            try { return Names.canonicalMatch(new JSONObject(p.getString("last", ""))); } catch (JSONException ignored) { }
         }
         return liveJson();
     }
