@@ -106,8 +106,9 @@ Con el aspecto de un diario deportivo (FUTWATCH NEWS). Cada sección tiene su di
   WhatsApp y, al final, la **portada**.
 - **Jugadores**: tabla de todos los partidos y **ficha de jugador** con 16 datos (partidos, victorias, rachas,
   minutos, goles, asistencias…), cada uno con su gráfica por partido.
-- **Publicidad de fondo**: en pantallas de 1240 px o más, la página va centrada y detrás, fijo, hay un anuncio de broma de un
-  producto que no existe (Desinflax). En el móvil no sale. El bote es `codigo/web/public/publi/desinflax.svg`.
+- **Publicidad de fondo**: en pantallas de 1240 px o más, la página va centrada y detrás, fijo, hay un anuncio de broma de una
+  marca que no existe. En cada visita sale el siguiente de la lista `ADS` de `index.html`; sus dibujos están en
+  `codigo/web/public/publi/`. En el móvil no salen.
 - **Visitas** (`/visitas`, no está en el menú): cuántas veces se ha entrado en cada sección, en total y por mes. Son contadores en
   Firestore (colección `visitas`), sin cookies ni datos de quien entra. Necesitan las reglas de `firestore.rules`, que se publican
   aparte de la web; antes de publicarlas hay que cambiar `PON_AQUI_TU_EMAIL` por el correo del dueño.

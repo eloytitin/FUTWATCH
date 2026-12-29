@@ -12,12 +12,12 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
 <style>
-  /* Diario deportivo: papel blanco, tinta negra y los colores de los equipos.
+  /* Diario deportivo: papel claro, grises oscuros en vez de negro y los colores de los equipos.
      El rojo queda para lo que está en directo y las derrotas; el de la cabecera roja, solo en las portadas.
      Todos los pares texto/fondo tienen contraste 4.5:1 o más. */
   @font-face { font-family:Anton; src:url(/fuentes/anton.woff2) format("woff2"); font-display:swap; }
   @font-face { font-family:"Barlow Condensed"; font-weight:700; src:url(/fuentes/barlow-condensed-700.woff2) format("woff2"); font-display:swap; }
-  :root { --bg:#fff; --tile:#f3f1ec; --line:#d6d3cc; --ink:#111; --txt:#111; --dim:#5c5c5c; --red:#d90429; --yellow:#ffd400;
+  :root { --bg:#faf9f6; --tile:#efede7; --line:#dedbd3; --rule:#b4b2ab; --ink:#33363b; --txt:#33363b; --dim:#63666c; --min:#565a61; --red:#d90429; --yellow:#ffd400;
           --white:#f4f4f4; --orange:#f57c00; --orange-txt:#a84300; --win:#1b6e2a; --focus:#0b57d0;
           --head:Anton,"Arial Narrow",Impact,sans-serif; --cond:"Barlow Condensed","Arial Narrow",sans-serif; }
   * { box-sizing:border-box; }
@@ -37,42 +37,41 @@
   .white { color:var(--txt); } .orange { color:var(--orange-txt); }
   .dim { color:var(--dim); }
 
-  /* Publicidad de fondo, como en los diarios deportivos: fija detrás de la página, que va centrada. Es de broma: Desinflax no existe.
-     Solo en pantallas anchas; en el móvil no hay sitio. */
+  /* Publicidad de fondo, como en los diarios deportivos: fija detrás de la página, que va centrada. Son marcas inventadas y de broma
+     (lista ADS); en cada visita sale una distinta. Solo en pantallas anchas; en el móvil no hay sitio. */
   .ad { display:none; }
   @media (min-width:1240px) {
-    body { background:#00877e; }
-    .page { position:relative; width:1040px; margin:76px auto 0; background:var(--bg); box-shadow:0 0 28px rgba(0,30,28,.55); }
+    body { background:#222; }
+    .page { position:relative; width:1040px; margin:76px auto 0; background:var(--bg); box-shadow:0 0 28px rgba(0,0,0,.5); }
     .page .wrap { padding-left:24px; padding-right:24px; }
     .ad { display:block; position:fixed; inset:0; z-index:-1; pointer-events:none; user-select:none; color:#fff;
-          background:radial-gradient(circle at 50% 38%,#19c2b4 0,#00958b 45%,#005d58 100%); }
+          background:radial-gradient(circle at 50% 38%,var(--c1) 0,var(--c2) 45%,var(--c3) 100%); }
+    .ad em { font-style:normal; color:var(--ac); }
+    .ad .cta { font-family:var(--cond); font-weight:700; background:var(--ac2); color:var(--ct,#1c1c1c); }
     .ad .top { position:absolute; top:0; left:50%; width:1040px; height:76px; transform:translateX(-50%); display:flex; align-items:center;
-               justify-content:center; gap:22px; font:400 38px/1 var(--head); text-transform:uppercase; }
-    .ad .top b { color:#d4f74a; font-weight:400; }
-    .ad .top small { font:700 20px/1 var(--cond); background:#ffd200; color:#1c1c1c; padding:7px 12px; }
+               justify-content:center; gap:22px; font:400 36px/1 var(--head); text-transform:uppercase; white-space:nowrap; }
+    .ad .top .cta { font-size:20px; padding:7px 12px; }
     .ad .side { position:absolute; top:0; bottom:0; width:calc((100% - 1040px) / 2); container-type:size; overflow:hidden; }
     .ad .l { left:0; } .ad .r { right:0; }
     .ad .in { --u:min(1cqw,.42cqh); height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
-              gap:calc(5*var(--u)); text-align:center; font:400 calc(17*var(--u))/1.08 var(--head); text-transform:uppercase; }
-    .ad em { font-style:normal; color:#d4f74a; }
-    .ad .logo { font-size:calc(19*var(--u)); transform:skewX(-8deg); }
-    .ad img { width:calc(66*var(--u)); height:auto; }
-    .ad .cta { font:700 calc(9.5*var(--u))/1 var(--cond); background:#ffd200; color:#1c1c1c; padding:calc(4*var(--u)) calc(6*var(--u));
-               border-radius:99px; }
-    .ad .men { display:flex; align-items:flex-end; gap:calc(5*var(--u)); font:700 calc(8*var(--u))/1.5 var(--cond); }
-    .ad .men svg { display:block; width:calc(38*var(--u)); height:auto; }
-    .ad .fine { font:400 max(10px,calc(4.2*var(--u)))/1.3 system-ui,sans-serif; text-transform:none; padding:0 6px; }
+              gap:calc(5*var(--u)); text-align:center; font:400 calc(15.5*var(--u))/1.12 var(--head); text-transform:uppercase; }
+    .ad .in > span { white-space:pre-line; }
+    .ad .logo { font-size:calc(var(--ls,19)*var(--u)); transform:skewX(-8deg); }
+    .ad .l img { width:calc(60*var(--u)); height:auto; } .ad .r img { width:calc(88*var(--u)); height:auto; }
+    .ad .in .cta { font-size:calc(9.5*var(--u)); line-height:1; padding:calc(4*var(--u)) calc(6*var(--u)); border-radius:99px; }
+    .ad .in .fine { font:400 max(10px,calc(4.2*var(--u)))/1.3 system-ui,sans-serif; text-transform:none; padding:0 6px; white-space:normal; }
   }
 
   /* cabecera */
-  .mast { background:var(--ink); color:#fff; }          /* negro, naranja y blanco: los colores del icono */
+  .mast { background:#111; color:#fff; }          /* negro, naranja y blanco: los colores del icono */
   .mast a span { color:var(--orange); }
   .mast .wrap { display:flex; align-items:center; justify-content:center; gap:clamp(10px,2.5vw,22px); }
   .mast a { font-family:var(--head); font-size:clamp(36px,9.5vw,68px); line-height:1.3; text-decoration:none; white-space:nowrap;
             text-transform:uppercase; }
   .mast a:focus-visible, .menu a:focus-visible { outline-color:var(--yellow); outline-offset:-3px; }
   .mast img { width:clamp(36px,9vw,60px); height:auto; flex-shrink:0; }
-    .dateline .wrap { display:flex; flex-wrap:wrap; justify-content:center; gap:0 24px; padding-top:6px; padding-bottom:6px;
+    .dateline { background:var(--tile); }
+  .dateline .wrap { display:flex; flex-wrap:wrap; justify-content:center; gap:0 24px; padding-top:6px; padding-bottom:6px;
                     font:700 15px/1.3 var(--cond); text-transform:uppercase; }
   .menu { position:sticky; top:0; z-index:5; background:var(--ink); color:#fff; }
   .menu .wrap { display:flex; justify-content:center; }
@@ -87,11 +86,11 @@
   .now span { display:inline-flex; align-items:center; gap:10px; min-height:52px; padding:6px 16px; font:400 22px/1.1 var(--head); }
   .now span::before { content:""; width:12px; height:12px; border-radius:50%; background:var(--red); animation:beat 1.4s infinite; }
   @keyframes beat { 50% { opacity:.25; } }
-  .foot { border-top:4px solid var(--ink); font:700 15px/1.3 var(--cond); text-transform:uppercase; }
+  .foot { border-top:3px solid var(--rule); font:700 15px/1.3 var(--cond); text-transform:uppercase; }
   .foot .wrap { text-align:center; padding-top:12px; padding-bottom:28px; }
 
   /* desplegables por mes (Inicio y Calendario) */
-  details.month > summary { display:flex; align-items:center; gap:12px; min-height:52px; border-top:4px solid var(--ink); border-bottom:1px solid var(--ink);
+  details.month > summary { display:flex; align-items:center; gap:12px; min-height:52px; border-top:3px solid var(--rule); border-bottom:1px solid var(--line);
              font:400 24px/1.1 var(--head); text-transform:uppercase; cursor:pointer; list-style:none; padding:8px 0; }
   details.month > summary::-webkit-details-marker { display:none; }
   details.month > summary::after { content:""; width:11px; height:11px; margin:0 6px 5px auto; border:solid var(--ink); border-width:0 4px 4px 0;
@@ -111,7 +110,7 @@
   .issue .more { text-decoration:underline; text-underline-offset:3px; }
   .issue a:hover .more { text-decoration-thickness:3px; }
   .issue img { display:block; width:100%; height:auto; aspect-ratio:auto 3 / 5; background:var(--tile); border:1px solid var(--line); }
-  .box { border-top:4px solid var(--ink); padding-top:10px; }
+  .box { border-top:3px solid var(--rule); padding-top:10px; }
   .rank { list-style:none; margin:0; padding:0; }
   .rank li { display:flex; align-items:baseline; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
   .rank i { font:400 20px/1 var(--head); color:var(--dim); width:22px; }
@@ -124,7 +123,7 @@
   }
 
   /* bloques */
-  .card { border-top:4px solid var(--ink); padding-top:12px; }
+  .card { border-top:3px solid var(--rule); padding-top:12px; }
   .tag { display:inline-block; font:700 17px/1.3 var(--cond); padding:3px 10px; margin-bottom:8px; }
   .tag.live { background:var(--red); color:#fff; }
   .tag.end { background:var(--ink); color:#fff; }
@@ -132,10 +131,10 @@
   .when { color:var(--dim); font-size:15px; margin:4px 0 10px; }
 
   /* marcador: la franja blanca y naranja de las portadas */
-  .strip-score { display:grid; grid-template-columns:1fr 1fr; border:2px solid var(--ink); font-family:var(--head); color:var(--ink);
+  .strip-score { display:grid; grid-template-columns:1fr 1fr; font-family:var(--head); color:var(--ink);
                  line-height:1; text-transform:uppercase; }
   .strip-score > div { display:flex; align-items:center; gap:clamp(8px,2.5vw,20px); padding:clamp(8px,1.6vw,14px) clamp(10px,2.5vw,20px); min-width:0; }
-  .strip-score .b { background:var(--white); justify-content:flex-end; } .strip-score .c { background:var(--orange); }
+  .strip-score .b { background:#e6e3dc; justify-content:flex-end; } .strip-score .c { background:var(--orange); }
   .strip-score span { font-size:clamp(20px,5vw,38px); } .strip-score b { font-weight:400; font-size:clamp(42px,10vw,76px); }
 
   /* pista de parqué con la alineación */
@@ -155,7 +154,7 @@
   .day { width:100%; aspect-ratio:1; min-height:44px; padding:0; border:0; background:var(--tile); color:var(--dim); font-size:15px;
          display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:default; }
   .day.empty { visibility:hidden; }
-  .day.has { background:var(--yellow); color:var(--ink); font-weight:700; cursor:pointer; border:2px solid var(--ink); }
+  .day.has { background:var(--yellow); color:var(--ink); font-weight:700; cursor:pointer; border:1px solid var(--rule); }
   .day.has small { font-size:13px; }
   /* el color del día dice quién ganó; en un empate, mitad y mitad */
   .day.B, .key.B { background:#fff; } .day.C, .key.C { background:var(--orange); }
@@ -164,7 +163,7 @@
   .day[aria-pressed="true"] { box-shadow:0 0 0 3px var(--ink); }
   .keys { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; margin-top:12px; font-size:14px; color:var(--dim); }
   .keys span { display:inline-flex; align-items:center; gap:6px; }
-  .key { width:16px; height:16px; border:2px solid var(--ink); }
+  .key { width:16px; height:16px; border:1px solid var(--rule); }
   #panel-calendario .list:not(:empty) { margin-top:26px; }
 
   .goals { margin:0; padding-left:20px; }
@@ -172,7 +171,7 @@
   table { border-collapse:collapse; width:100%; }
   th, td { padding:6px 8px; text-align:right; border-bottom:1px solid var(--line); }
   th:first-child, td:first-child { text-align:left; }
-  .btn { display:block; width:100%; min-height:50px; margin-top:12px; padding:12px; border:2px solid var(--ink);
+  .btn { display:block; width:100%; min-height:50px; margin-top:12px; padding:12px; border:1px solid var(--rule);
          background:#fff; color:var(--ink); font:700 19px/1.2 var(--cond); text-align:center; }
   .btn.primary { background:#1b6e2a; border-color:#1b6e2a; color:#fff; }
   .msg { color:var(--dim); margin:14px 0; }
@@ -194,7 +193,7 @@
 
   .facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 20px; margin:0; }
   @media (min-width:700px) { .facts { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-  .facts > div { border-top:4px solid var(--ink); padding-top:8px; }
+  .facts > div { border-top:3px solid var(--rule); padding-top:8px; }
   .facts dt { font:700 17px/1.2 var(--cond); color:var(--dim); }
   .facts dd { margin:4px 0 0; font:400 23px/1.2 var(--head); }
   .facts dd small { display:block; font:400 14px/1.4 system-ui,sans-serif; color:var(--dim); margin-top:2px; }
@@ -210,11 +209,11 @@
   .line { list-style:none; margin:0; padding:0; }
   .line li { display:grid; grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr); gap:10px; align-items:center; padding:8px 0;
              border-bottom:1px solid var(--line); }
-  .line .min { grid-column:2; grid-row:1; font:400 22px/1 var(--head); color:#fff; background:var(--ink); padding:7px 0; text-align:center; }
+  .line .min { grid-column:2; grid-row:1; font:400 22px/1 var(--head); color:#fff; background:var(--min); padding:7px 0; text-align:center; }
   .line .goal { display:flex; align-items:center; gap:10px; min-width:0; }
   .line .B .goal { grid-column:1; justify-content:flex-end; text-align:right; } .line .C .goal { grid-column:3; grid-row:1; }
-  .line .goal b { font:400 18px/1.2 var(--head); color:var(--ink); padding:3px 7px; border:2px solid var(--ink); white-space:nowrap; }
-  .line .B .goal b { background:#fff; } .line .C .goal b { background:var(--orange); }
+  .line .goal b { font:400 18px/1.2 var(--head); color:var(--ink); padding:5px 9px; white-space:nowrap; }
+  .line .B .goal b { background:#e6e3dc; } .line .C .goal b { background:var(--orange); }
   .line .ev { font-weight:700; line-height:1.25; min-width:0; overflow-wrap:anywhere; }
   .line .ev small { display:block; font-size:13px; font-weight:400; color:var(--dim); }
 
@@ -239,7 +238,7 @@
 
   /* ficha de jugador */
   .back { background:none; border:0; font:700 18px/1.2 var(--cond); padding:8px 0; min-height:44px; }
-  .sec { font:400 21px/1.2 var(--head); text-transform:uppercase; border-top:4px solid var(--ink); padding-top:8px; margin:24px 0 8px; }
+  .sec { font:400 21px/1.2 var(--head); text-transform:uppercase; border-top:3px solid var(--rule); padding-top:8px; margin:24px 0 8px; }
   .kpis { display:grid; gap:8px; }
   .k2 { grid-template-columns:repeat(2,minmax(0,1fr)); } .k3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .k4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
@@ -253,9 +252,9 @@
           padding:12px 14px; border:0; width:100%; text-align:left; margin-top:12px; }
   .chips { display:flex; gap:6px; flex-shrink:0; }
   .chip { width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; color:#fff; }
-  .chip.V { background:var(--win); } .chip.E { background:#5c5c5c; } .chip.D { background:var(--red); }
+  .chip.V { background:var(--win); } .chip.E { background:#63666c; } .chip.D { background:var(--red); }
   .chip.N { background:var(--line); color:#444; }
-  .chart { border:2px solid var(--ink); padding:14px; margin-top:8px; }
+  .chart { border:1px solid var(--rule); padding:14px; margin-top:8px; }
   .chart-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .chart-head button { background:none; border:0; color:var(--dim); min-height:40px; }
   .strip { display:flex; gap:6px; overflow-x:auto; padding:6px 2px; }
@@ -274,13 +273,7 @@
 </style>
 </head>
 <body>
-<div class="ad" aria-hidden="true">
-  <div class="top"><span>La barriga, <b>al banquillo</b></span><small>2.ª unidad al 50 %</small></div>
-  <div class="side l"><div class="in"><span class="logo">Desinflax</span><img src="/publi/desinflax.svg" alt=""><span>La barriga,<br><em>al banquillo</em></span><span class="cta">Pruébalo 30 días</span></div></div>
-  <div class="side r"><div class="in"><span>De tanque<br><em>a extremo</em></span>
-    <div class="men"><div><svg viewBox="0 0 100 190" aria-hidden="true"><circle cx="50" cy="20" r="16" fill="#ffd9b8"/><path d="M34 17a16 16 0 0 1 32 0q-16-9-32 0z" fill="#3a2a20"/><path d="M38 128h11v46H36zM51 128h11l2 46H51z" fill="#ffd9b8"/><path d="M33 172h16v11H29q0-8 4-11zM51 172h16q4 3 4 11H51z" fill="#1c1c1c"/><path d="M30 112h40l-1 32H52l-2-9-2 9H31z" fill="#1c1c1c"/><path d="M28 42l-13 34 9 4 10-22zM72 42l13 34-9 4-10-22z" fill="#fff"/><path d="M16 78l7 3-1 16h-8zM84 78l-7 3 1 16h8z" fill="#ffd9b8"/><path d="M30 40q20-6 40 0q18 28 17 56q-1 24-37 24T13 96q-1-28 17-56z" fill="#fff"/><path d="M14 90q36 20 72 0v9q-36 20-72 0z" fill="#ffd200"/></svg>Lunes</div><div><svg viewBox="0 0 100 190" aria-hidden="true"><circle cx="50" cy="20" r="16" fill="#ffd9b8"/><path d="M34 17a16 16 0 0 1 32 0q-16-9-32 0z" fill="#3a2a20"/><path d="M38 128h11v46H36zM51 128h11l2 46H51z" fill="#ffd9b8"/><path d="M33 172h16v11H29q0-8 4-11zM51 172h16q4 3 4 11H51z" fill="#1c1c1c"/><path d="M30 112h40l-1 32H52l-2-9-2 9H31z" fill="#1c1c1c"/><path d="M30 40l-14 36 9 4 12-24zM70 40l14 36-9 4-12-24z" fill="#d4f74a"/><path d="M16 78l7 3-1 16h-8zM84 78l-7 3 1 16h8z" fill="#ffd9b8"/><path d="M28 40q22-7 44 0l-5 40 3 36H30l3-36z" fill="#d4f74a"/><path d="M32 82q18 7 36 0v9q-18 7-36 0z" fill="#ffd200"/></svg>Domingo</div></div>
-    <span class="logo">Desinflax</span><span class="cta">2.ª unidad al 50 %</span><span class="fine">Publicidad ficticia. Desinflax no existe: para la barriga, corre en defensa.</span></div></div>
-</div>
+<div class="ad" id="ad" aria-hidden="true"></div>
 <div class="page">
 <header>
   <div class="mast"><div class="wrap">
@@ -369,6 +362,55 @@ function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
 function minutes(d) { return d.end > d.start && d.start > 0 ? Math.floor((d.end - d.start) / 60000) : 0; }
 function goalText(g) { return g.og ? "Autogol de " + g.s : g.p ? g.s + " (P)" : g.s + (g.a ? " (asist. " + g.a + ")" : ""); }
 function fmt(n) { return Number.isInteger(n) ? String(n) : n.toLocaleString("es-ES", { maximumFractionDigits: 2 }); }
+
+// ---------- publicidad de fondo: marcas inventadas, de broma ----------
+// img: publi/<img>-1.svg (izquierda) y -2.svg (derecha). css: colores del fondo, del texto destacado y del botón. *así* va destacado.
+const ADS = [
+  { img: "desinflax", logo: "Desinflax", top: "La barriga, *al banquillo*", offer: "2.ª unidad al 50 %",
+    left: "La barriga,\n*al banquillo*", cta: "Pruébalo 30 días", right: "De tanque\n*a extremo*",
+    fine: "Publicidad ficticia. Desinflax no existe: para la barriga, corre en defensa.",
+    css: "--c1:#19c2b4;--c2:#00958b;--c3:#005d58;--ac:#d4f74a;--ac2:#ffd200" },
+  { img: "frondosin", logo: "Frondosín", top: "Tu pelo no se cayó. *Se tiró*", offer: "Últimas raíces",
+    left: "Tu pelo no\nse cayó. *Se tiró*", cta: "Vuelve a peinarte", right: "Llega peinado\n*a tu funeral*",
+    fine: "Publicidad ficticia. Frondosín no existe. Tu calva, sí.",
+    css: "--c1:#8a4fe0;--c2:#5a2bb0;--c3:#2b0f5c;--ac:#ffd84a;--ac2:#ffd84a" },
+  { img: "alargol", logo: "Alargol", top: "El tamaño importa. *Te mintieron*", offer: "Caja extralarga",
+    left: "No era el frío\n*del vestuario*", cta: "Notarás el cambio", right: "En tu autopsia\n*harán cola*",
+    fine: "Publicidad ficticia. Alargol no existe. Lo sentimos mucho.",
+    css: "--c1:#2f8ff5;--c2:#0f55b8;--c3:#062a63;--ac:#8df1ff;--ac2:#e4002b;--ct:#fff" },
+  { img: "segundopalo", logo: "Segundo Palo", top: "Citas online *para hombres que buscan hombres*", offer: "Alta gratis",
+    left: "Por fin uno\n*que te la pasa*", cta: "Busca tu pareja", right: "Morir, sí.\n*Morir solo, no*",
+    fine: "Publicidad ficticia. Segundo Palo no existe. El amor, a veces.",
+    css: "--c1:#ff5c8d;--c2:#c2257a;--c3:#5a1580;--ac:#ffe45c;--ac2:#ffe45c;--ls:16" },
+  { img: "astado", logo: "Cornelio Astado", top: "¿Tu mujer te engaña? *Lo sabrás el último*", offer: "Detective privado",
+    left: "Ella sabe a qué\nhora juegas.\n*Él también*", cta: "Primera foto gratis", right: "Lo sabe todo\nel edificio.\n*Faltas tú*",
+    fine: "Publicidad ficticia. Cornelio Astado no existe. Lo del vecino, ni idea.",
+    css: "--c1:#4a4a5c;--c2:#2a2a35;--c3:#0c0c12;--ac:#ffb000;--ac2:#ffb000;--ls:14" },
+];
+
+/** Enseña el anuncio siguiente al de la última visita; la primera vez, uno al azar. */
+function drawAd() {
+  if ($("ad").childElementCount || !matchMedia("(min-width:1240px)").matches) return;
+  let n = Math.floor(Math.random() * ADS.length);
+  try {
+    const last = parseInt(localStorage.getItem("publi"), 10);
+    if (last >= 0) n = (last + 1) % ADS.length;
+    localStorage.setItem("publi", n);
+  } catch (e) { }
+  const ad = ADS[n], text = (cls, s) => {
+    const x = el("span", cls);
+    s.split("*").forEach((t, i) => x.append(i % 2 ? el("em", null, t) : t));
+    return x;
+  };
+  const pic = (k) => { const i = el("img"); i.src = "/publi/" + ad.img + "-" + k + ".svg"; i.alt = ""; return i; };
+  const side = (cls, ...items) => { const s = el("div", "side " + cls), box = el("div", "in"); box.append(...items); s.append(box); return s; };
+  const top = el("div", "top");
+  top.append(text(null, ad.top), text("cta", ad.offer));
+  $("ad").style.cssText = ad.css;
+  $("ad").append(top,
+    side("l", text("logo", ad.logo), pic(1), text(null, ad.left), text("cta", ad.cta)),
+    side("r", text(null, ad.right), pic(2), text("logo", ad.logo), text("cta", ad.offer), text("fine", ad.fine)));
+}
 
 // ---------- nombres ----------
 // Misma persona con varios nombres: primero el que se enseña. Es la misma lista que ALIASES en Names.java (apps).
@@ -1033,7 +1075,7 @@ function chart(P, kpi) {
     });
     if (!list.length) s.append(el("div", null, "Sin partidos"));
     c.append(s);
-    c.append(el("div", "note", "Recuadro negro: los partidos de este dato, del más antiguo al más reciente."));
+    c.append(el("div", "note", "Con recuadro: los partidos de este dato, del más antiguo al más reciente."));
     return c;
   }
   // barras (un valor por partido jugado); "ratio": minutos por gol/asistencia acumulados hasta ese partido
@@ -1168,6 +1210,8 @@ $("prev").addEventListener("click", () => { view.setMonth(view.getMonth() - 1); 
 $("next").addEventListener("click", () => { view.setMonth(view.getMonth() + 1); drawCalendar(); });
 
 $("today").textContent = longDay(new Date());
+drawAd();
+window.addEventListener("resize", drawAd);
 route(0);
 loadLive();
 setInterval(() => { if (!document.hidden) loadLive(); }, LIVE_EVERY_MS);
