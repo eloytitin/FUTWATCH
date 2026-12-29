@@ -3,48 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#121212">
-<title>FUTWATCH</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#d90429">
+<!-- vista previa al compartir el enlace; herramientas/preparar_web.js la cambia en la página de cada partido con portada -->
+<title>FUTWATCH NEWS</title>
+<meta property="og:title" content="FUTWATCH NEWS">
+<meta property="og:description" content="Diario de fútbol sala: portadas, resultados, goles y estadísticas">
+<!-- fin de la vista previa -->
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
 <style>
-  /* Misma paleta que el reloj y el móvil. Todos los pares texto/fondo tienen contraste 4.5:1 o más. */
-  :root { --bg:#121212; --card:#1e1e1e; --tile:#262626; --line:#333; --txt:#fff; --dim:#b0b0b0; --green:#2e7d32;
-          --white:#f5f5f5; --orange:#f57c00; --orange-txt:#ffa040; --red:#ef5350; --win:#81c784; --focus:#ffd54f; }
+  /* Diario deportivo: papel blanco, cabecera roja y los colores de los equipos, como las portadas de FUTWATCH NEWS.
+     Todos los pares texto/fondo tienen contraste 4.5:1 o más. */
+  @font-face { font-family:Anton; src:url(/fuentes/anton.woff2) format("woff2"); font-display:swap; }
+  @font-face { font-family:"Barlow Condensed"; font-weight:700; src:url(/fuentes/barlow-condensed-700.woff2) format("woff2"); font-display:swap; }
+  :root { --bg:#fff; --tile:#f3f1ec; --line:#d6d3cc; --ink:#111; --txt:#111; --dim:#5c5c5c; --red:#d90429; --yellow:#ffd400;
+          --white:#f4f4f4; --orange:#f57c00; --orange-txt:#a84300; --win:#1b6e2a; --focus:#0b57d0;
+          --head:Anton,"Arial Narrow",Impact,sans-serif; --cond:"Barlow Condensed","Arial Narrow",sans-serif; }
   * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt);
          font-size:16px; line-height:1.4; }
-  main { max-width:680px; margin:auto; padding:16px; }
-  h1 { font-size:22px; margin:4px 0 12px; display:flex; align-items:center; gap:10px; letter-spacing:.04em; }
-  h1 img { width:32px; height:32px; }
-  h2 { font-size:18px; margin:18px 0 8px; }
-  h3 { margin:0 0 4px; font-size:16px; }
-  button { font:inherit; cursor:pointer; }
+  .wrap { max-width:1200px; margin:auto; padding:0 16px; }
+  main { padding-top:20px !important; padding-bottom:32px !important; min-height:60vh; }
+  #panel-directo { max-width:860px; margin:auto; }
+  h1, h2, h3 { font-family:var(--head); font-weight:400; line-height:1.12; margin:0; }
+  h2 { font-size:28px; margin:0 0 10px; text-transform:uppercase; }
+  h3 { font-size:20px; margin:0 0 8px; text-transform:uppercase; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  a { color:inherit; }
   :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   .white { color:var(--txt); } .orange { color:var(--orange-txt); }
   .dim { color:var(--dim); }
 
-  /* pestañas */
-  .tabs { display:flex; gap:8px; margin:14px 0; }
-  .tabs button { flex:1; min-height:48px; border:0; border-radius:24px; background:var(--line); color:var(--dim);
-                 font-size:16px; font-weight:700; }
-  .tabs button[aria-selected="true"] { background:var(--green); color:#fff; }
+  /* cabecera */
+  .mast { background:var(--red); color:#fff; }
+  .mast .wrap { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .mast a { font-family:var(--head); font-size:clamp(40px,11.5vw,104px); line-height:1.22; text-decoration:none; white-space:nowrap;
+            text-transform:uppercase; }
+  .mast a:focus-visible, .menu a:focus-visible { outline-color:var(--yellow); outline-offset:-3px; }
+  .mast img { width:clamp(40px,11vw,96px); height:auto; flex-shrink:0; }
+  .dateline .wrap { display:flex; justify-content:space-between; gap:12px; padding-top:6px; padding-bottom:6px;
+                    font:700 15px/1.3 var(--cond); text-transform:uppercase; }
+  .menu { position:sticky; top:0; z-index:5; background:var(--ink); color:#fff; }
+  .menu .wrap { display:flex; }
+  .menu a { display:flex; align-items:center; justify-content:center; gap:7px; flex:1; min-height:48px; padding:4px 6px;
+            font:700 clamp(16px,4.6vw,20px)/1 var(--cond); letter-spacing:.02em; text-transform:uppercase; text-decoration:none;
+            border-bottom:4px solid transparent; border-top:4px solid transparent; }
+  .menu a:hover { background:#2b2b2b; }
+  .menu a[aria-current] { border-bottom-color:var(--yellow); color:var(--yellow); }
+  @media (min-width:700px) { .menu a { flex:0 0 auto; padding:4px 22px; } .menu .wrap { padding-left:0; } }
+  .now { display:block; background:var(--yellow); color:var(--ink); text-decoration:none; text-align:center; }
+  .now:hover { background:#ffdf3d; }
+  .now span { display:inline-flex; align-items:center; gap:10px; min-height:52px; padding:6px 16px; font:400 22px/1.1 var(--head); }
+  .now span::before { content:""; width:12px; height:12px; border-radius:50%; background:var(--red); animation:beat 1.4s infinite; }
+  @keyframes beat { 50% { opacity:.25; } }
+  .foot { border-top:4px solid var(--ink); font:700 15px/1.3 var(--cond); text-transform:uppercase; }
+  .foot .wrap { padding-top:12px; padding-bottom:28px; }
 
-  /* tarjetas */
-  .card { background:var(--card); border-radius:16px; padding:14px; margin-top:14px; }
-  .board { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; text-align:center; }
-  .board .lbl { font-size:14px; font-weight:700; letter-spacing:.08em; }
-  .board .num { font-size:44px; font-weight:800; line-height:1.1; }
-  .board .sep { font-size:36px; color:var(--dim); padding:0 8px; }
-  .tag { display:inline-block; font-weight:700; font-size:13px; letter-spacing:.06em; border-radius:12px; padding:2px 10px; margin-bottom:8px; }
-  .tag.live { background:#c62828; color:#fff; }
-  .tag.end { background:var(--line); color:var(--win); }
-  .tag.next { background:var(--focus); color:#121212; }
+  /* desplegables por mes (Inicio y Calendario) */
+  details.month > summary { display:flex; align-items:center; gap:12px; min-height:52px; border-top:4px solid var(--ink); border-bottom:1px solid var(--ink);
+             font:400 24px/1.1 var(--head); text-transform:uppercase; cursor:pointer; list-style:none; padding:8px 0; }
+  details.month > summary::-webkit-details-marker { display:none; }
+  details.month > summary::after { content:""; width:11px; height:11px; margin:0 6px 5px auto; border:solid var(--red); border-width:0 4px 4px 0;
+             transform:rotate(45deg); flex-shrink:0; }
+  details.month[open] > summary::after { transform:rotate(-135deg); margin-bottom:-5px; }
+  details.month > summary small { font:700 16px/1 var(--cond); color:var(--dim); text-transform:none; }
+  details.month { margin-bottom:22px; }
+
+  /* Inicio: las portadas seguidas y, a un lado, los resultados y los goleadores */
+  .home { display:grid; gap:28px; grid-template-columns:minmax(0,1fr); }
+  .home aside { display:grid; gap:28px; align-content:start; }
+  .issue { padding:16px 0 26px; }
+  .issue + .issue { border-top:1px solid var(--line); }
+  .issue a { display:block; text-decoration:none; }
+  .issue .day-line { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 14px; margin-bottom:10px;
+              font:700 18px/1.25 var(--cond); text-transform:uppercase; }
+  .issue .more { color:var(--red); }
+  .issue a:hover .more { text-decoration:underline; }
+  .issue img { display:block; width:100%; height:auto; aspect-ratio:auto 3 / 5; background:var(--tile); border:1px solid var(--line); }
+  .box { border-top:4px solid var(--red); padding-top:10px; }
+  .rank { list-style:none; margin:0; padding:0; }
+  .rank li { display:flex; align-items:baseline; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
+  .rank i { font:400 20px/1 var(--head); color:var(--red); width:22px; }
+  .rank b { margin-left:auto; font:400 20px/1 var(--head); }
+  .rank button { background:none; border:0; padding:0; font-weight:600; text-align:left; }
+  .rank button:hover { text-decoration:underline; }
+  @media (min-width:960px) {
+    .home { grid-template-columns:minmax(0,1fr) 300px; gap:36px; }
+    .home aside { position:sticky; top:72px; align-self:start; }
+  }
+
+  /* bloques */
+  .card { border-top:4px solid var(--ink); padding-top:12px; }
+  .tag { display:inline-block; font:700 17px/1.3 var(--cond); padding:3px 10px; margin-bottom:8px; }
+  .tag.live { background:var(--red); color:#fff; }
+  .tag.end { background:var(--ink); color:#fff; }
+  .tag.next { background:var(--yellow); color:var(--ink); }
   .when { color:var(--dim); font-size:15px; margin:4px 0 10px; }
 
+  /* marcador: la franja blanca y naranja de las portadas */
+  .strip-score { display:grid; grid-template-columns:1fr 1fr; border:2px solid var(--ink); font-family:var(--head); color:var(--ink);
+                 line-height:1; text-transform:uppercase; }
+  .strip-score > div { display:flex; align-items:center; gap:clamp(8px,2.5vw,20px); padding:clamp(8px,1.6vw,14px) clamp(10px,2.5vw,20px); min-width:0; }
+  .strip-score .b { background:var(--white); justify-content:flex-end; } .strip-score .c { background:var(--orange); }
+  .strip-score span { font-size:clamp(20px,5vw,38px); } .strip-score b { font-weight:400; font-size:clamp(42px,10vw,76px); }
+
   /* pista de parqué con la alineación */
-  .field { position:relative; width:100%; aspect-ratio:2 / 1.05; border-radius:10px; overflow:hidden; margin:6px 0 12px;
+  .field { position:relative; width:100%; aspect-ratio:2 / 1.05; overflow:hidden; margin:6px 0 12px;
            background:repeating-linear-gradient(90deg,#c89559 0 22px,#b9844a 22px 24px,#d2a066 24px 46px,#b9844a 46px 48px); }
   .field .ln { position:absolute; border:3px solid rgba(255,255,255,.9); }
   .field .p { position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:2px;
@@ -53,104 +119,160 @@
 
   /* calendario */
   .cal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-  .cal-head b { font-size:18px; text-transform:capitalize; }
-  .cal-head button { background:var(--line); color:#fff; border:0; border-radius:24px; width:48px; height:48px; font-size:18px; }
+  .cal-head b { font:400 26px/1.1 var(--head); text-transform:uppercase; }
+  .cal-head button { background:var(--ink); color:#fff; border:0; width:48px; height:48px; font-size:18px; }
   .grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
-  .dow { text-align:center; color:var(--dim); font-size:13px; padding:4px 0; }
-  .day { width:100%; aspect-ratio:1; min-height:44px; padding:0; border-radius:10px; border:0; background:transparent; color:var(--dim); font-size:15px;
+  .dow { text-align:center; color:var(--dim); font:700 16px/1.2 var(--cond); padding:4px 0; }
+  .day { width:100%; aspect-ratio:1; min-height:44px; padding:0; border:0; background:var(--tile); color:var(--dim); font-size:15px;
          display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:default; }
   .day.empty { visibility:hidden; }
-  .day.has { background:var(--green); color:#fff; font-weight:700; cursor:pointer; }
-  .day.has small { font-size:12px; font-weight:400; }
+  .day.has { background:var(--yellow); color:var(--ink); font-weight:700; cursor:pointer; border:2px solid var(--ink); }
+  .day.has small { font-size:13px; }
   /* el color del día dice quién ganó; en un empate, mitad y mitad */
-  .day.B, .key.B { background:var(--white); } .day.C, .key.C { background:var(--orange); }
-  .day.E, .key.E { background:linear-gradient(135deg,var(--white) 50%,var(--orange) 50%); }
-  .day.B, .day.C, .day.E { color:#121212; }
-  .day.B small, .day.C small, .day.E small { font-size:13px; font-weight:700; }
-  .keys { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; margin-top:12px; font-size:13px; color:var(--dim); }
+  .day.B, .key.B { background:#fff; } .day.C, .key.C { background:var(--orange); }
+  .day.E, .key.E { background:linear-gradient(135deg,#fff 50%,var(--orange) 50%); }
+  .day.today { box-shadow:inset 0 -5px 0 var(--red); }
+  .day[aria-pressed="true"] { box-shadow:0 0 0 3px var(--red); }
+  .keys { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; margin-top:12px; font-size:14px; color:var(--dim); }
   .keys span { display:inline-flex; align-items:center; gap:6px; }
-  .key { width:14px; height:14px; border-radius:4px; }
-  .day.today { box-shadow:inset 0 0 0 2px #777; }
-  .day[aria-pressed="true"] { box-shadow:0 0 0 3px var(--focus); }
+  .key { width:16px; height:16px; border:2px solid var(--ink); }
+  #panel-calendario .list:not(:empty) { margin-top:26px; }
 
-  /* detalle de un partido */
-  .teams { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .teams ul, .goals { margin:0; padding-left:20px; }
-  .goals li { margin:3px 0; }
+  .goals { margin:0; padding-left:20px; }
+  .goals li { margin:5px 0; font-weight:600; }
   table { border-collapse:collapse; width:100%; }
   th, td { padding:6px 8px; text-align:right; border-bottom:1px solid var(--line); }
   th:first-child, td:first-child { text-align:left; }
-  .stats td { border:0; padding:2px 10px 2px 0; text-align:left; }
-  .btn { display:block; width:100%; min-height:48px; margin-top:12px; padding:12px; border:0; border-radius:24px;
-         background:var(--line); color:#fff; font-size:16px; font-weight:700; text-align:center; }
-  .btn.primary { background:var(--green); }
-  .msg { color:var(--dim); margin-top:14px; }
-  .list button { display:flex; justify-content:space-between; gap:8px; width:100%; min-height:48px; text-align:left;
-                 background:var(--card); color:var(--txt); border:0; border-radius:12px; padding:10px 14px; margin-top:6px; font-size:16px;
-                 align-items:center; }
+  .btn { display:block; width:100%; min-height:50px; margin-top:12px; padding:12px; border:2px solid var(--ink);
+         background:#fff; color:var(--ink); font:700 19px/1.2 var(--cond); text-align:center; }
+  .btn.primary { background:#1b6e2a; border-color:#1b6e2a; color:#fff; }
+  .msg { color:var(--dim); margin:14px 0; }
+  .row { display:flex; justify-content:space-between; gap:8px; width:100%; min-height:52px; text-align:left; background:none;
+         border:0; border-bottom:1px solid var(--line); padding:10px 0; align-items:center; }
+  .row:hover { background:var(--tile); }
   .res { flex-shrink:0; text-align:right; white-space:nowrap; }
-  .res b { font-size:18px; } .res .lose { color:var(--dim); font-weight:400; }
+  .res b { font:400 21px/1.2 var(--head); } .res .lose { color:var(--dim); }
   .res small { display:block; font-size:13px; font-weight:700; }
+
+  /* página del partido. Resultado, portada en grande y datos; en escritorio, equipos a la izquierda y cronología a la derecha */
+  .match { display:grid; gap:26px; grid-template-columns:minmax(0,1fr); }
+  .cover { display:block; width:100%; max-width:900px; margin:auto; }
+  .cover img { display:block; width:100%; height:auto; border:1px solid var(--line); }
+  .share { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+  .share .btn { margin-top:0; }
+  .score .top { margin-bottom:12px; }
+  .score h2 { font-size:clamp(26px,6vw,44px); margin-bottom:4px; }
+  .scorers { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:10px; font-size:15px; }
+  .scorers ul { list-style:none; margin:0; padding:0; color:var(--dim); } .scorers ul:first-child { text-align:right; }
+  .scorers li { margin:3px 0; } .scorers b { color:var(--txt); }
+
+  .facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 20px; margin:0; }
+  @media (min-width:700px) { .facts { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  .facts > div { border-top:4px solid var(--red); padding-top:8px; }
+  .facts dt { font:700 17px/1.2 var(--cond); color:var(--dim); }
+  .facts dd { margin:4px 0 0; font:400 23px/1.2 var(--head); }
+  .facts dd small { display:block; font:400 14px/1.4 system-ui,sans-serif; color:var(--dim); margin-top:2px; }
+
+  .squads { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+  .squads caption { text-align:left; font:400 22px/1.2 var(--head); text-transform:uppercase; padding-bottom:4px; }
+  .squads .card:last-child { border-top-color:var(--orange); }
+  .squads th, .squads td { padding:8px 4px; }
+  .squads thead th { font-size:13px; color:var(--dim); }
+  .squads tbody th { font-weight:600; overflow-wrap:anywhere; }
+  .squads td { width:34px; font-weight:700; } .squads .zero { color:var(--dim); font-weight:400; }
+
+  .line { list-style:none; margin:0; padding:0; }
+  .line li { display:grid; grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr); gap:10px; align-items:center; padding:8px 0;
+             border-bottom:1px solid var(--line); }
+  .line .mid { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--dim); }
+  .line .mid b { font:400 17px/1.2 var(--head); color:#fff; background:var(--ink); padding:3px 7px; white-space:nowrap; }
+  .line .ev { font-weight:700; line-height:1.25; } .line .ev small { display:block; font-size:13px; font-weight:400; color:var(--dim); }
+  .line .B .ev { text-align:right; } .line .C .ev { grid-column:3; } .line .C .mid { grid-column:2; grid-row:1; }
+
+  @media (min-width:900px) {
+    .match { grid-template-columns:minmax(0,2fr) minmax(0,3fr); column-gap:36px; }
+    .match > * { grid-column:1 / -1; }
+    .match > .squads { grid-column:1; grid-template-columns:minmax(0,1fr); align-content:start; }
+    .match > .squads + .card { grid-column:2; }
+    #panel-calendario:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto 1fr;
+                                           gap:0 36px; align-items:start; }
+    #panel-calendario > .card { grid-row:1 / span 2; }
+    #panel-calendario > .list { grid-column:2; }
+    #panel-calendario > #detail:empty + #list { margin-top:0; grid-row:1; }
+  }
 
   /* jugadores */
   th button { background:none; border:0; color:var(--dim); font-weight:700; padding:6px 0; min-height:40px; }
-  th[aria-sort] button { color:#fff; }
-  .name button { background:none; border:0; color:#fff; font-weight:600; padding:8px 0; min-height:40px; text-align:left;
+  th[aria-sort] button { color:var(--red); }
+  .name button { background:none; border:0; color:var(--txt); font-weight:600; padding:8px 0; min-height:40px; text-align:left;
                  text-decoration:underline; text-underline-offset:3px; }
   .note { font-size:14px; color:var(--dim); margin-top:10px; }
 
   /* ficha de jugador */
-  .back { background:none; border:0; color:var(--dim); padding:8px 0; min-height:44px; }
-  .sec { font-size:13px; font-weight:700; letter-spacing:.08em; color:var(--dim); text-transform:uppercase; margin:16px 0 6px; }
+  .back { background:none; border:0; font:700 18px/1.2 var(--cond); padding:8px 0; min-height:44px; }
+  .sec { font:400 21px/1.2 var(--head); text-transform:uppercase; border-top:4px solid var(--red); padding-top:8px; margin:24px 0 8px; }
   .kpis { display:grid; gap:8px; }
   .k2 { grid-template-columns:repeat(2,minmax(0,1fr)); } .k3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .k4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  @media (max-width:480px) { .k4 { grid-template-columns:repeat(2,minmax(0,1fr)); } .k3 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  .kpi { background:var(--tile); border:0; border-radius:12px; padding:10px 12px; text-align:left; color:#fff; display:flex;
-         flex-direction:column; gap:2px; min-height:72px; }
+  @media (max-width:480px) { .k4, .k3 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .kpi { background:var(--tile); border:0; padding:10px 12px; text-align:left; display:flex; flex-direction:column; gap:2px; min-height:72px; }
   .kpi.wide { grid-column:1 / -1; }
-  .kpi span { font-size:13px; color:var(--dim); }
-  .kpi b { font-size:24px; font-weight:800; }
-  .kpi[aria-expanded="true"] { box-shadow:inset 0 0 0 2px var(--focus); }
-  .hero { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--card); border-radius:14px;
-          padding:12px 14px; border:0; width:100%; color:#fff; text-align:left; margin-top:10px; }
-  .chips { display:flex; gap:6px; flex-wrap:nowrap; flex-shrink:0; }
-  .chip { width:30px; height:30px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center;
-          font-weight:800; font-size:14px; color:#121212; }
-  .chip.V { background:var(--win); } .chip.E { background:var(--dim); } .chip.D { background:var(--red); }
-  .chip.N { background:var(--line); color:var(--dim); }
-  .chart { background:var(--card); border-radius:14px; padding:14px; margin-top:8px; }
+  .kpi span { font-size:14px; color:var(--dim); }
+  .kpi b { font:400 28px/1.2 var(--head); }
+  .kpi[aria-expanded="true"] { box-shadow:inset 0 0 0 3px var(--red); }
+  .hero { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--tile);
+          padding:12px 14px; border:0; width:100%; text-align:left; margin-top:12px; }
+  .chips { display:flex; gap:6px; flex-shrink:0; }
+  .chip { width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; color:#fff; }
+  .chip.V { background:var(--win); } .chip.E { background:#5c5c5c; } .chip.D { background:var(--red); }
+  .chip.N { background:var(--line); color:#444; }
+  .chart { border:2px solid var(--ink); padding:14px; margin-top:8px; }
   .chart-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .chart-head button { background:none; border:0; color:var(--dim); min-height:40px; }
   .strip { display:flex; gap:6px; overflow-x:auto; padding:6px 2px; }
-  .strip > div { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:62px; padding:4px 2px; border-radius:10px;
+  .strip > div { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:62px; padding:4px 2px;
                  font-size:12px; color:var(--dim); text-align:center; }
-  .strip > div.hl { box-shadow:inset 0 0 0 2px var(--focus); }
+  .strip > div.hl { box-shadow:inset 0 0 0 2px var(--red); }
   .bars { display:flex; align-items:flex-end; gap:6px; height:180px; border-bottom:1px solid #555; overflow-x:auto; padding-top:20px; }
   .bars > div { flex:1 0 40px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; height:100%;
                 font-size:13px; font-weight:700; }
-  .bars i { display:block; width:28px; background:#e0e0e0; border-radius:4px 4px 0 0; min-height:3px; }
+  .bars i { display:block; width:28px; background:var(--red); min-height:3px; }
   .bar-x { display:flex; gap:6px; overflow-x:hidden; }
   .bar-x > div { flex:1 0 40px; font-size:11px; color:var(--dim); text-align:center; line-height:1.3; padding-top:4px; }
-  @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } }
+
+  .visits { max-width:640px; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; animation:none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <h1><img src="icon.svg" alt=""> FUTWATCH</h1>
+<header>
+  <div class="mast"><div class="wrap">
+    <h1><a href="/">Futwatch News</a></h1>
+    <img src="/icon.svg" alt="" width="96" height="96">
+  </div></div>
+  <div class="dateline"><div class="wrap"><span id="today"></span><span>Diario de fútbol sala</span></div></div>
+</header>
+<nav class="menu" aria-label="Secciones"><div class="wrap">
+  <a href="/" data-sec="inicio">Inicio</a>
+  <a href="/directo" data-sec="directo">Directo</a>
+  <a href="/calendario" data-sec="calendario">Calendario</a>
+  <a href="/jugadores" data-sec="jugadores">Jugadores</a>
+</div></nav>
+<a class="now" id="now" href="/directo" hidden><span>VER PARTIDO EN DIRECTO</span></a>
 
-  <div class="tabs" role="tablist" aria-label="Secciones">
-    <button role="tab" id="tab-directo" aria-controls="panel-directo" aria-selected="true">Directo</button>
-    <button role="tab" id="tab-calendario" aria-controls="panel-calendario" aria-selected="false" tabindex="-1">Calendario</button>
-    <button role="tab" id="tab-jugadores" aria-controls="panel-jugadores" aria-selected="false" tabindex="-1">Jugadores</button>
-  </div>
+<main class="wrap">
+  <!-- portadas de los partidos, de la más reciente a la más antigua, en desplegables por mes -->
+  <section id="panel-inicio" class="home" aria-label="Inicio">
+    <div id="issues"><div class="msg">Cargando…</div></div>
+    <aside id="aside"></aside>
+  </section>
 
   <!-- partido en curso (lo sube la app del móvil con cada cambio del reloj) -->
-  <section id="panel-directo" role="tabpanel" aria-labelledby="tab-directo">
+  <section id="panel-directo" aria-label="Directo" hidden>
     <div id="live" class="card" aria-live="polite"><div class="msg">Cargando…</div></div>
   </section>
 
-  <section id="panel-calendario" role="tabpanel" aria-labelledby="tab-calendario" hidden>
+  <section id="panel-calendario" aria-label="Calendario" hidden>
     <div class="card">
       <div class="cal-head">
         <button id="prev" aria-label="Mes anterior">◀</button>
@@ -162,15 +284,22 @@
         <span><i class="key B"></i>Ganó Blanco</span><span><i class="key C"></i>Ganó Color</span><span><i class="key E"></i>Empate</span>
       </div>
     </div>
-    <div id="detail" aria-live="polite"></div>
+    <div class="list" id="detail" aria-live="polite"></div>
     <div class="list" id="list"></div>
   </section>
 
-  <section id="panel-jugadores" role="tabpanel" aria-labelledby="tab-jugadores" hidden>
+  <!-- página de un partido: /partido/<id> -->
+  <section id="panel-partido" aria-label="Partido" hidden></section>
+
+  <section id="panel-jugadores" aria-label="Jugadores" hidden>
     <div class="card" id="players"></div>
   </section>
+
+  <!-- recuento de visitas: /visitas (no está en el menú) -->
+  <section id="panel-visitas" class="visits" aria-label="Visitas" hidden></section>
 </main>
-<script src="config.js"></script>
+<footer class="foot"><div class="wrap">Futwatch News · Diario de fútbol sala</div></footer>
+<script src="/config.js"></script>
 <script>
 "use strict";
 const cfg = window.FUTSAL_CONFIG;
@@ -179,6 +308,9 @@ const LIVE_EVERY_MS = 20000;            // cada cuánto se mira el partido en di
 const KEEP_MS = 12 * 3600e3;            // Directo: el partido se queda 12 h después de acabar (o sin cambios)
 const DB = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(cfg.projectId) + "/databases/(default)/documents";
 let matches = [];          // {id, start, end, fecha, b, c, data, resumen}
+let loaded = false;        // ya se ha intentado leer el historial
+let loadError = null;      // por qué no se pudo leer
+let covers = {};           // portadas/indice.json: {id del partido: archivo}
 let view = new Date(); view.setDate(1);
 let selected = null;       // "yyyy-mm-dd"
 let sortKey = "g";         // columna por la que se ordena la tabla de jugadores
@@ -244,6 +376,14 @@ async function load() {
   });
 }
 
+/** Portadas publicadas. Sin índice o sin conexión, los partidos salen sin portada. */
+async function loadCovers() {
+  try {
+    const r = await fetch("/portadas/indice.json", { cache: "no-cache" });
+    if (r.ok) covers = await r.json();
+  } catch (e) { }
+}
+
 // ---------- directo ----------
 async function loadLive() {
   let doc = null;
@@ -271,6 +411,7 @@ function drawLive(doc) {
     try { data = canonicalMatch(JSON.parse(val(doc.fields.datos) || "{}")); } catch (e) { }
   }
   liveState = liveKind(data, updated);
+  showNow();
   box.replaceChildren();
   const title = el("h2", "sr", "Partido en directo"); box.append(title);
   if (liveState === "vacio") {
@@ -340,26 +481,15 @@ function field(d) {
   return f;
 }
 
+/** Marcador como el de las portadas: Blanco a la izquierda y Color a la derecha. */
 function board(b, c) {
-  const d = el("div", "board");
+  const d = el("div", "strip-score"), x = el("div", "b"), y = el("div", "c");
   d.setAttribute("role", "img");
   d.setAttribute("aria-label", "Blanco " + b + ", Color " + c);
-  const cell = (lbl, n, cls) => { const x = el("div", cls); x.append(el("div", "lbl", lbl), el("div", "num", String(n))); return x; };
-  d.append(cell("BLANCO", b, "white"), el("div", "sep", "–"), cell("COLOR", c, "orange"));
+  x.append(el("span", null, "Blanco"), el("b", null, String(b)));
+  y.append(el("b", null, String(c)), el("span", null, "Color"));
+  d.append(x, y);
   return d;
-}
-
-function teamsBlock(d) {
-  const teams = el("div", "teams");
-  for (const [k, name, cls] of [["b", "⚪ Blanco", "white"], ["c", "🟠 Color", "orange"]]) {
-    const col = el("div");
-    col.append(el("h3", cls, name));
-    const ul = el("ul");
-    for (const p of d[k] || []) ul.append(el("li", null, p));
-    col.append(ul);
-    teams.append(col);
-  }
-  return teams;
 }
 
 function goalList(goals) {
@@ -417,8 +547,11 @@ function drawCalendar() {
       b.append(el("small", null, list.length === 1 ? list[0].b + "-" + list[0].c : list.length + " part."));
       b.setAttribute("aria-label", label + ": " + (list.length === 1
           ? "Blanco " + list[0].b + ", Color " + list[0].c + ". " + WON[winner(list[0])] : list.length + " partidos"));
-      b.setAttribute("aria-pressed", String(key === selected));
-      b.addEventListener("click", () => { selected = key; drawCalendar(); drawDetail(); });
+      if (list.length > 1) b.setAttribute("aria-pressed", String(key === selected));
+      b.addEventListener("click", () => { 
+        if (list.length === 1) { openMatch(list[0].id); return; }
+        selected = key; drawCalendar(); drawDetail();
+      });
     } else {
       b.disabled = true;
       b.setAttribute("aria-label", label + ", sin partido");
@@ -427,76 +560,256 @@ function drawCalendar() {
   }
 }
 
+/** Un día con varios partidos: se elige cuál abrir. */
 function drawDetail() {
   const box = $("detail"); box.replaceChildren();
   const list = (byDay()[selected] || []).slice().sort((a, b) => a.start - b.start);
-  for (const m of list) box.append(matchCard(m));
-  if (list.length) box.firstChild.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (list.length < 2) return;
+  box.append(el("h2", null, longDay(new Date(list[0].start))));
+  for (const m of list) box.append(matchRow(m));
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-function matchCard(m) {
-  const d = m.data, goals = d.goals || [];
-  const card = el("section", "card");
-  const when = new Date(m.start);
-  const h = el("h2", null, longDay(when) + " · " + hhmm(when));
-  h.style.marginTop = "0"; h.style.fontSize = "16px";
-  card.append(h);
-  if (minutes(d)) card.append(el("div", "when", "Duración: " + minutes(d) + " min"));
-  card.append(board(m.b, m.c));
-  card.append(el("h3", null, "Equipos")); card.lastChild.style.marginTop = "12px"; card.lastChild.className = "sr";
-  card.append(teamsBlock(d));
+/** Página del partido: "← Volver" y la ficha con su portada. */
+function drawMatch(id) {
+  const box = $("panel-partido"); box.replaceChildren();
+  const back = el("button", "back", "← " + (cameFrom ? "Volver" : "Inicio"));
+  back.addEventListener("click", closeMatch);
+  box.append(back);
+  const m = matches.find(x => x.id === id);
+  if (m) box.append(matchPage(m));
+  else box.append(el("div", "msg", !loaded ? "Cargando…" : loadError || "Este partido no está en el historial."));
+}
 
-  card.append(el("h3", null, "Goles")); card.lastChild.style.marginTop = "14px";
-  if (!goals.length) card.append(el("div", "when", "Sin goles"));
-  else card.append(goalList(goals));
+function coverBlock(m) {
+  const file = Object.hasOwn(covers, m.id) ? covers[m.id] : null;
+  if (!file) return null;
+  const a = el("a", "cover"), img = el("img");
+  a.href = "/portadas/" + encodeURIComponent(file); a.target = "_blank"; a.rel = "noopener";
+  img.src = a.href; img.alt = "Portada del partido (abrir en grande)";
+  img.addEventListener("error", () => a.remove());
+  a.append(img);
+  return a;
+}
 
-  const st = {};
-  for (const g of goals) {
-    if (g.og) continue;                     // un autogol no es gol ni asistencia de nadie
-    (st[g.s] = st[g.s] || { t: g.t, g: 0, a: 0 }).g++;
-    if (g.a) (st[g.a] = st[g.a] || { t: g.t, g: 0, a: 0 }).a++;
-  }
-  const rows = Object.entries(st).sort((x, y) => y[1].g - x[1].g || y[1].a - x[1].a);
-  if (rows.length) {
-    card.append(el("h3", null, "Goles / asistencias")); card.lastChild.style.marginTop = "14px";
-    const t = el("table", "stats");
-    for (const [n, s] of rows) {
-      const tr = el("tr", s.t === "B" ? "white" : "orange");
-      tr.append(el("td", null, (s.t === "B" ? "⚪ " : "🟠 ") + n), el("td", null, s.g + " / " + s.a));
-      t.append(tr);
+/** Jugadores de cada equipo con sus goles y asistencias: {B: [{n, g, a}], C: [...]}, primero los que más aportaron. */
+function squadStats(d) {
+  const out = {};
+  for (const [t, k] of [["B", "b"], ["C", "c"]]) {
+    const p = new Map((d[k] || []).map(n => [n, { n, g: 0, a: 0 }]));
+    const get = (n) => p.get(n) || p.set(n, { n, g: 0, a: 0 }).get(n);
+    for (const g of d.goals || []) {
+      if (g.og || g.t !== t) continue;      // un autogol no es gol ni asistencia de nadie
+      if (g.s) get(g.s).g++;
+      if (g.a) get(g.a).a++;
     }
-    card.append(t);
+    out[t] = [...p.values()].sort((x, y) => y.g - x.g || y.a - x.a);
   }
+  return out;
+}
 
-  if (m.resumen) {
-    const share = el("button", "btn primary", "Enviar por WhatsApp");
-    share.addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(m.resumen), "_blank", "noopener"));
-    const copy = el("button", "btn", "📋 Copiar resumen");
-    copy.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(m.resumen); copy.textContent = "✅ Copiado"; }
-      catch (e) { copy.textContent = "No se pudo copiar"; }
-      setTimeout(() => copy.textContent = "📋 Copiar resumen", 2000);
-    });
-    card.append(share, copy);
-  }
+function scoreCard(m) {
+  const d = m.data, start = new Date(m.start), mins = minutes(d);
+  const card = el("section", "card score");
+  const top = el("div", "top");
+  top.append(el("h2", null, longDay(start)),
+             el("div", "dim", (mins ? "De " + hhmm(start) + " a " + hhmm(new Date(d.end)) + " · " + mins + " min" : "Empezó a las " + hhmm(start)) + " · " + WON[winner(m)]));
+  card.append(top);
+  const scorers = (t) => {                  // "Iván 4', 8', 25'"
+    const by = new Map(), ul = el("ul");
+    for (const g of d.goals || []) {
+      if (g.t !== t) continue;
+      const who = g.og ? "Autogol de " + g.s : g.s;
+      if (!by.has(who)) by.set(who, []);
+      by.get(who).push(g.m + "'" + (g.p ? " (P)" : ""));
+    }
+    for (const [who, when] of by) { const li = el("li"); li.append(el("b", null, who), " " + when.join(", ")); ul.append(li); }
+    return ul;
+  };
+  const names = el("div", "scorers");
+  names.append(scorers("B"), scorers("C"));
+  card.append(board(m.b, m.c), names);
   return card;
 }
 
+/** Datos destacados; todos salen de los goles guardados. */
+function factsBlock(d, squads) {
+  const goals = d.goals || [];
+  if (!goals.length) return null;
+  const NAME = { B: "Blanco", C: "Color" }, all = [...squads.B, ...squads.C], dl = el("dl", "facts");
+  const add = (label, value, small) => {
+    const x = el("div"), dd = el("dd", null, value);
+    if (small) dd.append(el("small", null, small));
+    x.append(el("dt", null, label), dd); dl.append(x);
+  };
+  const best = (k, label, one, many) => {
+    const max = Math.max(0, ...all.map(p => p[k]));
+    if (max) add(label, all.filter(p => p[k] === max).map(p => p.n).join(", "), plural(max, one, many));
+  };
+  best("g", "Máximo goleador", "gol", "goles");
+  best("a", "Máximo asistente", "asistencia", "asistencias");
+  let b = 0, c = 0, lead = { n: 0 }, run = { n: 0 }, cur = { n: 0 };
+  for (const g of goals) {
+    if (g.t === "B") b++; else c++;
+    if (Math.abs(b - c) > lead.n) lead = { n: Math.abs(b - c), t: b > c ? "B" : "C", at: b + "-" + c, m: g.m };
+    cur = cur.t === g.t ? { ...cur, n: cur.n + 1, to: g.m } : { t: g.t, n: 1, from: g.m, to: g.m };
+    if (cur.n > run.n) run = cur;
+  }
+  add("Mayor ventaja", NAME[lead.t] + " +" + lead.n, lead.at + " en el " + lead.m + "'");
+  if (run.n > 1) add("Más goles seguidos", NAME[run.t] + ", " + run.n, "del " + run.from + "' al " + run.to + "'");
+  return dl;
+}
+
+function squadsBlock(squads) {
+  const box = el("div", "squads");
+  for (const [t, name, cls] of [["B", "⚪ Blanco", "white"], ["C", "🟠 Color", "orange"]]) {
+    const card = el("section", "card"), table = el("table"), head = el("tr"), thead = el("thead"), tb = el("tbody");
+    table.append(el("caption", cls, name));
+    for (const [short, long] of [["Jugador", "Jugador"], ["G", "Goles"], ["A", "Asistencias"]]) {
+      const th = el("th", null, short); th.scope = "col"; th.title = long; if (short !== long) th.setAttribute("aria-label", long);
+      head.append(th);
+    }
+    thead.append(head);
+    for (const p of squads[t]) {
+      const tr = el("tr"), th = el("th", null, p.n); th.scope = "row";
+      tr.append(th, el("td", p.g ? null : "zero", String(p.g)), el("td", p.a ? null : "zero", String(p.a)));
+      tb.append(tr);
+    }
+    table.append(thead, tb); card.append(table); box.append(card);
+  }
+  return box;
+}
+
+/** Cronología a dos lados: Blanco a la izquierda, Color a la derecha y en medio el minuto y cómo iba el marcador. */
+function timeline(goals) {
+  const card = el("section", "card"), ol = el("ol", "line");
+  card.append(el("h3", null, "Cronología"));
+  if (!goals.length) { card.append(el("div", "dim", "Sin goles")); return card; }
+  let b = 0, c = 0;
+  for (const g of goals) {
+    if (g.t === "B") b++; else c++;
+    const li = el("li", g.t), ev = el("div", "ev " + (g.t === "B" ? "white" : "orange")), mid = el("div", "mid");
+    ev.append(el("span", "sr", g.t === "B" ? "Blanco: " : "Color: "), g.og ? "Autogol de " + g.s : g.s + (g.p ? " (P)" : ""));
+    if (g.a && !g.og) ev.append(el("small", null, "asist. " + g.a));
+    mid.append(el("span", null, g.m + "'"), el("b", null, b + "-" + c));
+    li.append(ev, mid); ol.append(li);
+  }
+  card.append(ol);
+  return card;
+}
+
+function shareBlock(m) {
+  const box = el("div", "share"), text = m.resumen + "\n\n" + location.origin + "/partido/" + m.id;   // con el enlace, WhatsApp enseña la portada
+  const share = el("button", "btn primary", "Enviar por WhatsApp");
+  // Directo a api.whatsapp.com: la redirección de wa.me estropea los emoji.
+  share.addEventListener("click", () => window.open("https://api.whatsapp.com/send/?text=" + encodeURIComponent(text), "_blank", "noopener"));
+  const copy = el("button", "btn", "📋 Copiar resumen");
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); copy.textContent = "✅ Copiado"; }
+    catch (e) { copy.textContent = "No se pudo copiar"; }
+    setTimeout(() => copy.textContent = "📋 Copiar resumen", 2000);
+  });
+  box.append(share, copy);
+  return box;
+}
+
+function matchPage(m) {
+  const page = el("div", "match"), squads = squadStats(m.data);
+  const cover = coverBlock(m), facts = factsBlock(m.data, squads);
+  page.append(scoreCard(m));
+  if (cover) page.append(cover);
+  if (facts) page.append(facts);
+  page.append(squadsBlock(squads), timeline(m.data.goals || []));
+  if (m.resumen) page.append(shareBlock(m));
+  return page;
+}
+
+function matchRow(m) {
+  const d = new Date(m.start), mins = minutes(m.data);
+  const b = el("button", "row");
+  b.append(el("span", null, d.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" }) + " · " + hhmm(d)
+                            + (mins ? " · " + mins + " min" : "")),
+           resultBlock(m));
+  b.setAttribute("aria-label", longDay(d) + ", " + hhmm(d) + ". Blanco " + m.b + ", Color " + m.c + ". " + WON[winner(m)]);
+  b.addEventListener("click", () => openMatch(m.id));
+  return b;
+}
+
+/** Histórico completo en secciones por mes ("DICIEMBRE 2026"), con la del último partido abierta. */
 function drawList() {
   const box = $("list"); box.replaceChildren();
   if (!matches.length) { box.append(el("div", "msg", "Todavía no hay partidos guardados.")); return; }
-  box.append(el("h2", null, "Últimos partidos"));
-  for (const m of matches.slice(0, 10)) {
-    const d = new Date(m.start);
-    const b = el("button");
-    const mins = minutes(m.data);
-    b.append(el("span", null, d.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" }) + " · " + hhmm(d)
-                              + (mins ? " · " + mins + " min" : "")),
-             resultBlock(m));
-    b.setAttribute("aria-label", longDay(d) + ", " + hhmm(d) + ". Blanco " + m.b + ", Color " + m.c + ". " + WON[winner(m)]);
-    b.addEventListener("click", () => { view = new Date(d.getFullYear(), d.getMonth(), 1); selected = m.fecha; drawCalendar(); drawDetail(); });
-    box.append(b);
+  box.append(el("h2", null, "Partidos"));
+  for (const [k, list] of byMonth(matches, m => m.fecha.slice(0, 7))) {
+    const s = monthBlock(k, plural(list.length, "partido", "partidos"), box.children.length === 1);
+    for (const m of list) s.append(matchRow(m));
+    box.append(s);
   }
+}
+
+// ---------- inicio: las portadas, por meses ----------
+/** Sección plegable de un mes: "DICIEMBRE 2026 · 2 portadas". key: "2026-12" */
+function monthBlock(key, count, open) {
+  const [y, mo] = key.split("-"), s = el("details", "month"), h = el("summary");
+  s.open = open;
+  h.append(el("span", null, MONTHS[mo - 1] + " " + y), el("small", null, count));
+  s.append(h);
+  return s;
+}
+
+/** Agrupa por mes sin cambiar el orden: "2026-12" -> elementos */
+function byMonth(list, keyOf) {
+  const months = new Map();
+  for (const x of list) { const k = keyOf(x); if (!months.has(k)) months.set(k, []); months.get(k).push(x); }
+  return months;
+}
+
+/** Todo sale de portadas/indice.json; el id de un partido es su hora de inicio, así que se ven aunque falle el historial. */
+function drawHome() {
+  const box = $("issues"); box.replaceChildren();
+  const list = Object.keys(covers).filter(id => /^\d{13}$/.test(id)).sort((a, b) => b - a)
+    .map(id => ({ id, day: new Date(Number(id)), m: matches.find(x => x.id === id) }))
+    .filter(x => x.m || !matches.length);          // si el partido se borró del historial, su portada tampoco sale
+  if (!list.length) box.append(el("div", "msg", "Todavía no hay portadas."));
+  for (const [k, issues] of byMonth(list, x => ymd(x.day).slice(0, 7))) {
+    const s = monthBlock(k, plural(issues.length, "portada", "portadas"), !box.children.length);
+    for (const x of issues) s.append(issueBlock(x));
+    box.append(s);
+  }
+  drawAside();
+}
+
+function issueBlock({ id, day, m }) {
+  const art = el("article", "issue"), a = el("a"), line = el("div", "day-line"), img = el("img");
+  a.href = "/partido/" + id;
+  line.append(el("span", null, longDay(day)), el("span", "more", "Ver partido"));
+  img.loading = "lazy"; img.decoding = "async";
+  img.src = "/portadas/" + encodeURIComponent(covers[id]);
+  img.alt = "Portada del " + longDay(day).toLowerCase() + (m ? ": Blanco " + m.b + ", Color " + m.c : "");
+  img.addEventListener("error", () => img.remove());
+  a.append(line, img); art.append(a);
+  return art;
+}
+
+/** Últimos resultados y máximos goleadores. */
+function drawAside() {
+  const box = $("aside"); box.replaceChildren();
+  if (!matches.length) return;
+  const res = el("section", "box"); res.append(el("h3", null, "Resultados"));
+  for (const m of matches.slice(0, 5)) res.append(matchRow(m));
+  box.append(res);
+  const top = playerTable().filter(p => p.g).sort((x, y) => y.g - x.g || y.a - x.a || x.n.localeCompare(y.n, "es")).slice(0, 5);
+  if (!top.length) return;
+  const sec = el("section", "box"), ol = el("ol", "rank");
+  sec.append(el("h3", null, "Goleadores"));
+  top.forEach((p, i) => {
+    const li = el("li"), name = el("button", null, p.n), pos = el("i", null, String(i + 1));
+    pos.setAttribute("aria-hidden", "true");
+    name.setAttribute("aria-label", "Ficha de " + p.n);
+    name.addEventListener("click", () => { go("/jugadores"); player = p.n; drawProfile(); });
+    li.append(pos, name, el("b", null, String(p.g))); ol.append(li);
+  });
+  sec.append(ol); box.append(sec);
 }
 
 // ---------- jugadores: todo sale de los equipos y goles guardados ----------
@@ -558,7 +871,7 @@ function drawPlayers() {
 
 // ---------- ficha de jugador ----------
 /** Partidos en orden, del más antiguo al más reciente, con lo que hizo el jugador en cada uno. */
-function history(name) {
+function matchesOf(name) {
   return matches.slice().sort((a, b) => a.start - b.start).map(m => {
     const d = m.data, [b, c] = tally(d.goals);
     const team = (d.b || []).includes(name) ? "B" : (d.c || []).includes(name) ? "C" : null;
@@ -577,7 +890,7 @@ function longest(list, ok) {
 }
 
 function profile(name) {
-  const all = history(name), played = all.filter(h => h.team);
+  const all = matchesOf(name), played = all.filter(h => h.team);
   const count = (r) => played.filter(h => h.res === r).length;
   const sum = (k) => played.reduce((s, h) => s + h[k], 0);
   const last = played[played.length - 1];
@@ -599,7 +912,7 @@ function drawProfile() {
   const back = el("button", "back", "← Jugadores");
   back.addEventListener("click", () => { player = null; openKpi = null; drawPlayers(); });
   box.append(back);
-  const h = el("h2", null, player); h.style.cssText = "margin:0;font-size:30px"; box.append(h);
+  const h = el("h2", null, player); h.style.cssText = "margin:0;font-size:44px"; box.append(h);
   box.append(el("div", "dim", plural(P.pj, "partido", "partidos") + " · " + P.min + " min jugados"));
 
   // KPI: [clave, etiqueta, valor, texto pequeño, gráfica]
@@ -694,7 +1007,7 @@ function chart(P, kpi) {
     });
     if (!list.length) s.append(el("div", null, "Sin partidos"));
     c.append(s);
-    c.append(el("div", "note", "Recuadro amarillo: los partidos de este dato, del más antiguo al más reciente."));
+    c.append(el("div", "note", "Recuadro rojo: los partidos de este dato, del más antiguo al más reciente."));
     return c;
   }
   // barras (un valor por partido jugado); "ratio": minutos por gol/asistencia acumulados hasta ese partido
@@ -722,45 +1035,130 @@ function chart(P, kpi) {
   return c;
 }
 
-// ---------- pestañas (accesibles con teclado: flechas izquierda/derecha) ----------
-const TABS = [["tab-directo", "panel-directo"], ["tab-calendario", "panel-calendario"], ["tab-jugadores", "panel-jugadores"]];
-function showTab(id) {
-  for (const [t, p] of TABS) {
-    const on = t === id;
-    $(t).setAttribute("aria-selected", String(on));
-    $(t).tabIndex = on ? 0 : -1;
-    $(p).hidden = !on;
+// ---------- secciones: cada una con su dirección, y funciona el botón Atrás ----------
+const PATHS = { "/": "inicio", "/directo": "directo", "/calendario": "calendario", "/jugadores": "jugadores", "/visitas": "visitas" };
+const NAMES = { inicio: "Inicio", directo: "Directo", calendario: "Calendario", jugadores: "Jugadores", partido: "Páginas de partido" };
+const matchInUrl = () => (location.pathname.match(/^\/partido\/(\w+)\/?$/) || [])[1] || null;
+const sectionInUrl = () => matchInUrl() ? "partido" : PATHS[location.pathname.replace(/(.)\/$/, "$1")] || "inicio";
+const scrolls = {};        // por dónde iba cada dirección, para volver al mismo sitio
+let here = null;           // dirección que se está viendo
+let cameFrom = null;       // sección desde la que se abrió el partido: "← Volver" equivale a Atrás
+history.scrollRestoration = "manual";
+
+function go(path) {
+  if (path !== location.pathname) {
+    scrolls[here] = window.scrollY;
+    cameFrom = sectionInUrl();
+    history.pushState(null, "", path);
   }
-  if (id === "tab-jugadores") drawPlayers();
+  route(0);
 }
-for (const [t] of TABS) {
-  $(t).addEventListener("click", () => showTab(t));
-  $(t).addEventListener("keydown", (e) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    const i = TABS.findIndex(x => x[0] === t), step = e.key === "ArrowRight" ? 1 : TABS.length - 1;
-    const next = TABS[(i + step) % TABS.length][0];
-    showTab(next); $(next).focus();
-  });
+function openMatch(id) { go("/partido/" + id); }
+function closeMatch() { if (cameFrom) history.back(); else go("/"); }
+
+function route(scroll) {
+  const sec = sectionInUrl(), id = matchInUrl(), changed = here !== location.pathname;
+  here = location.pathname;
+  for (const p of document.querySelectorAll("main > section")) p.hidden = p.id !== "panel-" + sec;
+  for (const a of document.querySelectorAll(".menu a"))
+    if (a.dataset.sec === sec) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  if (sec === "jugadores") { player = null; openKpi = null; drawPlayers(); }
+  if (sec === "visitas") drawVisits();
+  if (id) drawMatch(id);
+  showNow();
+  const m = id && matches.find(x => x.id === id);
+  document.title = (m ? "Partido del " + longDay(new Date(m.start)).toLowerCase().replace(",", "") + " · " : id || sec === "inicio" ? "" : (NAMES[sec] || "Visitas") + " · ")
+                 + "FUTWATCH NEWS";
+  window.scrollTo(0, scroll);
+  if (changed) countVisit(sec);
+}
+window.addEventListener("popstate", () => { scrolls[here] = window.scrollY; cameFrom = null; route(scrolls[location.pathname] || 0); });
+
+// los enlaces de la propia web cambian de sección sin recargar (con Ctrl, rueda, etc. se abren como siempre)
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href^='/']");
+  if (!a || a.target || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); go(a.getAttribute("href"));
+});
+
+/** Aviso debajo del menú mientras hay un partido en juego (en Directo no hace falta). */
+function showNow() { $("now").hidden = liveState !== "directo" || sectionInUrl() === "directo"; }
+
+// ---------- visitas: un contador por sección y mes en Firestore, sin cookies ni datos de quien entra ----------
+const VISITS = DB.slice(DB.indexOf("projects/")) + "/visitas/";
+
+/** Suma una visita. Si falla, la web sigue igual. */
+function countVisit(sec) {
+  if (!NAMES[sec] || !/\.web\.app$|\.firebaseapp\.com$/.test(location.hostname)) return;     // en pruebas no cuenta
+  fetch(DB + ":commit?key=" + encodeURIComponent(cfg.apiKey), { method: "POST", keepalive: true,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ writes: [{ transform: { document: VISITS + sec + "_" + ymd(new Date()).slice(0, 7),
+                                                   fieldTransforms: [{ fieldPath: "n", increment: { integerValue: "1" } }] } }] })
+  }).catch(() => { });
+}
+
+async function drawVisits() {
+  const box = $("panel-visitas");
+  box.replaceChildren(el("h2", null, "Visitas"), el("div", "msg", "Cargando…"));
+  try {
+    const docs = [];
+    let page = "";
+    do {
+      const r = await fetch(DB + "/visitas?pageSize=300&key=" + encodeURIComponent(cfg.apiKey) + (page && "&pageToken=" + encodeURIComponent(page)));
+      if (!r.ok) throw new Error("Firestore respondió " + r.status);
+      const j = await r.json(); docs.push(...(j.documents || [])); page = j.nextPageToken || "";
+    } while (page);
+    const total = {}, months = {};
+    for (const d of docs) {
+      const [sec, month] = d.name.split("/").pop().split("_"), n = Number(val(d.fields.n)) || 0;
+      if (!NAMES[sec]) continue;
+      total[sec] = (total[sec] || 0) + n;
+      (months[month] = months[month] || {})[sec] = n;
+    }
+    const table = (title, data) => {
+      const t = el("table"), head = el("tr"), tb = el("tbody"), thead = el("thead");
+      for (const x of ["Sección", "Visitas"]) { const th = el("th", "dim", x); th.scope = "col"; head.append(th); }
+      thead.append(head);
+      for (const [k, name] of [...Object.entries(NAMES), [null, "Total"]]) {
+        const tr = el("tr"), th = el("th", null, name); th.scope = "row";
+        const n = k ? data[k] || 0 : Object.values(data).reduce((s, v) => s + v, 0);
+        const td = el("td", null, n.toLocaleString("es-ES")); td.style.fontWeight = k ? "400" : "700";
+        tr.append(th, td); tb.append(tr);
+      }
+      t.append(thead, tb);
+      return [title, t];
+    };
+    const [, all] = table("", total);
+    box.replaceChildren(el("h2", null, "Visitas"), all);
+    for (const k of Object.keys(months).sort().reverse()) {
+      const s = monthBlock(k, plural(Object.values(months[k]).reduce((x, v) => x + v, 0), "visita", "visitas"), false);
+      s.style.marginTop = "24px"; s.append(table("", months[k])[1]); box.append(s);
+    }
+    box.append(el("p", "note", "Se cuenta cada vez que alguien entra en una sección, también tus propias visitas. Esta página no cuenta."));
+  } catch (e) { box.replaceChildren(el("h2", null, "Visitas"), el("div", "msg", "No se pudieron cargar las visitas: " + e.message)); }
 }
 
 $("prev").addEventListener("click", () => { view.setMonth(view.getMonth() - 1); drawCalendar(); });
 $("next").addEventListener("click", () => { view.setMonth(view.getMonth() + 1); drawCalendar(); });
 
-// se abre en Directo si hay algo que enseñar; si no, en Calendario
-loadLive().then(() => { if (liveState === "vacio") showTab("tab-calendario"); });
+$("today").textContent = longDay(new Date());
+route(0);
+loadLive();
 setInterval(() => { if (!document.hidden) loadLive(); }, LIVE_EVERY_MS);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadLive(); });
 
-load().then(() => {
+const history_ = load().then(() => {
   if (matches.length) {       // abrir en el mes del último partido
     const d = new Date(matches[0].start);
     view = new Date(d.getFullYear(), d.getMonth(), 1);
   }
-  drawCalendar(); drawList();
-  if (!$("panel-jugadores").hidden) drawPlayers();
-}).catch(e => {
-  drawCalendar();
-  $("list").replaceChildren(el("div", "msg", "No se pudo cargar el historial: " + e.message));
+}, e => { loadError = "No se pudo cargar el historial: " + e.message; });
+Promise.all([history_, loadCovers()]).then(() => {
+  loaded = true;
+  drawHome(); drawCalendar(); drawList();
+  if (loadError) $("list").replaceChildren(el("div", "msg", loadError));
+  if (sectionInUrl() === "jugadores" && !player) drawPlayers();
+  if (matchInUrl()) drawMatch(matchInUrl());
 });
 </script>
 </body>

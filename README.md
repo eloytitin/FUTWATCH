@@ -92,15 +92,32 @@ Pantallas del móvil en la **1.9** (maqueta recreada a partir del código actual
 
 ## Web — https://futwatch-b53a8.web.app
 
+Con el aspecto de un diario deportivo (FUTWATCH NEWS). Cada sección tiene su dirección: `/`, `/directo`, `/calendario` y `/jugadores`.
+
+- **Inicio**: las portadas de los partidos, seguidas, de la más reciente a la más antigua y en desplegables por mes. Al tocar una se
+  abre su partido. También salen los últimos resultados y los máximos goleadores.
+- **Ver partido en directo**: aviso debajo del menú mientras hay un partido en juego; lleva a Directo.
 - **Directo**: fecha, hora de inicio, alineaciones en la pista, marcador y cronología de goles y asistencias.
   Al terminar: hora de fin y duración.
-- **Calendario**: días con partido, con el color del equipo que ganó (mitad y mitad si hubo empate). Al tocar uno salen el resultado, los equipos, los goles y la duración, y se puede
-  copiar el resumen para WhatsApp.
+- **Calendario**: días con partido, con el color del equipo que ganó (mitad y mitad si hubo empate). Debajo, el
+  histórico en secciones desplegables por mes (DICIEMBRE 2026, ENERO 2027…), con la del último partido abierta.
+- **Página del partido**: se abre al tocar un partido y tiene su propio enlace. Salen el marcador con los goleadores, la
+  **portada**, los datos destacados, los goles y asistencias de cada jugador y la cronología, y se puede enviar o copiar el resumen para WhatsApp.
 - **Jugadores**: tabla de todos los partidos y **ficha de jugador** con 16 datos (partidos, victorias, rachas,
   minutos, goles, asistencias…), cada uno con su gráfica por partido.
+- **Visitas** (`/visitas`, no está en el menú): cuántas veces se ha entrado en cada sección, en total y por mes. Son contadores en
+  Firestore (colección `visitas`), sin cookies ni datos de quien entra. Necesitan las reglas de `firestore.rules`, que se publican
+  aparte de la web; antes de publicarlas hay que cambiar `PON_AQUI_TU_EMAIL` por el correo del dueño.
 - Cualquiera con el enlace puede verla. Solo la cuenta del dueño puede guardar partidos.
 
-Capturas de la web real con los partidos de prueba (nombres inventados):
+**Publicar la web**: se hace desde GitHub, sin ordenador, en el repositorio privado `futwatch-portadas`, que junta el código de la
+rama `main` de este con las imágenes de las portadas. Para publicar un cambio de código, allí: Actions, «Publicar la web», Run
+workflow. Las imágenes no se suben aquí, porque llevan caras de personas reales. Los pasos para poner o cambiar una portada
+están en [`GUIA-PORTADAS.md`](GUIA-PORTADAS.md), apartado 8.
+
+Al compartir por WhatsApp el enlace de un partido con portada (`/partido/<id>`), sale la portada en miniatura.
+
+Capturas de la web en la 1.9, antes del diseño de diario, con partidos de prueba (nombres inventados):
 
 <p>
   <img src="capturas/v1.9/web_1_calendario.png" width="24%" alt="Web: calendario">
@@ -117,6 +134,7 @@ Capturas de la web real con los partidos de prueba (nombres inventados):
 - `capturas/`: maquetas y capturas de la última versión, con su `LEEME.md`.
 - `diagramas/`: diagramas de flujo de la 1.5.
 - `notas/`: notas de cada versión.
+- [`GUIA-PORTADAS.md`](GUIA-PORTADAS.md): cómo hacer la portada de cada partido. `portadas/partidos.py` saca los datos.
 - `INSTALAR.md`: cómo instalar los APK en el reloj y en el móvil.
 
 Cada versión tiene su etiqueta y su página en **Releases**. La clave de firma (`keystore/`, `*.jks`) no se sube al
