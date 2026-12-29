@@ -8,13 +8,13 @@ del partido**, **app del móvil** y **web** con el historial. Paquete `es.futsal
   <img src="capturas/v1.9/esfera_vista_previa.png" width="260" alt="Esfera FUTWATCH Partido">
 </p>
 
-## Instalar (versión 1.9.7)
+## Instalar (versión 1.9.8)
 
 | Qué | Enlace |
 |---|---|
 | Reloj | [FUTWATCH-reloj-v1.9.7.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-reloj-v1.9.7.apk) |
 | Esfera del partido (reloj) | [FUTWATCH-esfera-v1.9.1.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-esfera-v1.9.1.apk) |
-| Móvil | [FUTWATCH-movil-v1.9.7.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.9.7.apk) |
+| Móvil | [FUTWATCH-movil-v1.9.8.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.9.8.apk) |
 | Web (no se instala) | https://futwatch-b53a8.web.app |
 
 Los pasos, en [INSTALAR.md](INSTALAR.md). **Apple Watch** (Ultra 2, watchOS 26.6): versión en

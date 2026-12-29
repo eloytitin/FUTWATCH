@@ -750,7 +750,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         Wearable.getDataClient(this).removeListener(this);
     }
 
-    /** Al volver a la app desde WhatsApp: si lo copiado trae equipos nuevos, se envían solos. */
+    /** Al volver a la app desde WhatsApp: si lo copiado trae equipos nuevos y completos, se envían solos. */
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) pasteClipboard(false);
@@ -788,7 +788,12 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         color.setText(t.color);
         prefs.edit().putLong("teamsAt", System.currentTimeMillis()).apply();
         showLineupDate();
-        if (t.foundHeader && !t.blanco.isEmpty() && !t.color.isEmpty()) return true;
+        if (t.foundHeader && !t.blanco.isEmpty() && !t.color.isEmpty()) {
+            String problem = t.problem();
+            if (problem == null) return true;
+            fail(problem + " No la he enviado: revisa las cajas y pulsa Reenviar.");
+            return false;
+        }
         fail(t.foundHeader
                 ? "Solo he encontrado un equipo. Revisa las cajas y pulsa Reenviar."
                 : "No pone \"Blanco\" ni \"Color\": lo he puesto todo en Blanco. "

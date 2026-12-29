@@ -54,6 +54,21 @@ final class TeamText {
         return out;
     }
 
+    /**
+     * Por qué no conviene enviar los equipos sin mirarlos (alineación a medias o con texto del chat), o null si
+     * parecen completos.
+     */
+    String problem() {
+        List<String> b = Names.split(blanco), c = Names.split(color);
+        List<String> all = new ArrayList<>(b);
+        all.addAll(c);
+        for (String n : all)
+            if (n.contains(":") || n.length() > 25) return "\"" + n + "\" no parece un jugador.";
+        if (b.size() < 3 || c.size() < 3 || Math.abs(b.size() - c.size()) > 1)
+            return "La alineación parece incompleta: Blanco " + b.size() + " · Color " + c.size() + ".";
+        return null;
+    }
+
     static TeamText parse(String text) {
         List<String> msgs = messages(text);
         String best = null, partial = null;
