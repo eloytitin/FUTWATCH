@@ -22,9 +22,32 @@ async function acabados(ahora, pedir) {
   }));
 }
 
+/**
+ * Comprueba la clave sin empezar ninguna portada: manda un texto más largo de lo permitido (65.536 caracteres), que con la
+ * clave buena se rechaza con un 400 y con una mala, con un 401. Cuando sale bien no se repite; si no, una vez por hora.
+ */
+async function probarClave(env, memoria, ahora, pedir) {
+  const antes = await memoria.get("clave");
+  if (antes && (antes.que === "correcta" || ahora - antes.cuando < 60 * MIN)) return antes.que;
+  let que;
+  try {
+    const r = await avisar(env, pedir, "x".repeat(70000));
+    que = r.status === 400 ? "correcta" : "HTTP " + r.status;
+  } catch { que = "sin conexión"; }
+  await memoria.put("clave", { que, cuando: ahora });
+  return que;
+}
+
+const avisar = (env, pedir, text) => pedir(env.FIRE_URL, {
+  method: "POST",
+  headers: { Authorization: "Bearer " + env.FIRE_TOKEN, "anthropic-version": "2026-10-21", "Content-Type": "application/json" },
+  body: JSON.stringify({ text }),
+});
+
 export async function mirar(env, memoria, ahora, pedir) {
   const estado = { mirado: new Date(ahora).toISOString(), configurado: Boolean(env.FIRE_URL && env.FIRE_TOKEN), partidos: [] };
   try {
+    if (estado.configurado) estado.clave = await probarClave(env, memoria, ahora, pedir);
     for (const p of await acabados(ahora, pedir)) {
       const nota = (que) => estado.partidos.push({ id: p.id, que });
       if (p.end < Number(env.DESDE ?? 0)) { nota("anterior al vigía"); continue; }
@@ -38,11 +61,7 @@ export async function mirar(env, memoria, ahora, pedir) {
       const dia = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(p.start);
       let error;
       try {
-        const r = await pedir(env.FIRE_URL, {
-          method: "POST",
-          headers: { Authorization: "Bearer " + env.FIRE_TOKEN, "anthropic-version": "2026-10-21", "Content-Type": "application/json" },
-          body: JSON.stringify({ text: `Partido terminado. Día: ${dia}. Id: ${p.id}. Resultado: ${p.marcador}.` }),
-        });
+        const r = await avisar(env, pedir, `Partido terminado. Día: ${dia}. Id: ${p.id}. Resultado: ${p.marcador}.`);
         if (!r.ok) error = "HTTP " + r.status;
       } catch { error = "sin conexión"; }
       if (error) {

@@ -5,7 +5,14 @@ const MIN = 60000, FIN = 1798480769391, ID = "1798477398994";   // partido del 2
 const memoria = () => { const m = new Map(); return { get: async (k) => m.get(k), put: async (k, v) => void m.set(k, v) }; };
 const env = { FIRE_URL: "https://aviso.test/fire", FIRE_TOKEN: "x", DESDE: "0" };
 let avisos, respuesta;
-const pedir = async (u, o) => u === env.FIRE_URL ? (avisos.push(JSON.parse(o.body).text), respuesta()) : fetch(u, o);
+let pruebas = 0;
+const pedir = async (u, o) => {
+  if (u !== env.FIRE_URL) return fetch(u, o);
+  const { text } = JSON.parse(o.body);
+  if (text.length > 65536) { pruebas++; return new Response("", { status: o.headers.Authorization === "Bearer x" ? 400 : 401 }); }
+  avisos.push(text);
+  return respuesta();
+};
 const bien = () => new Response("{}"), mal = () => new Response("", { status: 503 });
 const que = (e) => e.partidos.find((p) => p.id === ID)?.que;
 
@@ -27,4 +34,10 @@ assert.equal(que(await mirar({ ...env, DESDE: String(FIN + 1) }, m, FIN + 20 * M
 assert.equal(que(await mirar({ DESDE: "0" }, m, FIN + 20 * MIN, pedir)), "falta la clave");
 assert.equal(que(await mirar(env, m, FIN + 25 * 60 * MIN, pedir)), undefined);
 assert.equal(avisos.length, 0);
+
+pruebas = 0; m = memoria();
+assert.equal((await mirar(env, m, FIN, pedir)).clave, "correcta");
+assert.equal((await mirar(env, m, FIN + 90 * MIN, pedir)).clave, "correcta");
+assert.equal(pruebas, 1);
+assert.equal((await mirar({ ...env, FIRE_TOKEN: "mala" }, memoria(), FIN, pedir)).clave, "HTTP 401");
 console.log("Todo bien");
