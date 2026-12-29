@@ -1,4 +1,14 @@
 {
-  "hosting": { "public": "public", "ignore": ["firebase.json", "**/.*"] },
+  "hosting": {
+    "public": "public",
+    "ignore": ["firebase.json", "**/.*"],
+    "predeploy": ["node herramientas/preparar_web.js"],
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "rewrites": [{ "source": "/partido/**", "destination": "/index.html" }],
+    "headers": [
+      { "source": "/portadas/**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, noimageindex" }] }
+    ]
+  },
   "firestore": { "rules": "firestore.rules" }
 }

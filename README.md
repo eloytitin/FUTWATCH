@@ -92,11 +92,20 @@ Pantallas del móvil en la **1.9** (maqueta recreada a partir del código actual
 
 - **Directo**: fecha, hora de inicio, alineaciones en la pista, marcador y cronología de goles y asistencias.
   Al terminar: hora de fin y duración.
-- **Calendario**: días con partido, con el color del equipo que ganó (mitad y mitad si hubo empate). Al tocar uno salen el resultado, los equipos, los goles y la duración, y se puede
-  copiar el resumen para WhatsApp.
+- **Calendario**: días con partido, con el color del equipo que ganó (mitad y mitad si hubo empate). Debajo, el
+  histórico en secciones desplegables por mes (DICIEMBRE 2026, ENERO 2027…), con la del último partido abierta.
+- **Página del partido**: se abre al tocar un partido y tiene su propio enlace. Salen el marcador con los goleadores, la
+  **portada**, los datos destacados, los goles y asistencias de cada jugador y la cronología, y se puede enviar o copiar el resumen para WhatsApp.
 - **Jugadores**: tabla de todos los partidos y **ficha de jugador** con 16 datos (partidos, victorias, rachas,
   minutos, goles, asistencias…), cada uno con su gráfica por partido.
 - Cualquiera con el enlace puede verla. Solo la cuenta del dueño puede guardar partidos.
+
+**Poner o cambiar una portada**: `python3 codigo/web/herramientas/portada.py <id del partido> <imagen>` y volver a publicar
+la web (`firebase deploy --only hosting`, desde `codigo/web`). El id es el número de la dirección del partido. Las imágenes
+no se suben a GitHub, porque llevan caras de personas reales: al publicar, las que falten en la carpeta se recuperan de la
+propia web.
+
+Al compartir por WhatsApp el enlace de un partido con portada (`/partido/<id>`), sale la portada en miniatura.
 
 Capturas de la web real con los partidos de prueba (nombres inventados):
 
