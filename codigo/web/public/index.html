@@ -38,10 +38,21 @@
   .dim { color:var(--dim); }
 
   /* Publicidad de fondo, como en los diarios deportivos: fija detrás de la página, que va centrada. Son marcas inventadas y de broma
-     (lista ADS); en cada visita sale una distinta. Solo en pantallas anchas; en el móvil no hay sitio. */
+     (lista ADS); en cada visita sale una distinta. En pantallas estrechas no hay sitio a los lados: sale un solo anuncio pequeño
+     (.spot), tras la primera portada en Inicio y al final en las demás. El de Inicio es una ventana al anuncio, que se queda fijo. */
   .ad { display:none; }
+  .spot { position:relative; height:190px; overflow:hidden; clip-path:inset(0); color:#fff; background:var(--c3); }
+  .spot .in { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:18px; padding:0 14px;
+              background:radial-gradient(circle at 50% 50%,var(--c1) 0,var(--c2) 45%,var(--c3) 100%); }
+  .spot.win { margin:6px -16px 10px; } .spot.win .in { position:fixed; }
+  .spot img { height:150px; width:auto; max-width:34vw; flex-shrink:0; }
+  .spot .say { display:grid; gap:8px; justify-items:start; min-width:0; font:400 21px/1.15 var(--head); text-transform:uppercase; }
+  .spot .say > span { white-space:pre-line; }
+  .spot em { font-style:normal; color:var(--ac); }
+  .spot .logo { font-size:25px; transform:skewX(-8deg); }
+  .spot .fine { font:400 11px/1.3 system-ui,sans-serif; text-transform:none; max-width:240px; }
   @media (min-width:1240px) {
-    body { background:#222; }
+    .spot, #spot { display:none; }
     .page { position:relative; width:1040px; margin:76px auto 0; background:var(--bg); box-shadow:0 0 28px rgba(0,0,0,.5); }
     .page .wrap { padding-left:24px; padding-right:24px; }
     .ad { display:block; position:fixed; inset:0; z-index:-1; pointer-events:none; user-select:none; color:#fff;
@@ -331,6 +342,7 @@
   <!-- recuento de visitas: /visitas (no está en el menú) -->
   <section id="panel-visitas" class="visits" aria-label="Visitas" hidden></section>
 </main>
+<div id="spot" hidden></div>
 <footer class="foot"><div class="wrap">Futwatch News · Diario de fútbol sala</div></footer>
 </div>
 <script src="/config.js"></script>
@@ -391,28 +403,44 @@ const ADS = [
     css: "--c1:#4a4a5c;--c2:#2a2a35;--c3:#0c0c12;--ac:#ffb000;--ac2:#ffb000;--ls:14" },
 ];
 
-/** Enseña el anuncio siguiente al de la última visita; la primera vez, uno al azar. */
-function drawAd() {
-  if ($("ad").childElementCount || !matchMedia("(min-width:1240px)").matches) return;
+/** El anuncio de esta visita: el siguiente al de la última; la primera vez, uno al azar. */
+const AD = (() => {
   let n = Math.floor(Math.random() * ADS.length);
   try {
     const last = parseInt(localStorage.getItem("publi"), 10);
     if (last >= 0) n = (last + 1) % ADS.length;
     localStorage.setItem("publi", n);
   } catch (e) { }
-  const ad = ADS[n], text = (cls, s) => {
-    const x = el("span", cls);
-    s.split("*").forEach((t, i) => x.append(i % 2 ? el("em", null, t) : t));
-    return x;
-  };
-  const pic = (k) => { const i = el("img"); i.src = "/publi/" + ad.img + "-" + k + ".svg"; i.alt = ""; return i; };
+  return ADS[n];
+})();
+/** Texto del anuncio; lo que va entre asteriscos, en el color que destaca. */
+function adText(cls, s) {
+  const x = el("span", cls);
+  s.split("*").forEach((t, i) => x.append(i % 2 ? el("em", null, t) : t));
+  return x;
+}
+function adPic(k) { const i = el("img"); i.loading = "lazy"; i.src = "/publi/" + AD.img + "-" + k + ".svg"; i.alt = ""; return i; }
+
+/** Fondo de las pantallas anchas. */
+function drawAd() {
+  if ($("ad").childElementCount || !matchMedia("(min-width:1240px)").matches) return;
   const side = (cls, ...items) => { const s = el("div", "side " + cls), box = el("div", "in"); box.append(...items); s.append(box); return s; };
   const top = el("div", "top");
-  top.append(text(null, ad.top), text("cta", ad.offer));
-  $("ad").style.cssText = ad.css;
+  top.append(adText(null, AD.top), adText("cta", AD.offer));
+  $("ad").style.cssText = AD.css;
+  document.documentElement.style.background = AD.css.match(/--c3:(#\w+)/)[1];      // por si el navegador enseña algo más allá del anuncio
   $("ad").append(top,
-    side("l", text("logo", ad.logo), pic(1), text(null, ad.left), text("cta", ad.cta)),
-    side("r", text(null, ad.right), pic(2), text("logo", ad.logo), text("cta", ad.offer), text("fine", ad.fine)));
+    side("l", adText("logo", AD.logo), adPic(1), adText(null, AD.left), adText("cta", AD.cta)),
+    side("r", adText(null, AD.right), adPic(2), adText("logo", AD.logo), adText("cta", AD.offer), adText("fine", AD.fine)));
+}
+
+/** Anuncio pequeño de las pantallas estrechas. win: ventana a un anuncio fijo, que se destapa al desplazar. */
+function adSpot(win) {
+  const s = el("div", "spot" + (win ? " win" : "")), box = el("div", "in"), say = el("div", "say");
+  s.setAttribute("aria-hidden", "true"); s.style.cssText = AD.css;
+  say.append(adText("logo", AD.logo), adText(null, AD.left), adText("fine", AD.fine));
+  box.append(adPic(1), say); s.append(box);
+  return s;
 }
 
 // ---------- nombres ----------
@@ -844,7 +872,7 @@ function drawHome() {
   if (!list.length) box.append(el("div", "msg", "Todavía no hay portadas."));
   for (const [k, issues] of byMonth(list, x => ymd(x.day).slice(0, 7))) {
     const s = monthBlock(k, plural(issues.length, "portada", "portadas"), !box.children.length);
-    for (const x of issues) s.append(issueBlock(x));
+    for (const x of issues) { s.append(issueBlock(x)); if (x === list[0]) s.append(adSpot(true)); }
     box.append(s);
   }
   drawAside();
@@ -1137,6 +1165,7 @@ function route(scroll) {
   if (sec === "visitas") drawVisits();
   if (id) drawMatch(id);
   showNow();
+  $("spot").hidden = sec === "inicio" || sec === "visitas";      // Inicio ya lleva el suyo entre las portadas
   const m = id && matches.find(x => x.id === id);
   document.title = (m ? "Partido del " + longDay(new Date(m.start)).toLowerCase().replace(",", "") + " · " : id || sec === "inicio" ? "" : (NAMES[sec] || "Visitas") + " · ")
                  + "FUTWATCH NEWS";
@@ -1214,6 +1243,7 @@ $("next").addEventListener("click", () => { view.setMonth(view.getMonth() + 1); 
 
 $("today").textContent = longDay(new Date());
 drawAd();
+$("spot").append(adSpot(false));
 window.addEventListener("resize", drawAd);
 route(0);
 loadLive();
