@@ -79,3 +79,4 @@ Descartado: el primer modelo que se probó en Krea (FLUX.2 Klein; las caras no s
 - Comprobar resultado, minutos, goles, asistencias, nombres, tildes, textos cortados y caras tapadas.
 - Guardar en `CRONICAS/AAAA-MM-DD/portada-AAAA-MM-DD.jpg`, con la plantilla al lado, y mandársela al dueño del proyecto. Si ya existe una con ese nombre, no pisarla.
 - No publicarla en la web hasta que él la dé por buena.
+- Excepción: las portadas automáticas, las que empiezan solas al acabar el partido (`codigo/vigia`), se publican sin esperar. Así lo eligió él el 29/12/2026. Por eso hay que repasarlas con más cuidado, dejar fuera lo dudoso y no publicar una cara que claramente no se parece. Después se le manda el enlace.
