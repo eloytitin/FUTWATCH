@@ -208,12 +208,15 @@
   .squads td { width:34px; font-weight:700; } .squads .zero { color:var(--dim); font-weight:400; }
 
   .line { list-style:none; margin:0; padding:0; }
-  .line li { display:grid; grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr); gap:10px; align-items:center; padding:8px 0;
+  .line li { display:grid; grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr); gap:10px; align-items:center; padding:8px 0;
              border-bottom:1px solid var(--line); }
-  .line .mid { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--dim); }
-  .line .mid b { font:400 17px/1.2 var(--head); color:#fff; background:var(--ink); padding:3px 7px; white-space:nowrap; }
-  .line .ev { font-weight:700; line-height:1.25; } .line .ev small { display:block; font-size:13px; font-weight:400; color:var(--dim); }
-  .line .B .ev { text-align:right; } .line .C .ev { grid-column:3; } .line .C .mid { grid-column:2; grid-row:1; }
+  .line .min { grid-column:2; grid-row:1; font:400 22px/1 var(--head); color:#fff; background:var(--ink); padding:7px 0; text-align:center; }
+  .line .goal { display:flex; align-items:center; gap:10px; min-width:0; }
+  .line .B .goal { grid-column:1; justify-content:flex-end; text-align:right; } .line .C .goal { grid-column:3; grid-row:1; }
+  .line .goal b { font:400 18px/1.2 var(--head); color:var(--ink); padding:3px 7px; border:2px solid var(--ink); white-space:nowrap; }
+  .line .B .goal b { background:#fff; } .line .C .goal b { background:var(--orange); }
+  .line .ev { font-weight:700; line-height:1.25; min-width:0; overflow-wrap:anywhere; }
+  .line .ev small { display:block; font-size:13px; font-weight:400; color:var(--dim); }
 
   @media (min-width:900px) {
     .match { grid-template-columns:minmax(0,2fr) minmax(0,3fr); column-gap:36px; }
@@ -702,7 +705,7 @@ function squadsBlock(squads) {
   return box;
 }
 
-/** Cronología a dos lados: Blanco a la izquierda, Color a la derecha y en medio el minuto y cómo iba el marcador. */
+/** Cronología a dos lados: en el centro el minuto y, en el lado del equipo que marca, el marcador y el goleador. */
 function timeline(goals) {
   const card = el("section", "card"), ol = el("ol", "line");
   card.append(el("h3", null, "Cronología"));
@@ -710,11 +713,12 @@ function timeline(goals) {
   let b = 0, c = 0;
   for (const g of goals) {
     if (g.t === "B") b++; else c++;
-    const li = el("li", g.t), ev = el("div", "ev " + (g.t === "B" ? "white" : "orange")), mid = el("div", "mid");
+    const li = el("li", g.t), ev = el("div", "ev " + (g.t === "B" ? "white" : "orange")), goal = el("div", "goal");
     ev.append(el("span", "sr", g.t === "B" ? "Blanco: " : "Color: "), g.og ? "Autogol de " + g.s : g.s + (g.p ? " (P)" : ""));
     if (g.a && !g.og) ev.append(el("small", null, "asist. " + g.a));
-    mid.append(el("span", null, g.m + "'"), el("b", null, b + "-" + c));
-    li.append(ev, mid); ol.append(li);
+    const score = el("b", null, b + "-" + c);
+    if (g.t === "B") goal.append(ev, score); else goal.append(score, ev);
+    li.append(el("div", "min", g.m + "'"), goal); ol.append(li);
   }
   card.append(ol);
   return card;
