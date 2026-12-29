@@ -7,7 +7,7 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 ## 1. Sacar los datos del partido
 - Ejecutar `python3 portadas/partidos.py AAAA-MM-DD`. Lee la web de FUTWATCH y da el número de jornada, el resultado, los equipos y los goles y asistencias de cada uno, con su minuto.
 - En cada gol: `t` es el equipo (B Blanco, C Color), `s` el goleador, `a` el asistente, `m` el minuto, `p` penalti y `og` autogol. Un autogol no cuenta como gol de nadie.
-- El número de jornada es el orden del partido. El 28/12/2026 fue la jornada 2. Si aparecen partidos de prueba, no contarlos.
+- El número de jornada es el orden del partido. El 21/12/2026 fue la jornada 1 y el 28/12/2026, la 2. Si aparecen partidos de prueba, no contarlos.
 - No inventar nunca datos del partido.
 
 ## 2. Recoger las anécdotas
@@ -27,7 +27,10 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 
 ## 4. Escribir los textos
 - Humor de [Memedeportes](https://www.memedeportes.com/): titular seco y remate. Faltón, pero sobre el juego y la actitud.
-- Un titular grande para toda la portada, una faja con el resultado y, **para cada jugador**, un titular de noticia y un comentario algo desarrollado con chiste sobre sus goles y asistencias.
+- Un titular grande para toda la portada, una faja con el resultado y, **para cada jugador**, un titular de noticia y un comentario corto con chiste sobre sus goles y asistencias.
+- El titular grande sale de lo más sonado: una anécdota contada por él o, si no hay, cómo fue el partido (remontada, gol al final, empate tirado).
+- Reconstruir el marcador gol a gol antes de escribir: de ahí salen los mejores remates (quién adelantó, quién empató, cuántos minutos duró la ventaja).
+- Todo mezclado con noticias de actualidad: el titular de la noticia, con el jugador en el lugar del protagonista.
 - Nada de parodias de novelas: «literario» quería decir comentarios más desarrollados.
 - Ejemplo: **«[Jugador] atiende en menos de tres minutos y con trato humano».** Un gol, una asistencia y un cliente que no piensa volver a llamar.
 
@@ -37,20 +40,28 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - Escenas distintas entre sí y distintas de las de portadas anteriores.
 - Sin armas, banderas, insignias reales ni marcas. Nada sexual ni humillante.
 
-## 6. Generar las imágenes con IA (Cloudflare)
+## 6. Generar las imágenes con IA
 - **Siempre fotorrealista, nunca dibujo.** Cuerpo, ropa, fondo y expresión nuevos. No pegar recortes de sus fotos: solo sirven de referencia de la cara.
 - Caras en `CRONICAS/banco-caras/`. La mejor de cada jugador es la primera de su lista en `indice.json`, no siempre la `_01`. Leer antes `LEEME.md`: avisa de las fotos que no sirven de referencia y de los jugadores que se llaman igual y se distinguen por el día del partido. Solo adultos. Hay una copia de respaldo privada en el Google Drive del dueño del proyecto; la que manda es la de la carpeta compartida.
-- De cada jugador, elegir hasta cuatro fotos (`_foto.jpg`): de cara, sin gafas de sol y con buena luz. Recortarlas a la cabeza y los hombros, con una sola persona y menos de 512 px por lado. No poner nombres en los archivos que se suben ni en los prompts.
-- Crear antes la carpeta `/tmp/cf` y generar de una en una con `CRONICAS/pruebas-ia/comparativa-servicios/cloudflare/generar.sh <salida.jpg> <semilla> "<prompt>" <hasta 4 fotos>`. Usa el modelo FLUX.2 Klein 9B y da imágenes de 896 × 1120.
-- La dirección del programa es secreta y está en la carpeta compartida, al lado del script. **No escribirla nunca en este repositorio.**
-- Prompt base: *Same man as in the reference photos. Keep his exact face, hairline, hair and beard, clearly recognizable, natural skin, no beautifying, not younger. [pelo y barba reales]. [escena, ropa y gesto]. Medium shot, large head, head fully in frame, realistic body and hands. Photorealistic editorial press photograph. No text, no letters, no logos, no flags, no weapons.*
-- Funciona mejor un plano medio con la cabeza grande, y describir en el prompt cómo son su pelo y su barba.
-- **Cupo gratis:** unas 13 imágenes al día, que se renuevan a la 01:00 (hora de Madrid en invierno). Da para diez jugadores y unas tres repeticiones. Al agotarse sale el error 4006 y no cobra. Tiene que ser gratis: no activar ningún pago. Un solo hilo gasta el cupo.
-- Error 3030: el filtro ha bloqueado esa combinación. Cambiar de escena, no insistir con la misma.
-- **El parecido lo juzga el dueño del proyecto**, no quien genera: enseñarle cada resultado al lado de las fotos reales. Repetir los que no valgan.
+- De cada jugador, elegir varias fotos (`_foto.jpg`): de cara, sin gafas de sol y con buena luz. Recortarlas a la cabeza y los hombros, con una sola persona. No poner nombres en los archivos que se suben ni en los prompts.
+- Escribir antes las escenas en `CRONICAS/AAAA-MM-DD/ia-individual/escenas.md`, una por jugador, con sus fotos por orden de importancia.
+- **El parecido lo juzga el dueño del proyecto**, no quien genera: enseñarle cada resultado al lado de las fotos reales.
 - Mirar también manos, piernas y letras raras en el fondo. Si algo ha salido mal, recortarlo o repetir.
-- **Alternativa con mejor parecido:** Krea con el modelo Muse Image 2. En la jornada 2 el dueño del proyecto dio por buenas las diez caras. No es gratis de forma continua: cada imagen gasta unas 7,4 unidades del saldo. Usarlo solo si él lo pide, y nunca comprar saldo.
-- Descartado: el primer modelo que se probó en Krea (las caras no se parecían) y Hugging Face (cupo demasiado corto).
+- **Tiene que ser gratis.** No comprar saldo ni gastar unidades compradas sin su permiso. Un solo hilo gasta los cupos.
+
+**Mejor parecido: Krea con Muse Image 2** (`meta/muse-image-2-edit`)
+- En la jornada 2 el dueño del proyecto dio por buenas las diez caras. Hasta tres fotos por jugador, de unos 800 px. Cada imagen gasta unas 7,4 unidades.
+- Krea anuncia 100 unidades gratis al día, unas 13 imágenes. **Falta comprobar que se renuevan en su cuenta**: mirar el saldo gratis antes de empezar.
+- Prompt: *Create a new photorealistic editorial press photograph of the same man shown in all the reference images. [escena, ropa, gesto], looking at the camera. Keep his exact face from the reference photos: [pelo, barba, forma de la cara]. Clearly recognizable, same age, natural skin, no beautifying. Vertical 2:3 portrait, medium shot, head large and centred with some space above the hair, face well lit, realistic hands. No text, no letters, no logos, no flags.*
+- La foto del protagonista, de cuerpo entero o casi, porque va grande.
+
+**Reserva gratis: Cloudflare** (FLUX.2 Klein 9B)
+- Se parece menos, pero es gratis: unas 13 imágenes al día, que se renuevan a la 01:00 (hora de Madrid en invierno). Al agotarse sale el error 4006 y no cobra.
+- Hasta cuatro fotos, de menos de 512 px por lado. Crear antes `/tmp/cf` y generar de una en una con `CRONICAS/pruebas-ia/comparativa-servicios/cloudflare/generar.sh <salida.jpg> <semilla> "<prompt>" <fotos>`. Da imágenes de 896 × 1120.
+- La dirección del programa es secreta y está al lado del script. **No escribirla nunca en este repositorio.**
+- Error 3030: el filtro ha bloqueado esa combinación. Cambiar de escena, no insistir con la misma.
+
+Descartado: el primer modelo que se probó en Krea (FLUX.2 Klein; las caras no se parecían) y Hugging Face (cupo demasiado corto).
 
 ## 7. Montar la portada
 - Tiene que parecer **la portada de un diario deportivo de quiosco**, no un cartel: papel blanco, texto negro, foto principal grande y noticias de distinto tamaño en columnas.
