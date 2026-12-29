@@ -49,7 +49,7 @@
   .spot .say { display:grid; gap:8px; justify-items:start; min-width:0; font:400 21px/1.15 var(--head); text-transform:uppercase; }
   .spot .say > span { white-space:pre-line; }
   .spot em { font-style:normal; color:var(--ac); }
-  .spot .logo { font-size:25px; transform:skewX(-8deg); }
+  .spot .logo { font-size:min(25px,6.3vw); white-space:nowrap; transform:skewX(-8deg); }
   .spot .fine { font:400 11px/1.3 system-ui,sans-serif; text-transform:none; max-width:240px; }
   @media (min-width:1240px) {
     .spot, #spot { display:none; }
@@ -405,6 +405,26 @@ const ADS = [
     left: "Ella sabe a qué\nhora juegas.\n*Él también*", cta: "Primera foto gratis", right: "Lo sabe todo\nel edificio.\n*Faltas tú*",
     fine: "Publicidad ficticia. Cornelio Astado no existe. Lo del vecino, ni idea.",
     css: "--l1:#171b20;--l2:#1d1c1b;--r1:#1c1c18;--r2:#221c12;--ac:#ffb000;--ac2:#ffb000;--ls:14" },
+  { img: "porteria", logo: "Portería a Cero", top: "Vasectomías. *Vuelves a jugar en una semana. O no*", offer: "2.º conducto gratis",
+    left: "Que no entre\n*ni uno más*", cta: "Cierra la portería", right: "Tres hijos\n*ya es goleada*",
+    fine: "Publicidad ficticia. Portería a Cero no existe. Tus hijos, sí.",
+    css: "--l1:#2b5543;--l2:#366e55;--r1:#264e3b;--r2:#356f52;--ac:#ffe14d;--ac2:#ffe14d;--ls:14" },
+  { img: "banquillo", logo: "Banquillo Dorado", top: "Residencia. *Visitas garantizadas hasta la herencia*", offer: "Plazas libres a diario",
+    left: "Tus hijos ya\nhan pedido\n*el cambio*", cta: "Sal del campo", right: "Aquí no hay\n*partido de vuelta*",
+    fine: "Publicidad ficticia. Banquillo Dorado no existe. Llama a tu padre.",
+    css: "--l1:#9e6e38;--l2:#b18044;--r1:#a9763e;--r2:#b48347;--ac:#ffe9a8;--ac2:#ffe9a8;--ls:13" },
+  { img: "libertad", logo: "Carta de Libertad", top: "Divorcios. *Hay que pasar más tiempo en casa*", offer: "2.º divorcio al 50 %",
+    left: "Ella, el piso.\n*Tú, el balón*", cta: "Recoge tus cosas", right: "Todo a medias.\n*Menos la casa*",
+    fine: "Publicidad ficticia. Carta de Libertad no existe. El balón es tuyo.",
+    css: "--l1:#6e2f33;--l2:#7e2e34;--r1:#6d272b;--r2:#873232;--ac:#ffc94d;--ac2:#ffc94d;--ls:13" },
+  { img: "menisco", logo: "Menisco Directo", top: "Seguro de rodillas. *No cubre rodillas*", offer: "Pésame incluido",
+    left: "Tu rodilla\nya está en un\n*sitio mejor*", cta: "Asegura la otra", right: "No sufrió.\n*Solo hizo crac*",
+    fine: "Publicidad ficticia. Menisco Directo no existe. Tu menisco, tampoco.",
+    css: "--l1:#33404c;--l2:#4c5d6b;--r1:#3d4f5d;--r2:#4b5f70;--ac:#ffd27a;--ac2:#ffd27a;--ls:14" },
+  { img: "prorroga", logo: "Prórroga", top: "Pastillas para durar *más que el calentamiento*", offer: "Tiempo añadido",
+    left: "Que no te piten\nel final en\n*el minuto 3*", cta: "Pide la prórroga", right: "El árbitro ya\n*miraba el reloj*",
+    fine: "Publicidad ficticia. Prórroga no existe. Los tres minutos, sí.",
+    css: "--l1:#244954;--l2:#1c5060;--r1:#1b4654;--r2:#295d6d;--ac:#7fe3f0;--ac2:#ffd200;--ls:19" },
 ];
 
 /** El anuncio de esta visita: el siguiente al de la última; la primera vez, uno al azar. */
