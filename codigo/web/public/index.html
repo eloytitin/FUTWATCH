@@ -70,7 +70,7 @@
             text-transform:uppercase; }
   .mast a:focus-visible, .menu a:focus-visible { outline-color:var(--yellow); outline-offset:-3px; }
   .mast img { width:clamp(36px,9vw,60px); height:auto; flex-shrink:0; }
-    .dateline { background:var(--tile); }
+  .dateline { background:var(--tile); }
   .dateline .wrap { display:flex; flex-wrap:wrap; justify-content:center; gap:0 24px; padding-top:6px; padding-bottom:6px;
                     font:700 15px/1.3 var(--cond); text-transform:uppercase; }
   .menu { position:sticky; top:0; z-index:5; background:var(--ink); color:#fff; }
@@ -199,9 +199,12 @@
   .facts dd small { display:block; font:400 14px/1.4 system-ui,sans-serif; color:var(--dim); margin-top:2px; }
 
   .squads { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
-  .squads caption { text-align:left; font:400 22px/1.2 var(--head); text-transform:uppercase; padding-bottom:4px; }
-  .squads .card:last-child { border-top-color:var(--orange); }
-  .squads th, .squads td { padding:8px 4px; }
+  /* cada equipo en su cuadro, con los colores del marcador */
+  .squads .card { --team:#e6e3dc; border:2px solid var(--team); padding:0; background:#fff; align-self:start; }
+  .squads .card.C { --team:var(--orange); }
+  .squads caption { text-align:left; font:400 22px/1.2 var(--head); text-transform:uppercase; color:var(--ink); background:var(--team); padding:7px 10px; }
+  .squads th, .squads td { padding:8px 4px; } .squads th:first-child { padding-left:10px; } .squads tr > :last-child { padding-right:10px; }
+  .squads tbody tr:last-child > * { border-bottom:0; }
   .squads thead th { font-size:13px; color:var(--dim); }
   .squads tbody th { font-weight:600; overflow-wrap:anywhere; }
   .squads td { width:34px; font-weight:700; } .squads .zero { color:var(--dim); font-weight:400; }
@@ -729,9 +732,9 @@ function factsBlock(d, squads) {
 
 function squadsBlock(squads) {
   const box = el("div", "squads");
-  for (const [t, name, cls] of [["B", "⚪ Blanco", "white"], ["C", "🟠 Color", "orange"]]) {
-    const card = el("section", "card"), table = el("table"), head = el("tr"), thead = el("thead"), tb = el("tbody");
-    table.append(el("caption", cls, name));
+  for (const [t, name] of [["B", "Blanco"], ["C", "Color"]]) {
+    const card = el("section", "card " + t), table = el("table"), head = el("tr"), thead = el("thead"), tb = el("tbody");
+    table.append(el("caption", null, name));
     for (const [short, long] of [["Jugador", "Jugador"], ["G", "Goles"], ["A", "Asistencias"]]) {
       const th = el("th", null, short); th.scope = "col"; th.title = long; if (short !== long) th.setAttribute("aria-label", long);
       head.append(th);
