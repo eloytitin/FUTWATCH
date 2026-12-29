@@ -19,7 +19,10 @@ export class Vigia extends DurableObject {
 const vigia = (env) => env.VIGIA.get(env.VIGIA.idFromName("unico"));
 
 export default {
-  async scheduled(evento, env) { await vigia(env).revisar(); },
+  async scheduled(evento, env) {
+    const { error } = await vigia(env).revisar();
+    if (error) throw new Error(error);   // así sale como fallo en Cloudflare
+  },
   // Solo para comprobar que funciona: cuándo miró por última vez y qué pasó. Sin claves ni anécdotas.
   async fetch(peticion, env) { return Response.json(await vigia(env).estado() ?? { nota: "aún no ha mirado" }); },
 };
