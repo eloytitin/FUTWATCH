@@ -15,6 +15,7 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - Se guardan cifradas. La clave está en la carpeta compartida del proyecto: no subir nunca al repositorio ni la clave ni el texto de las anécdotas.
 - Son opcionales. «Sin anécdotas» puede querer decir que no contó ninguna o que el móvil aún no las ha subido. En ese caso, preguntarle una sola vez si pasó algo: una patada, una bronca, un fallo sonado. Suele dar el mejor titular.
 - Lo que se use en la portada pasa a ser público cuando se publique.
+- Suele dictarlas todas seguidas, en un solo texto: hay que interpretarlo y separarlo en anécdotas (quién, a quién, qué pasó y en qué orden). Si no queda claro dónde acaba una o de quién habla, preguntar; no rellenar huecos.
 - El dictado puede traer nombres mal escritos: cotejarlos con la alineación y preguntar si hay duda.
 - Una anécdota que no haya contado él no se presenta como real.
 
