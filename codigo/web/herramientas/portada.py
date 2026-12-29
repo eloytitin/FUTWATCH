@@ -22,13 +22,15 @@ old = re.search(r"-v(\d+)\.jpg$", index.get(match, ""))
 name = f"{match}-v{int(old[1]) + 1 if old else 1}.jpg"
 
 img = ImageOps.exif_transpose(Image.open(image)).convert("RGB")
-img.thumbnail((1440, 2160), Image.LANCZOS)
+img.thumbnail((1440, 4000), Image.LANCZOS)    # manda el ancho: vale cualquier proporción
 img.save(folder / name, quality=85, optimize=True, progressive=True)   # sin los metadatos de la foto
 
-# Miniatura de 1200x630: la portada entera en el centro (se ve también si la app recorta un cuadrado) sobre ella misma desenfocada
-card = ImageOps.fit(img, (1200, 630)).filter(ImageFilter.GaussianBlur(30))
+# Miniatura de 1200x630: la portada en el centro (se ve también si la app recorta un cuadrado) sobre ella misma desenfocada.
+# Si es más alargada que 4:5, solo la parte de arriba: así la cabecera y el titular se leen.
+top = img.crop((0, 0, img.width, min(img.height, img.width * 5 // 4)))
+card = ImageOps.fit(top, (1200, 630)).filter(ImageFilter.GaussianBlur(30))
 card = ImageEnhance.Brightness(card).enhance(0.45)
-small = ImageOps.contain(img, (630, 630), Image.LANCZOS)
+small = ImageOps.contain(top, (630, 630), Image.LANCZOS)
 card.paste(small, ((1200 - small.width) // 2, (630 - small.height) // 2))
 mini = name.replace(".jpg", "-mini.jpg")
 card.save(folder / mini, quality=82, optimize=True)
