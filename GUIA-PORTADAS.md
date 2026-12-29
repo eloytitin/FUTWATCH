@@ -9,8 +9,10 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - En cada gol: `t` es el equipo (B Blanco, C Color), `s` el goleador, `a` el asistente, `m` el minuto, `p` penalti y `og` autogol. Un autogol no cuenta como gol de nadie.
 - El número de jornada es el orden del partido. El 21/12/2026 fue la jornada 1 y el 28/12/2026, la 2. Si aparecen partidos de prueba, no contarlos.
 - No inventar nunca datos del partido.
+- Los goles se pueden corregir después en la aplicación. Volver a ejecutarlo justo antes de entregar y, si algo ha cambiado, corregir los textos y las cifras de la portada.
 
 ## 2. Recoger las anécdotas
+- **Empezar la portada unos 10 minutos después de acabar el partido**, para dar tiempo a contar las anécdotas. Leerlas entonces, no antes.
 - Al parar el partido, el dueño del proyecto las cuenta por voz al reloj (desde la versión 1.9.9). Se leen con `python3 portadas/anecdotas.py AAAA-MM-DD`, o con la copia de `CRONICAS/anecdotas.py`. Necesita el paquete de Python `cryptography`.
 - Se guardan cifradas. La clave está en la carpeta compartida del proyecto: no subir nunca al repositorio ni la clave ni el texto de las anécdotas.
 - Son opcionales. «Sin anécdotas» puede querer decir que no contó ninguna o que el móvil aún no las ha subido. En ese caso, preguntarle una sola vez si pasó algo: una patada, una bronca, un fallo sonado. Suele dar el mejor titular.
@@ -18,6 +20,7 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - Suele dictarlas todas seguidas, en un solo texto: hay que interpretarlo y separarlo en anécdotas (quién, a quién, qué pasó y en qué orden). Si no queda claro dónde acaba una o de quién habla, preguntar; no rellenar huecos.
 - El dictado puede traer nombres mal escritos: cotejarlos con la alineación y preguntar si hay duda.
 - Una anécdota que no haya contado él no se presenta como real.
+- **Porteros:** preguntar en el mismo mensaje quién fue portero y si lo fue todo el partido. Quien lo fue todo el partido lleva «portero» y los goles encajados en vez de goles y asistencias, y la broma va de su portería, no de que no marcó.
 
 ## 3. Mirar la actualidad, siempre
 - Buscar las noticias del día del partido y de los días de alrededor, y abrir cada una para comprobarla. Guardar el enlace.
@@ -29,6 +32,7 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - Humor de [Memedeportes](https://www.memedeportes.com/): titular seco y remate. Faltón, pero sobre el juego y la actitud.
 - Un titular grande para toda la portada, una faja con el resultado y, **para cada jugador**, un titular de noticia y un comentario corto con chiste sobre sus goles y asistencias.
 - El titular grande sale de lo más sonado: una anécdota contada por él o, si no hay, cómo fue el partido (remontada, gol al final, empate tirado).
+- Consultar `CRONICAS/banco-caras/perfiles-jugadores.md` (privado, no subirlo) y enfocar el chiste a cómo juega cada uno. Mandan los datos del partido; a quien no tiene perfil no se le inventa ninguno, y no se repite el mismo rasgo en todas las portadas.
 - Reconstruir el marcador gol a gol antes de escribir: de ahí salen los mejores remates (quién adelantó, quién empató, cuántos minutos duró la ventaja).
 - Todo mezclado con noticias de actualidad: el titular de la noticia, con el jugador en el lugar del protagonista.
 - Nada de parodias de novelas: «literario» quería decir comentarios más desarrollados.
@@ -65,14 +69,22 @@ Descartado: el primer modelo que se probó en Krea (FLUX.2 Klein; las caras no s
 
 ## 7. Montar la portada
 - Tiene que parecer **la portada de un diario deportivo de quiosco**, no un cartel: papel blanco, texto negro, foto principal grande y noticias de distinto tamaño en columnas.
+- **La distribución cambia en cada portada**, como en los diarios deportivos de verdad: nunca igual que la anterior. Antes de montar, mirar las últimas portadas y elegir otra. Se mantienen la cabecera, las letras, los colores y el pie; cambian el sitio y el tamaño de la foto principal, del titular, del marcador y de las demás noticias.
+  - **A, columna** (28/12/2026): titular en una línea sobre papel blanco, foto principal a dos tercios, columna a la derecha y faldón con cinco columnas. `CRONICAS/2026-12-28/plantilla-diario-deportivo-v3/`.
+  - **B, póster** (21/12/2026): avances encima de la cabecera, foto principal de borde a borde con el marcador y el titular encima, dos noticias medianas y cuatro con el texto sobre la foto. `CRONICAS/2026-12-21/plantilla-poster/`.
+  - **C, dúos** (21/12/2026): foto principal partida en diagonal entre dos protagonistas, con el marcador arriba en el centro y el titular encima; debajo, tres noticias de dos con titular compartido y dos noticias sueltas. `CRONICAS/2026-12-21/plantilla-duos/`.
+  - **D, titular gigante** (sin hacer): dos o tres líneas de titular que ocupan media página, foto más pequeña metida entre las letras y columna a la izquierda.
+  - No es una lista cerrada: lo que cuenta es lo que pide el partido. Anotar aquí cada distribución nueva.
+- **Deben verse bien todos los jugadores del partido.** Contarlos antes de entregar. Nadie se queda en una foto diminuta encima de la cabecera: así parece que falta gente.
+- **Noticias de dos:** se pueden juntar dos jugadores en un montaje con un titular compartido, y así las fotos son más grandes. Juntar a quienes tengan algo en común en los datos (pase y gol, un gol cada uno, un pique). Son dos fotos partidas en diagonal con una raya blanca, y debajo el punto, el nombre y los números de cada uno.
 - Página larga, más estrecha que un DIN A4: 1080 px de ancho y unos 1766 de alto, a doble resolución. Rojo `#D90429`, amarillo `#FFD400`, negro y los colores de equipo de la aplicación: blanco `#F5F5F5` para Blanco y naranja `#F57C00` para Color. Letras Anton y Barlow Condensed.
 - Cabecera roja a todo el ancho con **FUTWATCH NEWS** y el **icono de la aplicación** (`codigo/web/public/icon.svg`), no otro balón. Debajo, `EDICIÓN DD/MM/AAAA`, `JORNADA N` y la duración.
-- **Resultado muy destacado arriba**, entre la cabecera y el titular, cada mitad con el color de su equipo y las palabras «Ganadores» y «Perdedores».
-- Titular enorme a todo el ancho, foto principal con su pie, columna derecha con las noticias ligadas al titular, recuadro para el más destacado y columnas para los demás.
+- **Resultado muy destacado en la parte de arriba**, cada mitad con el color de su equipo y las palabras «Ganadores» y «Perdedores». En un empate, «Sin ganadores» y «Sin perdedores».
+- Titular enorme, foto principal con su pie y noticias de tamaños distintos para los demás, según lo que hizo cada uno.
 - **El equipo de cada jugador se marca con un punto pequeño junto a su nombre**, blanco o naranja. Nada de cuadros ni etiquetas sobre las fotos: resaltan demasiado.
 - Los textos se ponen al montar, no con la IA, para que no salgan con faltas.
 - Pie: `PARODIA. Goles, asistencias y minutos de FUTWATCH; las bromas son inventadas. Imágenes generadas con IA.`
-- Plantilla de partida (jornada 2): `CRONICAS/2026-12-28/plantilla-diario-deportivo-v3/`. Copiar la carpeta entera, cambiar las fotos de `f/` y, en `generar_html.py`, los textos, el marcador, los encuadres (`P`) y los jugadores de Color (`COLOR`). Después, `python3 generar_html.py` y `node render.js <ruta completa de portada.html> <salida.jpg>`. Está hecha para diez jugadores: con otro número hay que rehacer las columnas.
+- Para partir de una plantilla, copiar su carpeta entera, cambiar las fotos de `f/` y, en `generar_html.py`, los textos, el marcador, los encuadres (`P`) y los jugadores de Color (`COLOR`). Después, `python3 generar_html.py` y `node render.js <ruta completa de portada.html> <salida.jpg>`. Están hechas para diez jugadores: con otro número hay que rehacer las columnas.
 - Si la lesión u otro detalle sale en el lado contrario, voltear la foto y decirlo al entregar.
 
 ## 8. Revisar y entregar
