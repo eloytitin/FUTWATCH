@@ -14,7 +14,8 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt);
          font-size:16px; line-height:1.4; }
-  main { max-width:680px; margin:auto; padding:16px; }
+  main { max-width:1200px; margin:auto; padding:16px; }
+  #panel-directo { max-width:760px; margin:auto; }
   h1 { font-size:22px; margin:4px 0 12px; display:flex; align-items:center; gap:10px; letter-spacing:.04em; }
   h1 img { width:32px; height:32px; }
   h2 { font-size:18px; margin:18px 0 8px; }
@@ -73,14 +74,11 @@
   .day.today { box-shadow:inset 0 0 0 2px #777; }
   .day[aria-pressed="true"] { box-shadow:0 0 0 3px var(--focus); }
 
-  /* detalle de un partido */
-  .teams { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .teams ul, .goals { margin:0; padding-left:20px; }
+  .goals { margin:0; padding-left:20px; }
   .goals li { margin:3px 0; }
   table { border-collapse:collapse; width:100%; }
   th, td { padding:6px 8px; text-align:right; border-bottom:1px solid var(--line); }
   th:first-child, td:first-child { text-align:left; }
-  .stats td { border:0; padding:2px 10px 2px 0; text-align:left; }
   .btn { display:block; width:100%; min-height:48px; margin-top:12px; padding:12px; border:0; border-radius:24px;
          background:var(--line); color:#fff; font-size:16px; font-weight:700; text-align:center; }
   .btn.primary { background:var(--green); }
@@ -101,9 +99,68 @@
   .list details[open] summary::after { transform:rotate(180deg); }
   .list summary small { color:var(--dim); font-size:13px; font-weight:400; letter-spacing:0; }
 
-  /* portada del partido */
-  .cover { display:block; margin:14px 0; }
-  .cover img { display:block; width:100%; height:auto; border-radius:12px; }
+  /* página del partido. Móvil: una columna. Escritorio: portada a la izquierda y datos a la derecha */
+  .match { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+  .match .card { margin-top:0; }
+  .match h3 { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); margin-bottom:10px; }
+  .match .side, .match .info { display:grid; gap:14px; align-content:start; grid-template-columns:minmax(0,1fr); }
+  .cover { display:block; }
+  .cover img { display:block; width:100%; height:auto; border-radius:16px; }
+  .share { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+  .share .btn { margin-top:0; }
+
+  .score { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:0 16px; align-items:start; padding:18px 14px; }
+  .score .top { grid-column:1 / -1; text-align:center; margin-bottom:12px; }
+  .score h2 { margin:0; font-size:18px; }
+  .score .side-b { text-align:right; } .score .side-c { text-align:left; }
+  .score .lbl { font-size:15px; font-weight:700; letter-spacing:.08em; line-height:clamp(48px,12vw,84px); }
+  .score .nums { font-size:clamp(48px,12vw,84px); font-weight:800; line-height:1; white-space:nowrap; text-align:center; }
+  .score .nums i { font-style:normal; color:var(--dim); font-weight:400; padding:0 .12em; }
+  .score .won { display:block; text-align:center; font-size:14px; font-weight:700; margin-top:6px; }
+  .score ul { list-style:none; margin:8px 0 0; padding:0; font-size:14px; color:var(--dim); }
+  .score li { margin:3px 0; } .score li b { color:var(--txt); font-weight:600; }
+
+  .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:0; }
+  .facts > div { background:var(--card); border-radius:12px; padding:12px 14px; }
+  .facts dt { font-size:13px; color:var(--dim); }
+  .facts dd { margin:2px 0 0; font-size:18px; font-weight:700; line-height:1.25; }
+  .facts dd small { display:block; font-size:13px; font-weight:400; color:var(--dim); }
+
+  .squads { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  @media (max-width:560px) { .squads { gap:10px; } .squads .card { padding:12px 10px; } }
+  .squads caption { text-align:left; font-weight:700; padding-bottom:4px; }
+  .squads th, .squads td { padding:7px 4px; }
+  .squads thead th { font-size:13px; color:var(--dim); }
+  .squads tbody th { font-weight:600; overflow-wrap:anywhere; }
+  .squads td { width:34px; font-weight:700; } .squads .zero { color:var(--dim); font-weight:400; }
+  .squads tbody tr:last-child > * { border-bottom:0; }
+
+  .line { list-style:none; margin:0; padding:0; }
+  .line li { display:grid; grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr); gap:10px; align-items:center; padding:7px 0;
+             border-bottom:1px solid var(--line); }
+  .line li:last-child { border-bottom:0; }
+  .line .mid { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--dim); }
+  .line .mid b { color:var(--txt); background:var(--line); border-radius:8px; padding:2px 7px; white-space:nowrap; }
+  .line .ev { font-weight:700; line-height:1.25; } .line .ev small { display:block; font-size:13px; font-weight:400; color:var(--dim); }
+  .line .B .ev { text-align:right; } .line .C .ev { grid-column:3; } .line .C .mid { grid-column:2; grid-row:1; }
+
+  @media (max-width:480px) {
+    .score { gap:0 10px; padding:16px 10px; } .score h2 { font-size:16px; }
+    .score .lbl { font-size:13px; letter-spacing:.04em; line-height:44px; } .score .nums { font-size:44px; }
+  }
+  @media (max-width:360px) { .score .nums { font-size:36px; } .score .lbl { line-height:36px; } }
+  @media (min-width:760px) {
+    .match.with-cover { grid-template-columns:minmax(280px,2fr) minmax(0,3fr); }
+    .match .score { grid-column:1 / -1; }
+    .match.with-cover .side { position:sticky; top:16px; align-self:start; }
+  }
+  @media (min-width:900px) {
+    #panel-calendario:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto 1fr;
+                                           gap:0 24px; align-items:start; }
+    #panel-calendario > .card { grid-row:1 / span 2; }
+    #panel-calendario #list { grid-column:2; } #panel-calendario #detail { grid-column:2; }
+    #panel-calendario .list h2 { margin-top:14px; }
+  }
 
   /* jugadores */
   th button { background:none; border:0; color:var(--dim); font-weight:700; padding:6px 0; min-height:40px; }
@@ -376,19 +433,6 @@ function board(b, c) {
   return d;
 }
 
-function teamsBlock(d) {
-  const teams = el("div", "teams");
-  for (const [k, name, cls] of [["b", "⚪ Blanco", "white"], ["c", "🟠 Color", "orange"]]) {
-    const col = el("div");
-    col.append(el("h3", cls, name));
-    const ul = el("ul");
-    for (const p of d[k] || []) ul.append(el("li", null, p));
-    col.append(ul);
-    teams.append(col);
-  }
-  return teams;
-}
-
 function goalList(goals) {
   const ol = el("ol", "goals");
   let sb = 0, sc = 0;
@@ -474,68 +518,158 @@ function drawMatch(id) {
   back.addEventListener("click", closeMatch);
   box.append(back);
   const m = matches.find(x => x.id === id);
-  if (m) box.append(matchCard(m));
+  if (m) box.append(matchPage(m));
   else box.append(el("div", "msg", !loaded ? "Cargando…" : loadError || "Este partido no está en el historial."));
 }
 
-function coverBlock(m) {
+function coverBlock(m, missing) {
   const file = Object.hasOwn(covers, m.id) ? covers[m.id] : null;
   if (!file) return null;
   const a = el("a", "cover"), img = el("img");
   a.href = "portadas/" + encodeURIComponent(file); a.target = "_blank"; a.rel = "noopener";
   img.src = a.href; img.alt = "Portada del partido (abrir en grande)";
-  img.addEventListener("error", () => a.remove());
+  img.addEventListener("error", missing);
   a.append(img);
   return a;
 }
 
-function matchCard(m) {
-  const d = m.data, goals = d.goals || [];
-  const card = el("section", "card");
-  const when = new Date(m.start);
-  const h = el("h2", null, longDay(when) + " · " + hhmm(when));
-  h.style.marginTop = "0"; h.style.fontSize = "16px";
-  card.append(h);
-  if (minutes(d)) card.append(el("div", "when", "Duración: " + minutes(d) + " min"));
-  card.append(board(m.b, m.c));
-  const cover = coverBlock(m); if (cover) card.append(cover);
-  card.append(el("h3", null, "Equipos")); card.lastChild.style.marginTop = "12px"; card.lastChild.className = "sr";
-  card.append(teamsBlock(d));
-
-  card.append(el("h3", null, "Goles")); card.lastChild.style.marginTop = "14px";
-  if (!goals.length) card.append(el("div", "when", "Sin goles"));
-  else card.append(goalList(goals));
-
-  const st = {};
-  for (const g of goals) {
-    if (g.og) continue;                     // un autogol no es gol ni asistencia de nadie
-    (st[g.s] = st[g.s] || { t: g.t, g: 0, a: 0 }).g++;
-    if (g.a) (st[g.a] = st[g.a] || { t: g.t, g: 0, a: 0 }).a++;
-  }
-  const rows = Object.entries(st).sort((x, y) => y[1].g - x[1].g || y[1].a - x[1].a);
-  if (rows.length) {
-    card.append(el("h3", null, "Goles / asistencias")); card.lastChild.style.marginTop = "14px";
-    const t = el("table", "stats");
-    for (const [n, s] of rows) {
-      const tr = el("tr", s.t === "B" ? "white" : "orange");
-      tr.append(el("td", null, (s.t === "B" ? "⚪ " : "🟠 ") + n), el("td", null, s.g + " / " + s.a));
-      t.append(tr);
+/** Jugadores de cada equipo con sus goles y asistencias: {B: [{n, g, a}], C: [...]}, primero los que más aportaron. */
+function squadStats(d) {
+  const out = {};
+  for (const [t, k] of [["B", "b"], ["C", "c"]]) {
+    const p = new Map((d[k] || []).map(n => [n, { n, g: 0, a: 0 }]));
+    const get = (n) => p.get(n) || p.set(n, { n, g: 0, a: 0 }).get(n);
+    for (const g of d.goals || []) {
+      if (g.og || g.t !== t) continue;      // un autogol no es gol ni asistencia de nadie
+      if (g.s) get(g.s).g++;
+      if (g.a) get(g.a).a++;
     }
-    card.append(t);
+    out[t] = [...p.values()].sort((x, y) => y.g - x.g || y.a - x.a);
   }
+  return out;
+}
 
-  if (m.resumen) {
-    const share = el("button", "btn primary", "Enviar por WhatsApp");
-    share.addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(m.resumen), "_blank", "noopener"));
-    const copy = el("button", "btn", "📋 Copiar resumen");
-    copy.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(m.resumen); copy.textContent = "✅ Copiado"; }
-      catch (e) { copy.textContent = "No se pudo copiar"; }
-      setTimeout(() => copy.textContent = "📋 Copiar resumen", 2000);
-    });
-    card.append(share, copy);
-  }
+function scoreCard(m) {
+  const d = m.data, w = winner(m), start = new Date(m.start), mins = minutes(d);
+  const card = el("section", "card score");
+  const top = el("div", "top");
+  top.append(el("h2", null, longDay(start)),
+             el("div", "dim", mins ? "De " + hhmm(start) + " a " + hhmm(new Date(d.end)) + " · " + mins + " min" : "Empezó a las " + hhmm(start)));
+  card.append(top);
+  const side = (t, name, cls) => {          // goleadores: "Iván 4', 8', 25'"
+    const box = el("div", "side-" + t.toLowerCase()), by = new Map();
+    box.append(el("div", "lbl " + cls, name));
+    for (const g of d.goals || []) {
+      if (g.t !== t) continue;
+      const who = g.og ? "Autogol de " + g.s : g.s;
+      if (!by.has(who)) by.set(who, []);
+      by.get(who).push(g.m + "'" + (g.p ? " (P)" : ""));
+    }
+    const ul = el("ul");
+    for (const [who, when] of by) { const li = el("li"); li.append(el("b", null, who), " " + when.join(", ")); ul.append(li); }
+    if (by.size) box.append(ul);
+    return box;
+  };
+  const mid = el("div"), nums = el("div", "nums");
+  nums.setAttribute("role", "img"); nums.setAttribute("aria-label", "Blanco " + m.b + ", Color " + m.c);
+  nums.append(el("span", w === "C" ? "dim" : "white", String(m.b)), el("i", null, "-"), el("span", w === "B" ? "dim" : "orange", String(m.c)));
+  mid.append(nums, el("span", "won " + (w === "B" ? "white" : w === "C" ? "orange" : "dim"), WON[w]));
+  card.append(side("B", "BLANCO", "white"), mid, side("C", "COLOR", "orange"));
   return card;
+}
+
+/** Datos destacados; todos salen de los goles guardados. */
+function factsBlock(d, squads) {
+  const goals = d.goals || [];
+  if (!goals.length) return null;
+  const NAME = { B: "Blanco", C: "Color" }, all = [...squads.B, ...squads.C], dl = el("dl", "facts");
+  const add = (label, value, small) => {
+    const x = el("div"), dd = el("dd", null, value);
+    if (small) dd.append(el("small", null, small));
+    x.append(el("dt", null, label), dd); dl.append(x);
+  };
+  const best = (k, label, one, many) => {
+    const max = Math.max(0, ...all.map(p => p[k]));
+    if (max) add(label, all.filter(p => p[k] === max).map(p => p.n).join(", "), plural(max, one, many));
+  };
+  best("g", "Máximo goleador", "gol", "goles");
+  best("a", "Máximo asistente", "asistencia", "asistencias");
+  let b = 0, c = 0, lead = { n: 0 }, run = { n: 0 }, cur = { n: 0 };
+  for (const g of goals) {
+    if (g.t === "B") b++; else c++;
+    if (Math.abs(b - c) > lead.n) lead = { n: Math.abs(b - c), t: b > c ? "B" : "C", at: b + "-" + c, m: g.m };
+    cur = cur.t === g.t ? { ...cur, n: cur.n + 1, to: g.m } : { t: g.t, n: 1, from: g.m, to: g.m };
+    if (cur.n > run.n) run = cur;
+  }
+  add("Mayor ventaja", NAME[lead.t] + " +" + lead.n, lead.at + " en el " + lead.m + "'");
+  if (run.n > 1) add("Más goles seguidos", NAME[run.t] + ", " + run.n, "del " + run.from + "' al " + run.to + "'");
+  return dl;
+}
+
+function squadsBlock(squads) {
+  const box = el("div", "squads");
+  for (const [t, name, cls] of [["B", "⚪ Blanco", "white"], ["C", "🟠 Color", "orange"]]) {
+    const card = el("section", "card"), table = el("table"), head = el("tr"), thead = el("thead"), tb = el("tbody");
+    table.append(el("caption", cls, name));
+    for (const [short, long] of [["Jugador", "Jugador"], ["G", "Goles"], ["A", "Asistencias"]]) {
+      const th = el("th", null, short); th.scope = "col"; th.title = long; if (short !== long) th.setAttribute("aria-label", long);
+      head.append(th);
+    }
+    thead.append(head);
+    for (const p of squads[t]) {
+      const tr = el("tr"), th = el("th", null, p.n); th.scope = "row";
+      tr.append(th, el("td", p.g ? null : "zero", String(p.g)), el("td", p.a ? null : "zero", String(p.a)));
+      tb.append(tr);
+    }
+    table.append(thead, tb); card.append(table); box.append(card);
+  }
+  return box;
+}
+
+/** Cronología a dos lados: Blanco a la izquierda, Color a la derecha y en medio el minuto y cómo iba el marcador. */
+function timeline(goals) {
+  const card = el("section", "card"), ol = el("ol", "line");
+  card.append(el("h3", null, "Cronología"));
+  if (!goals.length) { card.append(el("div", "dim", "Sin goles")); return card; }
+  let b = 0, c = 0;
+  for (const g of goals) {
+    if (g.t === "B") b++; else c++;
+    const li = el("li", g.t), ev = el("div", "ev " + (g.t === "B" ? "white" : "orange")), mid = el("div", "mid");
+    ev.append(el("span", "sr", g.t === "B" ? "Blanco: " : "Color: "), g.og ? "Autogol de " + g.s : g.s + (g.p ? " (P)" : ""));
+    if (g.a && !g.og) ev.append(el("small", null, "asist. " + g.a));
+    mid.append(el("span", null, g.m + "'"), el("b", null, b + "-" + c));
+    li.append(ev, mid); ol.append(li);
+  }
+  card.append(ol);
+  return card;
+}
+
+function shareBlock(m) {
+  const box = el("div", "share");
+  const share = el("button", "btn primary", "Enviar por WhatsApp");
+  share.addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(m.resumen), "_blank", "noopener"));
+  const copy = el("button", "btn", "📋 Copiar resumen");
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(m.resumen); copy.textContent = "✅ Copiado"; }
+    catch (e) { copy.textContent = "No se pudo copiar"; }
+    setTimeout(() => copy.textContent = "📋 Copiar resumen", 2000);
+  });
+  box.append(share, copy);
+  return box;
+}
+
+function matchPage(m) {
+  const page = el("div", "match"), info = el("div", "info"), squads = squadStats(m.data);
+  page.append(scoreCard(m));
+  const side = el("div", "side");
+  const cover = coverBlock(m, () => { side.remove(); page.classList.remove("with-cover"); });
+  if (cover) { side.append(cover); page.classList.add("with-cover"); page.append(side); }
+  const facts = factsBlock(m.data, squads);
+  if (facts) info.append(facts);
+  info.append(squadsBlock(squads), timeline(m.data.goals || []));
+  if (m.resumen) info.append(shareBlock(m));
+  page.append(info);
+  return page;
 }
 
 function matchRow(m) {

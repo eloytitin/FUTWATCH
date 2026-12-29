@@ -94,8 +94,8 @@ Pantallas del móvil en la **1.9** (maqueta recreada a partir del código actual
   Al terminar: hora de fin y duración.
 - **Calendario**: días con partido, con el color del equipo que ganó (mitad y mitad si hubo empate). Debajo, el
   histórico en secciones desplegables por mes (DICIEMBRE 2026, ENERO 2027…), con la del último partido abierta.
-- **Página del partido**: se abre al tocar un partido y tiene su propio enlace. Salen el resultado, la **portada**, los
-  equipos, los goles y la duración, y se puede enviar o copiar el resumen para WhatsApp.
+- **Página del partido**: se abre al tocar un partido y tiene su propio enlace. Salen el marcador con los goleadores, la
+  **portada**, los datos destacados, los goles y asistencias de cada jugador y la cronología, y se puede enviar o copiar el resumen para WhatsApp.
 - **Jugadores**: tabla de todos los partidos y **ficha de jugador** con 16 datos (partidos, victorias, rachas,
   minutos, goles, asistencias…), cada uno con su gráfica por partido.
 - Cualquiera con el enlace puede verla. Solo la cuenta del dueño puede guardar partidos.
