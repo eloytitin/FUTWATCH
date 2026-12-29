@@ -54,14 +54,14 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 
 ## 7. Montar la portada
 - Tiene que parecer **la portada de un diario deportivo de quiosco**, no un cartel: papel blanco, texto negro, foto principal grande y noticias de distinto tamaño en columnas.
-- Página larga, más estrecha que un DIN A4: 1080 px de ancho y unos 1766 de alto, a doble resolución. Rojo `#D90429`, amarillo `#FFD400`, negro y verde `#0A7D33`. Letras Anton y Barlow Condensed.
+- Página larga, más estrecha que un DIN A4: 1080 px de ancho y unos 1766 de alto, a doble resolución. Rojo `#D90429`, amarillo `#FFD400`, negro y los colores de equipo de la aplicación: blanco `#F5F5F5` para Blanco y naranja `#F57C00` para Color. Letras Anton y Barlow Condensed.
 - Cabecera roja a todo el ancho con **FUTWATCH NEWS** y el **icono de la aplicación** (`codigo/web/public/icon.svg`), no otro balón. Debajo, `EDICIÓN DD/MM/AAAA`, `JORNADA N` y la duración.
-- **Resultado muy destacado arriba**, entre la cabecera y el titular, con quién gana (verde) y quién pierde (negro).
+- **Resultado muy destacado arriba**, entre la cabecera y el titular, cada mitad con el color de su equipo y las palabras «Ganadores» y «Perdedores».
 - Titular enorme a todo el ancho, foto principal con su pie, columna derecha con las noticias ligadas al titular, recuadro para el más destacado y columnas para los demás.
-- **Cada foto lleva la etiqueta de su equipo y si gana o pierde**, con texto y con color. No debe tapar la cara. En caso de empate, poner solo el equipo.
+- **El equipo de cada jugador se marca con un punto pequeño junto a su nombre**, blanco o naranja. Nada de cuadros ni etiquetas sobre las fotos: resaltan demasiado.
 - Los textos se ponen al montar, no con la IA, para que no salgan con faltas.
 - Pie: `PARODIA. Goles, asistencias y minutos de FUTWATCH; las bromas son inventadas. Imágenes generadas con IA.`
-- Plantilla de partida (jornada 2): `CRONICAS/2026-12-28/plantilla-diario-deportivo-v2/`. Copiar la carpeta entera, cambiar las fotos de `f/` y, en `generar_html.py`, los textos, el marcador, los encuadres (`P`) y los ganadores (`COLOR`). Después, `python3 generar_html.py` y `node render.js <ruta completa de portada.html> <salida.jpg>`. Está hecha para diez jugadores: con otro número hay que rehacer las columnas.
+- Plantilla de partida (jornada 2): `CRONICAS/2026-12-28/plantilla-diario-deportivo-v3/`. Copiar la carpeta entera, cambiar las fotos de `f/` y, en `generar_html.py`, los textos, el marcador, los encuadres (`P`) y los jugadores de Color (`COLOR`). Después, `python3 generar_html.py` y `node render.js <ruta completa de portada.html> <salida.jpg>`. Está hecha para diez jugadores: con otro número hay que rehacer las columnas.
 - Si la lesión u otro detalle sale en el lado contrario, voltear la foto y decirlo al entregar.
 
 ## 8. Revisar y entregar
