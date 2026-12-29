@@ -90,6 +90,11 @@ Pantallas del móvil en la **1.9** (maqueta recreada a partir del código actual
 
 ## Web — https://futwatch-b53a8.web.app
 
+Con el aspecto de un diario deportivo (FUTWATCH NEWS). Cada sección tiene su dirección: `/`, `/directo`, `/calendario` y `/jugadores`.
+
+- **Inicio**: las portadas de los partidos, seguidas, de la más reciente a la más antigua y en desplegables por mes. Al tocar una se
+  abre su partido. También salen los últimos resultados y los máximos goleadores.
+- **Ver partido en directo**: aviso debajo del menú mientras hay un partido en juego; lleva a Directo.
 - **Directo**: fecha, hora de inicio, alineaciones en la pista, marcador y cronología de goles y asistencias.
   Al terminar: hora de fin y duración.
 - **Calendario**: días con partido, con el color del equipo que ganó (mitad y mitad si hubo empate). Debajo, el
@@ -98,6 +103,9 @@ Pantallas del móvil en la **1.9** (maqueta recreada a partir del código actual
   **portada**, los datos destacados, los goles y asistencias de cada jugador y la cronología, y se puede enviar o copiar el resumen para WhatsApp.
 - **Jugadores**: tabla de todos los partidos y **ficha de jugador** con 16 datos (partidos, victorias, rachas,
   minutos, goles, asistencias…), cada uno con su gráfica por partido.
+- **Visitas** (`/visitas`, no está en el menú): cuántas veces se ha entrado en cada sección, en total y por mes. Son contadores en
+  Firestore (colección `visitas`), sin cookies ni datos de quien entra. Necesitan las reglas de `firestore.rules`, que se publican
+  aparte de la web; antes de publicarlas hay que cambiar `PON_AQUI_TU_EMAIL` por el correo del dueño.
 - Cualquiera con el enlace puede verla. Solo la cuenta del dueño puede guardar partidos.
 
 **Poner o cambiar una portada**: `python3 codigo/web/herramientas/portada.py <id del partido> <imagen>` y volver a publicar
@@ -107,7 +115,7 @@ propia web.
 
 Al compartir por WhatsApp el enlace de un partido con portada (`/partido/<id>`), sale la portada en miniatura.
 
-Capturas de la web real con los partidos de prueba (nombres inventados):
+Capturas de la web en la 1.9, antes del diseño de diario, con partidos de prueba (nombres inventados):
 
 <p>
   <img src="capturas/v1.9/web_1_calendario.png" width="24%" alt="Web: calendario">
