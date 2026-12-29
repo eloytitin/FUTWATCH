@@ -115,6 +115,7 @@ Capturas de la web real con los partidos de prueba (nombres inventados):
 - `capturas/`: maquetas y capturas de la última versión, con su `LEEME.md`.
 - `diagramas/`: diagramas de flujo de la 1.5.
 - `notas/`: notas de cada versión.
+- [`GUIA-PORTADAS.md`](GUIA-PORTADAS.md): cómo hacer la portada de cada partido. `portadas/partidos.py` saca los datos.
 - `INSTALAR.md`: cómo instalar los APK en el reloj y en el móvil.
 
 Cada versión tiene su etiqueta y su página en **Releases**. La clave de firma (`keystore/`, `*.jks`) no se sube al
