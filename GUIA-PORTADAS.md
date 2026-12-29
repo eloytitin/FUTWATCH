@@ -11,8 +11,10 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - No inventar nunca datos del partido.
 
 ## 2. Recoger las anécdotas
-- Al parar el partido, el dueño del proyecto las contará por voz al reloj. Esa función está pendiente de hacer; cuando exista, se apuntará aquí dónde leerlas.
-- Mientras tanto, o si no hay ninguna, preguntarle una sola vez si pasó algo: una patada, una bronca, un fallo sonado. Suele dar el mejor titular.
+- Al parar el partido, el dueño del proyecto las cuenta por voz al reloj (desde la versión 1.9.9). Se leen con `python3 portadas/anecdotas.py AAAA-MM-DD`, o con la copia de `CRONICAS/anecdotas.py`. Necesita el paquete de Python `cryptography`.
+- Se guardan cifradas. La clave está en la carpeta compartida del proyecto: no subir nunca al repositorio ni la clave ni el texto de las anécdotas.
+- Son opcionales. «Sin anécdotas» puede querer decir que no contó ninguna o que el móvil aún no las ha subido. En ese caso, preguntarle una sola vez si pasó algo: una patada, una bronca, un fallo sonado. Suele dar el mejor titular.
+- Lo que se use en la portada pasa a ser público cuando se publique.
 - El dictado puede traer nombres mal escritos: cotejarlos con la alineación y preguntar si hay duda.
 - Una anécdota que no haya contado él no se presenta como real.
 
