@@ -27,6 +27,9 @@ public class HistoryListener extends WearableListenerService {
             else if (it.getUri().getPath() != null && it.getUri().getPath().startsWith("/historial/")) {
                 uploadItem(this, cloud, it);
                 History.publish(this);
+            } else if (it.getUri().getPath() != null && it.getUri().getPath().startsWith(Anecdotes.PATH)) {
+                saveAnecdotes(this, it);
+                uploadAnecdotes(this, cloud, it.getUri().getPath().substring(Anecdotes.PATH.length()));
             }
         }
     }
@@ -37,6 +40,18 @@ public class HistoryListener extends WearableListenerService {
         DataMap m = DataMapItem.fromDataItem(it).getDataMap();
         try { cloud.uploadLive(new JSONObject(m.getString("json", "{}")), m.getLong("t")); }
         catch (Exception ignored) { }
+    }
+
+    private static void saveAnecdotes(Context c, DataItem it) {
+        DataMap m = DataMapItem.fromDataItem(it).getDataMap();
+        Anecdotes.save(c, it.getUri().getPath().substring(Anecdotes.PATH.length()), m.getLong("t"), m.getString("json", "[]"));
+    }
+
+    /** Sube las anécdotas pendientes de un partido. Devuelve un error legible o null. */
+    private static String uploadAnecdotes(Context c, Cloud cloud, String id) {
+        if (!Cloud.configured() || !cloud.signedIn()) return null;
+        try { Anecdotes.upload(c, cloud, id); return null; }
+        catch (Exception ex) { return Cloud.friendly(ex.getMessage()); }   // quedan pendientes: se reintenta al abrir la app
     }
 
     /** Sube un partido si no estaba ya subido. Devuelve un error legible o null. */
@@ -53,6 +68,7 @@ public class HistoryListener extends WearableListenerService {
         if (cloud.uploaded(id, version)) return null;
         try {
             cloud.upload(id, version, new JSONObject(m.getString("json", "{}")));
+            uploadAnecdotes(c, cloud, id);   // si llegaron antes que el partido, estaban esperando
             return null;
         } catch (Exception ex) {
             return Cloud.friendly(ex.getMessage());
@@ -99,6 +115,15 @@ public class HistoryListener extends WearableListenerService {
                     }
                 } catch (Exception ignored) { }   // sin internet: se intenta la próxima vez
                 if (restored) History.publishDeleted(c);
+            }
+            // anécdotas que no llegaron o no se pudieron subir
+            DataItemBuffer an = Tasks.await(Wearable.getDataClient(c).getDataItems(Uri.parse("wear://*" + Anecdotes.PATH),
+                    com.google.android.gms.wearable.DataClient.FILTER_PREFIX));
+            for (DataItem it : an) saveAnecdotes(c, it);
+            an.release();
+            for (JSONObject m : History.list(c)) {
+                String e = uploadAnecdotes(c, cloud, m.optString("id"));
+                if (e != null) { err++; lastError.setLength(0); lastError.append(e); }
             }
             History.publish(c);
         } catch (Exception e) {

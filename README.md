@@ -8,13 +8,13 @@ del partido**, **app del móvil** y **web** con el historial. Paquete `es.futsal
   <img src="capturas/v1.9/esfera_vista_previa.png" width="260" alt="Esfera FUTWATCH Partido">
 </p>
 
-## Instalar (versión 1.9.8)
+## Instalar (versión 1.9.9)
 
 | Qué | Enlace |
 |---|---|
-| Reloj | [FUTWATCH-reloj-v1.9.7.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-reloj-v1.9.7.apk) |
+| Reloj | [FUTWATCH-reloj-v1.9.9.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-reloj-v1.9.9.apk) |
 | Esfera del partido (reloj) | [FUTWATCH-esfera-v1.9.1.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-esfera-v1.9.1.apk) |
-| Móvil | [FUTWATCH-movil-v1.9.8.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.9.8.apk) |
+| Móvil | [FUTWATCH-movil-v1.9.9.apk](https://github.com/eloytitin/futwatch/raw/main/apk/FUTWATCH-movil-v1.9.9.apk) |
 | Web (no se instala) | https://futwatch-b53a8.web.app |
 
 Los pasos, en [INSTALAR.md](INSTALAR.md). **Apple Watch** (Ultra 2, watchOS 26.6): versión en
@@ -38,6 +38,8 @@ Los pasos, en [INSTALAR.md](INSTALAR.md). **Apple Watch** (Ultra 2, watchOS 26.6
 - **Partido en marcha**: marcador, minuto, **DICTAR GOL**, **GOL** Blanco | **GOL** Color, Portero,
   **Finalizar partido** (toca otra vez para confirmar) y la **Cronología**: tocar un gol permite cambiar la
   asistencia, marcarlo como penalti o borrarlo.
+- **Anécdotas**: al finalizar pregunta "¿Alguna anécdota?". Se cuentan por voz, las que quieras o ninguna, y sirven
+  para la portada. En el móvil se leen en el Historial; a la web suben cifradas (las lee `portadas/anecdotas.py`).
 - **Gol**: "GOL de:" con los jugadores, **Autogol** y Dictar. Después, "Asistencia de:", "Sin asistencia" o
   "Penalti (P)".
 - **Portero**: cuenta atrás de 5 minutos que **empieza sola al iniciar el partido** y sigue con la pantalla apagada

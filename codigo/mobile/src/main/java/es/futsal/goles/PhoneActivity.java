@@ -390,6 +390,14 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         }
         button(histList, "+ Añadir gol", GREY).setOnClickListener(v -> editGoal(m, -1));
 
+        List<String> an = Anecdotes.list(this, m.optString("id"));
+        if (!an.isEmpty()) {
+            text(histList, "Anécdotas para la portada", 18, TEXT, true);
+            for (String a : an) text(histList, "🎤 " + a, 15, TEXT, false).setTextIsSelectable(true);
+            text(histList, "A la web van cifradas y no salen en el resumen."
+                    + (Anecdotes.pending(this, m.optString("id")) ? " Pendientes de subir." : ""), 13, DIM, false);
+        }
+
         String txt = Summary.text(m);
         text(histList, " ", 6, 0, false);
         TextView t = text(histList, txt.replace("*", ""), 15, TEXT, false);   // los * son negritas de WhatsApp
@@ -475,6 +483,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         for (String id : ids) {
             History.delete(this, id);
             Wearable.getDataClient(this).deleteDataItems(Uri.parse("wear://*/historial/" + id));
+        Wearable.getDataClient(this).deleteDataItems(Uri.parse("wear://*" + Anecdotes.PATH + id));
             if (web) {
                 try { cloud.delete(id); } catch (Exception e) { failed++; }
             }
@@ -540,6 +549,7 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         History.delete(this, id);
         History.publish(this);
         Wearable.getDataClient(this).deleteDataItems(Uri.parse("wear://*/historial/" + id));
+        Wearable.getDataClient(this).deleteDataItems(Uri.parse("wear://*" + Anecdotes.PATH + id));
         com.google.android.gms.wearable.PutDataMapRequest req =
                 com.google.android.gms.wearable.PutDataMapRequest.create("/borrados");
         req.getDataMap().putString("ids", new JSONArray(History.deletedIds(this)).toString());
@@ -843,7 +853,8 @@ public class PhoneActivity extends Activity implements DataClient.OnDataChangedL
         button(cloudBox, "Abrir el historial", GREEN).setOnClickListener(v ->
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(webUrl()))));
         int pending = cloud.pendingDeletes().size();
-        for (JSONObject m : History.list(this)) if (!cloud.uploaded(m.optString("id"), m.optLong("version"))) pending++;
+        for (JSONObject m : History.list(this)) if (!cloud.uploaded(m.optString("id"), m.optLong("version"))
+                || Anecdotes.pending(this, m.optString("id"))) pending++;
         if (pending > 0) {
             text(cloudBox, pending + (pending == 1 ? " cambio pendiente" : " cambios pendientes")
                     + " de subir a la web (¿sin internet?)", 15, NOTE, false);

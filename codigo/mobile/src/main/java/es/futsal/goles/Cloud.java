@@ -72,8 +72,24 @@ final class Cloud {
         f.put("color", new JSONObject().put("integerValue", String.valueOf(sc)));
         f.put("datos", str(match.toString()));
         f.put("resumen", str(Summary.text(match)));
-        commit("partidos/" + id, f);
+        commit("partidos/" + id, f, true);   // sin tocar las anécdotas, que van en su propio campo
         p.edit().putLong("up_" + id, version).apply();
+    }
+
+    /**
+     * Pone las anécdotas (cifradas con Sealed) en el campo "anecdotas" de un partido que ya está en la web, sin tocar
+     * lo demás. null = quitarlas. Si el partido aún no está, falla y se reintenta después.
+     */
+    void uploadAnecdotes(String id, String sealed) throws Exception {
+        String db = "projects/" + BuildConfig.FIREBASE_PROJECT_ID + "/databases/(default)/documents";
+        JSONObject f = new JSONObject();
+        if (sealed != null) f.put("anecdotas", str(sealed));
+        JSONObject write = new JSONObject()
+                .put("update", new JSONObject().put("name", db + "/partidos/" + id).put("fields", f))
+                .put("updateMask", new JSONObject().put("fieldPaths", new JSONArray().put("anecdotas")))
+                .put("currentDocument", new JSONObject().put("exists", true));
+        String body = new JSONObject().put("writes", new JSONArray().put(write)).toString();
+        http("POST", "https://firestore.googleapis.com/v1/" + db + ":commit", "application/json", body, idToken());
     }
 
     /**
@@ -232,10 +248,14 @@ final class Cloud {
         p.edit().remove("live_t").apply();
     }
 
-    private void commit(String doc, JSONObject fields) throws Exception {
+    private void commit(String doc, JSONObject fields) throws Exception { commit(doc, fields, false); }
+
+    /** onlyThese=true: cambia solo esos campos y deja los demás como estén; false: sustituye el documento. */
+    private void commit(String doc, JSONObject fields, boolean onlyThese) throws Exception {
         String db = "projects/" + BuildConfig.FIREBASE_PROJECT_ID + "/databases/(default)/documents";
         JSONObject write = new JSONObject().put("update",
                 new JSONObject().put("name", db + "/" + doc).put("fields", fields));
+        if (onlyThese) write.put("updateMask", new JSONObject().put("fieldPaths", fields.names()));
         String body = new JSONObject().put("writes", new JSONArray().put(write)).toString();
         http("POST", "https://firestore.googleapis.com/v1/" + db + ":commit", "application/json", body, idToken());
     }

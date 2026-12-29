@@ -90,6 +90,10 @@ public class MainActivity extends Activity {
                 .setOnClickListener(v -> startActivity(new Intent(this, TeamsActivity.class)));
         Ui.button(col, "Calendario", Ui.GREY_BG, Ui.TEXT, 52)
                 .setOnClickListener(v -> startActivity(new Intent(this, CalendarActivity.class)));
+        // por si se cerró la pregunta al finalizar: hasta que llegan los equipos del siguiente partido
+        long last = store.finished() ? store.matchJson().optLong("start") : 0;
+        if (last != 0) Ui.button(col, "🎤 Anécdotas del partido", Ui.GREY_BG, Ui.TEXT, 52)
+                .setOnClickListener(v -> AnecdoteActivity.open(this, last, false));
     }
 
     // ---------- CAS 2: partido en marcha ----------
@@ -123,6 +127,7 @@ public class MainActivity extends Activity {
             Sync.saveMatch(this, store.finish());
             Toast.makeText(this, "Partido guardado", Toast.LENGTH_SHORT).show();
             render();
+            AnecdoteActivity.open(this, store.matchJson().optLong("start"), false);
         });
 
         JSONArray goals = store.goals();
