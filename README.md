@@ -101,8 +101,9 @@ Con el aspecto de un diario deportivo (FUTWATCH NEWS). Cada sección tiene su di
   Al terminar: hora de fin y duración.
 - **Calendario**: días con partido, con el color del equipo que ganó (mitad y mitad si hubo empate). Debajo, el
   histórico en secciones desplegables por mes (DICIEMBRE 2026, ENERO 2027…), con la del último partido abierta.
-- **Página del partido**: se abre al tocar un partido y tiene su propio enlace. Salen el marcador con los goleadores, la
-  **portada**, los datos destacados, los goles y asistencias de cada jugador y la cronología, y se puede enviar o copiar el resumen para WhatsApp.
+- **Página del partido**: se abre al tocar un partido y tiene su propio enlace. Salen el marcador con los goleadores,
+  los datos destacados, los goles y asistencias de cada jugador, la cronología, los botones para enviar o copiar el resumen para
+  WhatsApp y, al final, la **portada**.
 - **Jugadores**: tabla de todos los partidos y **ficha de jugador** con 16 datos (partidos, victorias, rachas,
   minutos, goles, asistencias…), cada uno con su gráfica por partido.
 - **Visitas** (`/visitas`, no está en el menú): cuántas veces se ha entrado en cada sección, en total y por mes. Son contadores en
