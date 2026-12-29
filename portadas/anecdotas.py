@@ -4,7 +4,9 @@ Uso: python3 anecdotas.py [AAAA-MM-DD]
 
 En la web van cifradas (colección «partidos», campo «anecdotas») porque esa colección la puede leer cualquiera.
 Hace falta la clave privada, que está en los archivos del proyecto y NO se sube al repositorio. Otra ruta: variable
-ANECDOTAS_CLAVE. Son texto dictado: puede haber nombres mal entendidos. Necesita: pip install cryptography
+ANECDOTAS_CLAVE. Son texto dictado: puede haber nombres mal entendidos.
+Titín suele contarlo todo seguido: un mismo texto puede traer varias anécdotas, y hay que separarlas al leerlo.
+Necesita: pip install cryptography
 """
 import base64, json, os, subprocess, sys
 from datetime import datetime
