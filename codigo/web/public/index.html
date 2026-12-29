@@ -38,21 +38,28 @@
   .dim { color:var(--dim); }
 
   /* Publicidad de fondo, como en los diarios deportivos: fija detrás de la página, que va centrada. Son marcas inventadas y de broma
-     (lista ADS); en cada visita sale una distinta. En pantallas estrechas no hay sitio a los lados: sale un solo anuncio pequeño
-     (.spot), tras la primera portada en Inicio y al final en las demás. El de Inicio es una ventana al anuncio, que se queda fijo. */
+     (lista ADS); en cada visita sale una distinta. En pantallas estrechas no hay sitio a los lados: sale la franja de arriba (.adbar)
+     y un recuadro con las dos fotos (.spot), tras la primera portada en Inicio y al final en las demás. */
   .ad { display:none; }
-  .spot { position:relative; height:190px; overflow:hidden; clip-path:inset(0); color:#fff; background:var(--l1); }
-  .spot .in { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:18px; padding:0 14px;
-              background:linear-gradient(90deg,transparent 38%,rgba(0,0,0,.38)),linear-gradient(var(--l1),var(--l2)); }
-  .spot.win { margin:6px -16px 10px; } .spot.win .in { position:fixed; }
-  .spot img { height:auto; width:auto; max-height:176px; max-width:40vw; flex-shrink:0; }
-  .spot .say { display:grid; gap:8px; justify-items:start; min-width:0; font:400 21px/1.15 var(--head); text-transform:uppercase; }
-  .spot .say > span { white-space:pre-line; }
-  .spot em { font-style:normal; color:var(--ac); }
-  .spot .logo { font-size:min(25px,6.3vw); white-space:nowrap; transform:skewX(-8deg); }
-  .spot .fine { font:400 11px/1.3 system-ui,sans-serif; text-transform:none; max-width:240px; }
+  .adbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 12px; min-height:56px; padding:8px 12px; color:#fff;
+           text-align:center; text-transform:uppercase; font:400 min(21px,5.4vw)/1.15 var(--head);
+           background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.15)),linear-gradient(90deg,var(--l1),var(--r1)); }
+  .spot { color:#fff; padding:14px 10px 12px; background:linear-gradient(rgba(0,0,0,.35),transparent 25%,transparent 70%,rgba(0,0,0,.4)),
+          linear-gradient(90deg,var(--l1) 30%,var(--r1) 70%); }
+  .spot.entre { margin:6px -16px 10px; }
+  .spot .in { display:grid; grid-template-columns:1fr 1fr; gap:10px 8px; max-width:560px; margin:auto; justify-items:center; text-align:center;
+              text-transform:uppercase; font:400 min(21px,5.3vw)/1.15 var(--head); }
+  .spot img { width:100%; height:clamp(170px,48vw,260px); object-fit:contain; }
+  .spot .in > span { white-space:pre-line; }
+  .spot .logo, .spot .cta, .spot .fine { grid-column:1 / -1; }
+  .adbar > span { text-wrap:balance; }
+  .adbar em, .spot em { font-style:normal; color:var(--ac); }
+  .adbar .cta, .spot .cta { font:700 16px/1 var(--cond); padding:6px 10px; background:var(--ac2); color:var(--ct,#1c1c1c); }
+  .spot .cta { font-size:19px; padding:9px 16px; border-radius:99px; }
+  .spot .logo { font-size:min(34px,9vw); line-height:1.1; transform:skewX(-8deg); }
+  .spot .fine { font:400 11px/1.3 system-ui,sans-serif; text-transform:none; }
   @media (min-width:1240px) {
-    .spot, #spot { display:none; }
+    .adbar, .spot, #spot { display:none; }
     body { background:none; }                      /* si no, taparía el anuncio */
     .page { position:relative; width:1040px; margin:76px auto 0; background:var(--bg); box-shadow:0 0 28px rgba(0,0,0,.5); }
     .page .wrap { padding-left:24px; padding-right:24px; }
@@ -300,6 +307,7 @@
 <body>
 <div class="ad" id="ad" aria-hidden="true"></div>
 <div class="page">
+<div id="adbar" class="adbar" aria-hidden="true"></div>
 <header>
   <div class="mast"><div class="wrap">
     <h1><a href="/"><span>Futwatch</span> News</a></h1>
@@ -469,12 +477,17 @@ function drawAd() {
     side("r", adText(null, AD.right), adPic(2), adText("logo", AD.logo), adText("cta", AD.offer), adText("fine", AD.fine)));
 }
 
-/** Anuncio pequeño de las pantallas estrechas. win: ventana a un anuncio fijo, que se destapa al desplazar. */
-function adSpot(win) {
-  const s = el("div", "spot" + (win ? " win" : "")), box = el("div", "in"), say = el("div", "say");
+/** Pantallas estrechas: la franja de arriba. */
+function drawAdBar() {
+  $("adbar").style.cssText = AD.css;
+  $("adbar").append(adText(null, AD.top), adText("cta", AD.offer));
+}
+/** Pantallas estrechas: el recuadro, con las dos fotos y sus textos. between: entre las portadas de Inicio. */
+function adSpot(between) {
+  const s = el("div", "spot" + (between ? " entre" : "")), box = el("div", "in");
   s.setAttribute("aria-hidden", "true"); s.style.cssText = AD.css;
-  say.append(adText("logo", AD.logo), adText(null, AD.left), adText("fine", AD.fine));
-  box.append(adPic(1), say); s.append(box);
+  box.append(adText("logo", AD.logo), adPic(1), adPic(2), adText(null, AD.left), adText(null, AD.right), adText("cta", AD.cta), adText("fine", AD.fine));
+  s.append(box);
   return s;
 }
 
@@ -1335,6 +1348,7 @@ $("next").addEventListener("click", () => { view.setMonth(view.getMonth() + 1); 
 
 $("today").textContent = longDay(new Date());
 drawAd();
+drawAdBar();
 $("spot").append(adSpot(false));
 window.addEventListener("resize", drawAd);
 
