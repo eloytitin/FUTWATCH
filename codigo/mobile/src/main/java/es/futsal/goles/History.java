@@ -31,6 +31,7 @@ final class History {
     /** Borra un partido del móvil y lo recuerda, para que no vuelva a entrar desde el reloj. */
     static void delete(Context c, String id) {
         p(c).edit().remove("m_" + id).remove("v_" + id).putBoolean("x_" + id, true).apply();
+        Anecdotes.delete(c, id);
     }
 
     /** Quita la marca de borrado (el partido se ha vuelto a guardar en la web). */

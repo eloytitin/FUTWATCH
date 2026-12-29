@@ -1,5 +1,7 @@
 package es.futsal.goles;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assume.assumeTrue;
 
 import android.app.Activity;
@@ -13,9 +15,11 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ScrollView;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.ArrayList;
 import org.junit.Before;
@@ -24,8 +28,10 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowSystemClock;
 
 /**
  * Capturas de las pantallas del reloj, dibujadas por el código real de la app (Robolectric, gráficos nativos).
@@ -110,6 +116,60 @@ public class CapturasTest {
         playMatch();
         s.finish();
         shoot(Robolectric.buildActivity(MainActivity.class).setup().get(), "08_finalizado");
+    }
+
+    /** Lo dictado queda guardado y se puede seguir, repetir y borrar (nombres y anécdotas inventados). */
+    @Test public void anecdotas() throws Exception {
+        playMatch();
+        long start = s.start();
+        s.finish();
+        AnecdoteActivity act = Robolectric.buildActivity(AnecdoteActivity.class,
+                new Intent().putExtra("start", start)).setup().get();
+        shoot(act, "09_anecdotas_pregunta");
+        act.heard(Arrays.asList("Hugo falló un gol a puerta vacía"));
+        shoot(act, "10_anecdota_guardada");
+        Anecdotes a = new Anecdotes(act, start);
+        assertEquals(Arrays.asList("Hugo falló un gol a puerta vacía"), a.list());
+        a.append("y se cayó dentro de la portería");
+        a.add("Otra");
+        a.replaceLast("Mario jugó con una bota de cada color");
+        a.add("Sobra");
+        a.remove(2);
+        assertEquals(Arrays.asList("Hugo falló un gol a puerta vacía y se cayó dentro de la portería",
+                "Mario jugó con una bota de cada color"), a.list());
+        act.heard(null);
+        shoot(act, "11_anecdota_no_entendida");
+        act.cancelled();
+        shoot(act, "12_anecdotas_lista");
+        assertFalse(s.matchJson().toString().contains("puerta vacía"));   // lo que se publica en la web no las lleva
+    }
+
+    /** Finalizar (doble toque) lleva a la pregunta de anécdotas, desde la app y desde la esfera. */
+    @Test public void finalizarPreguntaPorAnecdotas() {
+        for (Class<? extends Activity> k : Arrays.asList(MainActivity.class, MatchControlActivity.class)) {
+            PhoneListener.apply(s, new ArrayList<>(Arrays.asList("Pablo")), new ArrayList<>(Arrays.asList("Mario")));
+            playMatch();
+            long start = s.start();
+            Activity a = Robolectric.buildActivity(k).setup().get();
+            Button f = find(a.getWindow().getDecorView(), "FINALIZAR PARTIDO");
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
+            f.performClick();
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
+            f.performClick();
+            Intent next = Shadows.shadowOf(a).getNextStartedActivity();
+            assertEquals(AnecdoteActivity.class.getName(), next.getComponent().getClassName());
+            assertEquals(start, next.getLongExtra("start", 0));
+            assertEquals(k == MatchControlActivity.class, next.getBooleanExtra(Ui.FACE, false));
+        }
+    }
+
+    private static Button find(View v, String text) {
+        if (v instanceof Button && text.contentEquals(((Button) v).getText())) return (Button) v;
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+            Button b = find(((ViewGroup) v).getChildAt(i), text);
+            if (b != null) return b;
+        }
+        return null;
     }
 
     /** Guarda la pantalla tal cual (redonda) y la columna entera (como si se bajara con el bisel). */

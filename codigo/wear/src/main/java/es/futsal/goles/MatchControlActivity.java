@@ -13,7 +13,7 @@ import android.widget.Toast;
  * Se abre al tocar "Tiempo de partido" en la esfera: iniciar o finalizar el partido sin entrar en la app.
  *  - Sin partido y con jugadores en los dos equipos: "▶ INICIAR PARTIDO".
  *  - Con partido en marcha: marcador y "FINALIZAR PARTIDO" con doble toque ("¿Finalizar? Toca otra vez").
- * Al iniciar o finalizar vuelve sola a la esfera.
+ * Al iniciar vuelve sola a la esfera; al finalizar pregunta antes si hay alguna anécdota.
  */
 public class MatchControlActivity extends Activity {
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -48,7 +48,8 @@ public class MatchControlActivity extends Activity {
                 GoalkeeperTimer.stop(this);
                 Sync.saveMatch(this, store.finish());
                 Toast.makeText(this, "Partido guardado", Toast.LENGTH_SHORT).show();
-                back();
+                AnecdoteActivity.open(this, store.matchJson().optLong("start"), true);   // al acabar vuelve a la esfera
+                finish();
             });
         } else if (store.teamsReady()) {
             Ui.text(col, "Partido", 16, Ui.TEXT, true);

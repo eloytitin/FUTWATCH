@@ -1,28 +1,17 @@
 package es.futsal.goles;
 
-import android.Manifest;
-import android.app.Activity;
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.speech.RecognitionListener;
-import android.speech.RecognizerIntent;
-import android.speech.SpeechRecognizer;
 import android.widget.LinearLayout;
-import android.widget.Toast;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Dictar el gol: "gol de Juan, asistencia de Pedro".
  * Extra opcional "team": si viene, solo busca en ese equipo.
  */
-public class VoiceActivity extends Activity {
-    private static final int REQ_SPEECH = 10, REQ_PERM = 11;
+public class VoiceActivity extends DictationActivity {
     private Store store;
     private String team;
-    private SpeechRecognizer recognizer;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -32,71 +21,13 @@ public class VoiceActivity extends Activity {
     }
 
     private void listen() {
-        LinearLayout col = Ui.screen(this);
-        Ui.text(col, "🎤 Escuchando…", 18, Ui.TEXT, true);
-        Ui.text(col, "Di: \"Juan, asistencia de Pedro\"\no \"Juan sin asistencia\"", 12, Ui.TEXT_DIM, false);
-
-        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES");
-        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
-        i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Goleador y asistente");
-        try {
-            startActivityForResult(i, REQ_SPEECH);
-        } catch (ActivityNotFoundException e) {
-            listenDirect();   // el reloj no tiene pantalla de dictado: usar el reconocedor directamente
-        }
+        dictate("Di: \"Juan, asistencia de Pedro\"\no \"Juan sin asistencia\"", "Goleador y asistente");
     }
 
-    @Override protected void onActivityResult(int req, int res, Intent data) {
-        super.onActivityResult(req, res, data);
-        if (req != REQ_SPEECH) return;
-        if (res != RESULT_OK || data == null) { finish(); return; }
-        handle(data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS));
-    }
-
-    // ---------- alternativa: SpeechRecognizer (necesita permiso de micrófono) ----------
-    private void listenDirect() {
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            Toast.makeText(this, "Este reloj no tiene reconocimiento de voz", Toast.LENGTH_LONG).show();
-            finish();
-            return;
-        }
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_PERM);
-            return;
-        }
-        recognizer = SpeechRecognizer.createSpeechRecognizer(this);
-        recognizer.setRecognitionListener(new RecognitionListener() {
-            @Override public void onResults(Bundle r) { handle(r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)); }
-            @Override public void onError(int error) { showFail(null); }
-            @Override public void onReadyForSpeech(Bundle p) { }
-            @Override public void onBeginningOfSpeech() { }
-            @Override public void onRmsChanged(float v) { }
-            @Override public void onBufferReceived(byte[] b) { }
-            @Override public void onEndOfSpeech() { }
-            @Override public void onPartialResults(Bundle p) { }
-            @Override public void onEvent(int t, Bundle p) { }
-        });
-        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES");
-        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
-        recognizer.startListening(i);
-    }
-
-    @Override public void onRequestPermissionsResult(int req, String[] p, int[] g) {
-        if (req == REQ_PERM && g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) listenDirect();
-        else { Toast.makeText(this, "Sin permiso de micrófono", Toast.LENGTH_SHORT).show(); finish(); }
-    }
-
-    @Override protected void onDestroy() {
-        if (recognizer != null) recognizer.destroy();
-        super.onDestroy();
-    }
+    @Override void cancelled() { finish(); }
 
     // ---------- interpretar y confirmar ----------
-    private void handle(List<String> heard) {
+    @Override void heard(List<String> heard) {
         if (heard == null || heard.isEmpty()) { showFail(null); return; }
         for (String h : heard) {
             Voice.Result r = Voice.parse(h, store.team(Store.BLANCO), store.team(Store.COLOR), team);
