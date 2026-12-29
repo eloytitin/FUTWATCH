@@ -39,7 +39,7 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 
 ## 6. Generar las imágenes con IA (Cloudflare)
 - **Siempre fotorrealista, nunca dibujo.** Cuerpo, ropa, fondo y expresión nuevos. No pegar recortes de sus fotos: solo sirven de referencia de la cara.
-- Caras en `CRONICAS/banco-caras/`. La mejor de cada jugador es la primera de su lista en `indice.json`, no siempre la `_01`. Leer antes `LEEME.md`: avisa de las fotos que no sirven de referencia y de los jugadores que se llaman igual y se distinguen por el día del partido. Solo adultos.
+- Caras en `CRONICAS/banco-caras/`. La mejor de cada jugador es la primera de su lista en `indice.json`, no siempre la `_01`. Leer antes `LEEME.md`: avisa de las fotos que no sirven de referencia y de los jugadores que se llaman igual y se distinguen por el día del partido. Solo adultos. Hay una copia de respaldo privada en el Google Drive del dueño del proyecto; la que manda es la de la carpeta compartida.
 - De cada jugador, elegir hasta cuatro fotos (`_foto.jpg`): de cara, sin gafas de sol y con buena luz. Recortarlas a la cabeza y los hombros, con una sola persona y menos de 512 px por lado. No poner nombres en los archivos que se suben ni en los prompts.
 - Crear antes la carpeta `/tmp/cf` y generar de una en una con `CRONICAS/pruebas-ia/comparativa-servicios/cloudflare/generar.sh <salida.jpg> <semilla> "<prompt>" <hasta 4 fotos>`. Usa el modelo FLUX.2 Klein 9B y da imágenes de 896 × 1120.
 - La dirección del programa es secreta y está en la carpeta compartida, al lado del script. **No escribirla nunca en este repositorio.**
