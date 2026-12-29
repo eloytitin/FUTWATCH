@@ -65,14 +65,20 @@ Descartado: el primer modelo que se probó en Krea (FLUX.2 Klein; las caras no s
 
 ## 7. Montar la portada
 - Tiene que parecer **la portada de un diario deportivo de quiosco**, no un cartel: papel blanco, texto negro, foto principal grande y noticias de distinto tamaño en columnas.
+- **La distribución cambia en cada portada**, como en los diarios deportivos de verdad: nunca igual que la anterior. Antes de montar, mirar las últimas portadas y elegir otra. Se mantienen la cabecera, las letras, los colores y el pie; cambian el sitio y el tamaño de la foto principal, del titular, del marcador y de las demás noticias.
+  - **A, columna** (28/12/2026): titular en una línea sobre papel blanco, foto principal a dos tercios, columna a la derecha y faldón con cinco columnas. `CRONICAS/2026-12-28/plantilla-diario-deportivo-v3/`.
+  - **B, póster** (21/12/2026): avances encima de la cabecera, foto principal de borde a borde con el marcador y el titular encima, dos noticias medianas y cuatro con el texto sobre la foto. `CRONICAS/2026-12-21/plantilla-poster/`.
+  - **C, a dos fotos** (sin hacer): dos protagonistas enfrentados, titular en medio y noticias alrededor. Va bien con piques y duelos.
+  - **D, titular gigante** (sin hacer): dos o tres líneas de titular que ocupan media página, foto más pequeña metida entre las letras y columna a la izquierda.
+  - No es una lista cerrada: lo que cuenta es lo que pide el partido. Anotar aquí cada distribución nueva.
 - Página larga, más estrecha que un DIN A4: 1080 px de ancho y unos 1766 de alto, a doble resolución. Rojo `#D90429`, amarillo `#FFD400`, negro y los colores de equipo de la aplicación: blanco `#F5F5F5` para Blanco y naranja `#F57C00` para Color. Letras Anton y Barlow Condensed.
 - Cabecera roja a todo el ancho con **FUTWATCH NEWS** y el **icono de la aplicación** (`codigo/web/public/icon.svg`), no otro balón. Debajo, `EDICIÓN DD/MM/AAAA`, `JORNADA N` y la duración.
-- **Resultado muy destacado arriba**, entre la cabecera y el titular, cada mitad con el color de su equipo y las palabras «Ganadores» y «Perdedores».
-- Titular enorme a todo el ancho, foto principal con su pie, columna derecha con las noticias ligadas al titular, recuadro para el más destacado y columnas para los demás.
+- **Resultado muy destacado en la parte de arriba**, cada mitad con el color de su equipo y las palabras «Ganadores» y «Perdedores». En un empate, «Sin ganadores» y «Sin perdedores».
+- Titular enorme, foto principal con su pie y noticias de tamaños distintos para los demás, según lo que hizo cada uno.
 - **El equipo de cada jugador se marca con un punto pequeño junto a su nombre**, blanco o naranja. Nada de cuadros ni etiquetas sobre las fotos: resaltan demasiado.
 - Los textos se ponen al montar, no con la IA, para que no salgan con faltas.
 - Pie: `PARODIA. Goles, asistencias y minutos de FUTWATCH; las bromas son inventadas. Imágenes generadas con IA.`
-- Plantilla de partida (jornada 2): `CRONICAS/2026-12-28/plantilla-diario-deportivo-v3/`. Copiar la carpeta entera, cambiar las fotos de `f/` y, en `generar_html.py`, los textos, el marcador, los encuadres (`P`) y los jugadores de Color (`COLOR`). Después, `python3 generar_html.py` y `node render.js <ruta completa de portada.html> <salida.jpg>`. Está hecha para diez jugadores: con otro número hay que rehacer las columnas.
+- Para partir de una plantilla, copiar su carpeta entera, cambiar las fotos de `f/` y, en `generar_html.py`, los textos, el marcador, los encuadres (`P`) y los jugadores de Color (`COLOR`). Después, `python3 generar_html.py` y `node render.js <ruta completa de portada.html> <salida.jpg>`. Están hechas para diez jugadores: con otro número hay que rehacer las columnas.
 - Si la lesión u otro detalle sale en el lado contrario, voltear la foto y decirlo al entregar.
 
 ## 8. Revisar y entregar
