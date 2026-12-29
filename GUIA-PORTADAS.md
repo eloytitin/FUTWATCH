@@ -49,7 +49,8 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - Error 3030: el filtro ha bloqueado esa combinación. Cambiar de escena, no insistir con la misma.
 - **El parecido lo juzga el dueño del proyecto**, no quien genera: enseñarle cada resultado al lado de las fotos reales. Repetir los que no valgan.
 - Mirar también manos, piernas y letras raras en el fondo. Si algo ha salido mal, recortarlo o repetir.
-- Descartado: Krea (las caras no se parecían) y Hugging Face (cupo demasiado corto).
+- **Alternativa con mejor parecido:** Krea con el modelo Muse Image 2. En la jornada 2 el dueño del proyecto dio por buenas las diez caras. No es gratis de forma continua: cada imagen gasta unas 7,4 unidades del saldo. Usarlo solo si él lo pide, y nunca comprar saldo.
+- Descartado: el primer modelo que se probó en Krea (las caras no se parecían) y Hugging Face (cupo demasiado corto).
 
 ## 7. Montar la portada
 - Vertical 4:5, 1080 × 1350 a doble resolución. Negro, blanco, amarillo `#FFD400` y rojo `#D90429`. Letras Anton y Barlow Condensed.
