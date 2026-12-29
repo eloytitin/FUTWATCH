@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#121212">
+<!-- vista previa al compartir el enlace; herramientas/preparar_web.js la cambia en la página de cada partido con portada -->
 <title>FUTWATCH</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<meta property="og:title" content="FUTWATCH">
+<meta property="og:description" content="Partidos de fútbol sala: resultados, goles y estadísticas">
+<!-- fin de la vista previa -->
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
 <style>
   /* Misma paleta que el reloj y el móvil. Todos los pares texto/fondo tienen contraste 4.5:1 o más. */
   :root { --bg:#121212; --card:#1e1e1e; --tile:#262626; --line:#333; --txt:#fff; --dim:#b0b0b0; --green:#2e7d32;
@@ -206,7 +210,7 @@
 </head>
 <body>
 <main>
-  <h1><img src="icon.svg" alt=""> FUTWATCH</h1>
+  <h1><img src="/icon.svg" alt=""> FUTWATCH</h1>
 
   <div class="tabs" role="tablist" aria-label="Secciones">
     <button role="tab" id="tab-directo" aria-controls="panel-directo" aria-selected="true">Directo</button>
@@ -235,14 +239,14 @@
     <div class="list" id="list"></div>
   </section>
 
-  <!-- página de un partido: #partido/<id> -->
+  <!-- página de un partido: /partido/<id> -->
   <section id="panel-partido" aria-label="Partido" hidden></section>
 
   <section id="panel-jugadores" role="tabpanel" aria-labelledby="tab-jugadores" hidden>
     <div class="card" id="players"></div>
   </section>
 </main>
-<script src="config.js"></script>
+<script src="/config.js"></script>
 <script>
 "use strict";
 const cfg = window.FUTSAL_CONFIG;
@@ -322,7 +326,7 @@ async function load() {
 /** Portadas publicadas. Sin índice o sin conexión, los partidos salen sin portada. */
 async function loadCovers() {
   try {
-    const r = await fetch("portadas/indice.json", { cache: "no-cache" });
+    const r = await fetch("/portadas/indice.json", { cache: "no-cache" });
     if (r.ok) covers = await r.json();
   } catch (e) { }
 }
@@ -525,7 +529,7 @@ function coverBlock(m) {
   const file = Object.hasOwn(covers, m.id) ? covers[m.id] : null;
   if (!file) return null;
   const a = el("a", "cover"), img = el("img");
-  a.href = "portadas/" + encodeURIComponent(file); a.target = "_blank"; a.rel = "noopener";
+  a.href = "/portadas/" + encodeURIComponent(file); a.target = "_blank"; a.rel = "noopener";
   img.src = a.href; img.alt = "Portada del partido (abrir en grande)";
   img.addEventListener("error", () => a.remove());
   a.append(img);
@@ -644,12 +648,12 @@ function timeline(goals) {
 }
 
 function shareBlock(m) {
-  const box = el("div", "share");
+  const box = el("div", "share"), text = m.resumen + "\n\n" + location.origin + "/partido/" + m.id;   // con el enlace, WhatsApp enseña la portada
   const share = el("button", "btn primary", "Enviar por WhatsApp");
-  share.addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(m.resumen), "_blank", "noopener"));
+  share.addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"));
   const copy = el("button", "btn", "📋 Copiar resumen");
   copy.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(m.resumen); copy.textContent = "✅ Copiado"; }
+    try { await navigator.clipboard.writeText(text); copy.textContent = "✅ Copiado"; }
     catch (e) { copy.textContent = "No se pudo copiar"; }
     setTimeout(() => copy.textContent = "📋 Copiar resumen", 2000);
   });
@@ -937,20 +941,20 @@ function showTab(id) {
 }
 /** Cambiar de pestaña a mano; si había un partido abierto, sale de su dirección. */
 function goTab(id) {
-  if (location.hash) history.pushState(null, "", location.pathname + location.search);
+  if (matchInUrl()) history.pushState(null, "", "/");
   showTab(id);
 }
 
-// ---------- página de un partido: tiene su dirección (#partido/<id>) y funciona el botón Atrás ----------
+// ---------- página de un partido: tiene su dirección (/partido/<id>) y funciona el botón Atrás ----------
 let calendarScroll = 0;    // por dónde iba el calendario al abrir el partido
 let fromCalendar = false;  // se abrió desde el calendario: "← Calendario" equivale a Atrás
-const matchInUrl = () => (location.hash.match(/^#partido\/(\w+)$/) || [])[1] || null;
+const matchInUrl = () => (location.pathname.match(/^\/partido\/(\w+)\/?$/) || [])[1] || null;
 
-function openMatch(id) { calendarScroll = window.scrollY; fromCalendar = true; location.hash = "partido/" + id; }
+function openMatch(id) { calendarScroll = window.scrollY; fromCalendar = true; history.pushState(null, "", "/partido/" + id); route(); }
 
 function closeMatch() {
   if (fromCalendar) { history.back(); return; }
-  history.replaceState(null, "", location.pathname + location.search);
+  history.replaceState(null, "", "/");
   route();
 }
 
@@ -963,7 +967,7 @@ function route() {
     window.scrollTo(0, 0);
   } else { window.scrollTo(0, calendarScroll); fromCalendar = false; }
 }
-window.addEventListener("hashchange", route);
+window.addEventListener("popstate", route);
 
 for (const [t] of TABS) {
   $(t).addEventListener("click", () => goTab(t));

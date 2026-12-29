@@ -105,6 +105,8 @@ la web (`firebase deploy --only hosting`, desde `codigo/web`). El id es el núme
 no se suben a GitHub, porque llevan caras de personas reales: al publicar, las que falten en la carpeta se recuperan de la
 propia web.
 
+Al compartir por WhatsApp el enlace de un partido con portada (`/partido/<id>`), sale la portada en miniatura.
+
 Capturas de la web real con los partidos de prueba (nombres inventados):
 
 <p>

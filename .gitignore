@@ -17,3 +17,5 @@ codigo/applewatch/capturas/
 # Portadas de los partidos: llevan caras de personas reales y no se suben (se publican solo en la web)
 codigo/web/public/portadas/*
 !codigo/web/public/portadas/indice.json
+# Páginas de los partidos: las crea herramientas/preparar_web.js al publicar
+codigo/web/public/partido/
