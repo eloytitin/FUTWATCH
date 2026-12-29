@@ -108,10 +108,10 @@ Con el aspecto de un diario deportivo (FUTWATCH NEWS). Cada sección tiene su di
   aparte de la web; antes de publicarlas hay que cambiar `PON_AQUI_TU_EMAIL` por el correo del dueño.
 - Cualquiera con el enlace puede verla. Solo la cuenta del dueño puede guardar partidos.
 
-**Poner o cambiar una portada**: `python3 codigo/web/herramientas/portada.py <id del partido> <imagen>` y volver a publicar
-la web (`firebase deploy --only hosting`, desde `codigo/web`). El id es el número de la dirección del partido. Las imágenes
-no se suben a GitHub, porque llevan caras de personas reales: al publicar, las que falten en la carpeta se recuperan de la
-propia web.
+**Publicar la web**: se hace desde GitHub, sin ordenador, en el repositorio privado `futwatch-portadas`, que junta el código de la
+rama `main` de este con las imágenes de las portadas. Para publicar un cambio de código, allí: Actions, «Publicar la web», Run
+workflow. Las imágenes no se suben aquí, porque llevan caras de personas reales. Los pasos para poner o cambiar una portada
+están en [`GUIA-PORTADAS.md`](GUIA-PORTADAS.md), apartado 8.
 
 Al compartir por WhatsApp el enlace de un partido con portada (`/partido/<id>`), sale la portada en miniatura.
 
