@@ -5,7 +5,10 @@
     "predeploy": ["node herramientas/preparar_web.js"],
     "cleanUrls": true,
     "trailingSlash": false,
-    "rewrites": [{ "source": "/partido/**", "destination": "/index.html" }],
+    "rewrites": [
+      { "source": "/partido/**", "destination": "/index.html" },
+      { "source": "/@(directo|calendario|jugadores|visitas)", "destination": "/index.html" }
+    ],
     "headers": [
       { "source": "/portadas/**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, noimageindex" }] }
     ]
