@@ -53,13 +53,15 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - Descartado: el primer modelo que se probó en Krea (las caras no se parecían) y Hugging Face (cupo demasiado corto).
 
 ## 7. Montar la portada
-- Vertical 4:5, 1080 × 1350 a doble resolución. Negro, blanco, amarillo `#FFD400` y rojo `#D90429`. Letras Anton y Barlow Condensed.
-- Cabecera **FUTWATCH NEWS** con el balón, `JORNADA N` y `EDICIÓN DD/MM/AAAA`.
-- Titular enorme, foto principal, faja amarilla, etiqueta con el nombre de cada jugador y sus comentarios.
-- Los textos se ponen encima al montar, no con la IA, para que no salgan con faltas.
+- Tiene que parecer **la portada de un diario deportivo de quiosco**, no un cartel: papel blanco, texto negro, foto principal grande y noticias de distinto tamaño en columnas.
+- Página larga, más estrecha que un DIN A4: 1080 px de ancho y unos 1766 de alto, a doble resolución. Rojo `#D90429`, amarillo `#FFD400`, negro y verde `#0A7D33`. Letras Anton y Barlow Condensed.
+- Cabecera roja a todo el ancho con **FUTWATCH NEWS** y el **icono de la aplicación** (`codigo/web/public/icon.svg`), no otro balón. Debajo, `EDICIÓN DD/MM/AAAA`, `JORNADA N` y la duración.
+- **Resultado muy destacado arriba**, entre la cabecera y el titular, con quién gana (verde) y quién pierde (negro).
+- Titular enorme a todo el ancho, foto principal con su pie, columna derecha con las noticias ligadas al titular, recuadro para el más destacado y columnas para los demás.
+- **Cada foto lleva la etiqueta de su equipo y si gana o pierde**, con texto y con color. No debe tapar la cara. En caso de empate, poner solo el equipo.
+- Los textos se ponen al montar, no con la IA, para que no salgan con faltas.
 - Pie: `PARODIA. Goles, asistencias y minutos de FUTWATCH; las bromas son inventadas. Imágenes generadas con IA.`
-- Plantilla aprobada (jornada 2): `CRONICAS/2026-12-28/plantilla-todos-contra-la-izquierda-v2/`. Copiar la carpeta entera, cambiar las fotos de `f/`, los textos de `generar_html.py` y los encuadres de `pos.json`, y ejecutar `python3 generar_html.py` y `node render.js <ruta completa de portada.html> <salida.jpg>`.
-- El protagonista va en la foto grande y los demás, en la cuadrícula: rojo para Color y negro para Blanco. Está hecha para diez jugadores; con otro número hay que rehacer la cuadrícula.
+- Plantilla de partida (jornada 2): `CRONICAS/2026-12-28/plantilla-diario-deportivo-v2/`. Copiar la carpeta entera, cambiar las fotos de `f/` y, en `generar_html.py`, los textos, el marcador, los encuadres (`P`) y los ganadores (`COLOR`). Después, `python3 generar_html.py` y `node render.js <ruta completa de portada.html> <salida.jpg>`. Está hecha para diez jugadores: con otro número hay que rehacer las columnas.
 - Si la lesión u otro detalle sale en el lado contrario, voltear la foto y decirlo al entregar.
 
 ## 8. Revisar y entregar
