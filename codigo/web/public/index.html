@@ -650,7 +650,8 @@ function timeline(goals) {
 function shareBlock(m) {
   const box = el("div", "share"), text = m.resumen + "\n\n" + location.origin + "/partido/" + m.id;   // con el enlace, WhatsApp enseña la portada
   const share = el("button", "btn primary", "Enviar por WhatsApp");
-  share.addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener"));
+  // Directo a api.whatsapp.com: la redirección de wa.me estropea los emoji.
+  share.addEventListener("click", () => window.open("https://api.whatsapp.com/send/?text=" + encodeURIComponent(text), "_blank", "noopener"));
   const copy = el("button", "btn", "📋 Copiar resumen");
   copy.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(text); copy.textContent = "✅ Copiado"; }
