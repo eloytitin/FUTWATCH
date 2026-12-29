@@ -37,24 +37,29 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - Escenas distintas entre sí y distintas de las de portadas anteriores.
 - Sin armas, banderas, insignias reales ni marcas. Nada sexual ni humillante.
 
-## 6. Generar las imágenes con IA
+## 6. Generar las imágenes con IA (Cloudflare)
 - **Siempre fotorrealista, nunca dibujo.** Cuerpo, ropa, fondo y expresión nuevos. No pegar recortes de sus fotos: solo sirven de referencia de la cara.
-- Caras en `CRONICAS/banco-caras/<nombre>/` (`_01` es la mejor; ver `LEEME.md`). Solo adultos.
-- Preparar una imagen 4:5 por jugador, sin fondo y con una sola persona. Ejemplos en `CRONICAS/2026-12-28/ia-individual/entradas/`. No poner nombres en los archivos que se suben ni en los prompts.
-- Subir la imagen: `curl -F files=@foto.jpg https://linoyts-qwen-image-edit-2511-fast.hf.space/gradio_api/upload`. La dirección es ese dominio más `/gradio_api/file=` y la ruta que devuelve.
-- Generar con la herramienta `dynamic_space` de Hugging Face: `invoke`, espacio `mcp-tools/FLUX.1-Kontext-Dev`, con `input_image`, `prompt`, `seed` 11, `randomize_seed` false, `guidance_scale` 2.5 y `steps` 28. De una en una.
-- Tener el visto bueno del dueño del proyecto para subir a esas webs la cara de cada jugador. Ya lo dio para la jornada 2.
-- Prompt base: *Photorealistic press photo of the same man, keep his exact facial features, recognizable. Generate a complete natural body, new clothes and a new background. [escena y gesto]. Three-quarter shot, realistic hands and proportions, cinematic light. No text, no logos, no weapons, no real flags or insignia.*
-- **Cupo gratis:** en la primera prueba dio unas 4 imágenes al día y tardó unas 24 horas en volver. Diez jugadores son unas tres tandas, así que conviene empezar en cuanto acabe el partido. Tiene que ser gratis. Un solo hilo gasta el cupo.
-- Comparar cada cara con el banco. Si no se parece, repetir. Al entregar, decir cuáles no han quedado bien.
+- Caras en `CRONICAS/banco-caras/`. La mejor de cada jugador es la primera de su lista en `indice.json`, no siempre la `_01`. Leer antes `LEEME.md`: avisa de las fotos que no sirven de referencia y de los jugadores que se llaman igual y se distinguen por el día del partido. Solo adultos.
+- De cada jugador, elegir hasta cuatro fotos (`_foto.jpg`): de cara, sin gafas de sol y con buena luz. Recortarlas a la cabeza y los hombros, con una sola persona y menos de 512 px por lado. No poner nombres en los archivos que se suben ni en los prompts.
+- Crear antes la carpeta `/tmp/cf` y generar de una en una con `CRONICAS/pruebas-ia/comparativa-servicios/cloudflare/generar.sh <salida.jpg> <semilla> "<prompt>" <hasta 4 fotos>`. Usa el modelo FLUX.2 Klein 9B y da imágenes de 896 × 1120.
+- La dirección del programa es secreta y está en la carpeta compartida, al lado del script. **No escribirla nunca en este repositorio.**
+- Prompt base: *Same man as in the reference photos. Keep his exact face, hairline, hair and beard, clearly recognizable, natural skin, no beautifying, not younger. [pelo y barba reales]. [escena, ropa y gesto]. Medium shot, large head, head fully in frame, realistic body and hands. Photorealistic editorial press photograph. No text, no letters, no logos, no flags, no weapons.*
+- Funciona mejor un plano medio con la cabeza grande, y describir en el prompt cómo son su pelo y su barba.
+- **Cupo gratis:** unas 13 imágenes al día, que se renuevan a la 01:00 (hora de Madrid en invierno). Da para diez jugadores y unas tres repeticiones. Al agotarse sale el error 4006 y no cobra. Tiene que ser gratis: no activar ningún pago. Un solo hilo gasta el cupo.
+- Error 3030: el filtro ha bloqueado esa combinación. Cambiar de escena, no insistir con la misma.
+- **El parecido lo juzga el dueño del proyecto**, no quien genera: enseñarle cada resultado al lado de las fotos reales. Repetir los que no valgan.
+- Mirar también manos, piernas y letras raras en el fondo. Si algo ha salido mal, recortarlo o repetir.
+- Descartado: Krea (las caras no se parecían) y Hugging Face (cupo demasiado corto).
 
 ## 7. Montar la portada
 - Vertical 4:5, 1080 × 1350 a doble resolución. Negro, blanco, amarillo `#FFD400` y rojo `#D90429`. Letras Anton y Barlow Condensed.
 - Cabecera **FUTWATCH NEWS** con el balón, `JORNADA N` y `EDICIÓN DD/MM/AAAA`.
 - Titular enorme, foto principal, faja amarilla, etiqueta con el nombre de cada jugador y sus comentarios.
 - Los textos se ponen encima al montar, no con la IA, para que no salgan con faltas.
-- Pie: `PARODIA. Goles, asistencias y minutos de FUTWATCH; las bromas son inventadas. Imágenes con IA.`
-- Base editable: `CRONICAS/2026-12-28/plantilla-don-quietote-grupo/portada.html` y `node render.js <ruta de portada.html> <salida.jpg>`. Es provisional: cuando se apruebe la portada de la jornada 2, usar esa.
+- Pie: `PARODIA. Goles, asistencias y minutos de FUTWATCH; las bromas son inventadas. Imágenes generadas con IA.`
+- Plantilla aprobada (jornada 2): `CRONICAS/2026-12-28/plantilla-todos-contra-la-izquierda-v2/`. Copiar la carpeta entera, cambiar las fotos de `f/`, los textos de `generar_html.py` y los encuadres de `pos.json`, y ejecutar `python3 generar_html.py` y `node render.js <ruta completa de portada.html> <salida.jpg>`.
+- El protagonista va en la foto grande y los demás, en la cuadrícula: rojo para Color y negro para Blanco. Está hecha para diez jugadores; con otro número hay que rehacer la cuadrícula.
+- Si la lesión u otro detalle sale en el lado contrario, voltear la foto y decirlo al entregar.
 
 ## 8. Revisar y entregar
 - Comprobar resultado, minutos, goles, asistencias, nombres, tildes, textos cortados y caras tapadas.
