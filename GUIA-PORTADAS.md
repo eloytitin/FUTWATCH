@@ -18,6 +18,7 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - Suele dictarlas todas seguidas, en un solo texto: hay que interpretarlo y separarlo en anécdotas (quién, a quién, qué pasó y en qué orden). Si no queda claro dónde acaba una o de quién habla, preguntar; no rellenar huecos.
 - El dictado puede traer nombres mal escritos: cotejarlos con la alineación y preguntar si hay duda.
 - Una anécdota que no haya contado él no se presenta como real.
+- **Porteros:** preguntar en el mismo mensaje quién fue portero y si lo fue todo el partido. Quien lo fue todo el partido lleva «portero» y los goles encajados en vez de goles y asistencias, y la broma va de su portería, no de que no marcó.
 
 ## 3. Mirar la actualidad, siempre
 - Buscar las noticias del día del partido y de los días de alrededor, y abrir cada una para comprobarla. Guardar el enlace.
