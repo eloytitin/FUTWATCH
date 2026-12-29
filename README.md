@@ -110,7 +110,7 @@ Con el aspecto de un diario deportivo (FUTWATCH NEWS). Cada sección tiene su di
   `index.html`; sus fotos están en `codigo/web/public/publi/`. En pantallas de 1240 px o más va fijo detrás de la página, que se
   centra. En las más estrechas salen una franja
   arriba y un recuadro con las dos fotos: tras la primera portada en Inicio y al final en las demás secciones.
-- **Visitas** (`/visitas`, no está en el menú): cuántas veces se ha entrado en cada sección, por día y hora (de Madrid, últimos 30 días),
+- **Visitas** (`/visitas`, no está en el menú): cuántas veces se ha entrado en cada sección, por día y media hora (de Madrid, últimos 30 días),
   en cada partido, en las estadísticas de cada jugador y por mes. Son contadores en
   Firestore (colección `visitas`), sin cookies ni datos de quien entra. Necesitan las reglas de `firestore.rules`, que se publican
   aparte de la web; antes de publicarlas hay que cambiar `PON_AQUI_TU_EMAIL` por el correo del dueño.

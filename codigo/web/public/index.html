@@ -297,10 +297,18 @@
   .visits h3 { border-top:3px solid var(--ink); padding-top:10px; margin-top:30px; }
   .visits details.month > summary { border-top:0; font-size:19px; min-height:46px; }
   .visits details.month { margin-bottom:0; }
-  .hours { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:2px; align-items:end; height:130px; padding-top:16px; }
-  .hours > div { display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font:700 12px/1.3 var(--cond); }
+  .hours { display:grid; grid-template-columns:repeat(48,minmax(0,1fr)); column-gap:1px; align-items:end; height:140px; padding-top:20px; }
+  .hours > div { display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font:700 11px/1.3 var(--cond); }
+  .hours > .full { grid-column:span 2; }
   .hours i { display:block; width:100%; background:var(--orange); }
-  .hours + .hours { height:auto; padding:3px 0 14px; border-top:1px solid var(--line); color:var(--dim); }
+  .hours + .hours { height:auto; padding:4px 0 14px; border-top:1px solid var(--line); color:var(--dim); }
+  .hours + .hours > div { justify-content:flex-start; writing-mode:vertical-rl; line-height:1; }
+  .hours > .half-label { font-weight:400; }
+  .hours.many span { writing-mode:vertical-rl; line-height:1; padding-bottom:2px; }
+  @media (max-width:640px) {                       /* no caben 48 etiquetas: solo las horas en punto */
+    .hours > .half-label { display:none; } .hours > .hour-label { grid-column:span 2; }
+    .hours span { writing-mode:vertical-rl; line-height:1; padding-bottom:2px; }
+  }
   @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; animation:none !important; } }
 </style>
 </head>
@@ -1242,14 +1250,14 @@ document.addEventListener("click", (e) => {
 function showNow() { $("now").hidden = liveState !== "directo" || sectionInUrl() === "directo"; }
 
 // ---------- visitas: contadores en Firestore, sin cookies ni datos de quien entra ----------
-// inicio_2026-12: sección y mes · z_2026-12-29-14_inicio: día y hora de Madrid, y sección · p_<id>: partido · j_<nombre>: jugador
+// inicio_2026-12: sección y mes · z_2026-12-29-14-30_inicio: día y media hora de Madrid, y sección · p_<id>: partido · j_<nombre>: jugador
 const VISITS = DB.slice(DB.indexOf("projects/")) + "/visitas/", VISIT_DAYS = 30;
 
-/** Fecha y hora en Madrid, esté donde esté quien entra: "2026-12-29-14". */
+/** Fecha y media hora en Madrid, esté donde esté quien entra: "2026-12-29-14-00" o "2026-12-29-14-30". */
 function madrid(d = new Date()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hourCycle: "h23",
-    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit" }).formatToParts(d).map(x => [x.type, x.value]));
-  return [p.year, p.month, p.day, p.hour].join("-");
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(d).map(x => [x.type, x.value]));
+  return [p.year, p.month, p.day, p.hour, p.minute < "30" ? "00" : "30"].join("-");
 }
 
 /** Suma uno a cada contador. Si falla, la web sigue igual. */
@@ -1299,28 +1307,37 @@ async function drawVisits() {
       else if (NAMES[kind]) { total[kind] = (total[kind] || 0) + n; (months[rest] = months[rest] || {})[kind] = n; }
     }
     for (const [id, n] of hours) {
-      const [, at] = id.split("_"), day = at.slice(0, 10);
-      (days[day] = days[day] || Array(24).fill(0))[Number(at.slice(11))] += n;
+      const [, at] = id.split("_"), day = at.slice(0, 10), [h, min] = at.slice(11).split("-");
+      const d = days[day] = days[day] || { half: Array(48).fill(0), full: Array(24).fill(0) };
+      if (min) d.half[h * 2 + (min === "30")] += n; else d.full[Number(h)] += n;       // los primeros contadores eran de una hora entera
     }
     box.replaceChildren(el("h2", null, "Visitas"), sections(total));
 
     box.append(el("h3", null, "Por día y hora"));
     const list = Object.keys(days).sort().reverse();
     if (!list.length) box.append(el("div", "dim", "Todavía no hay visitas contadas por horas."));
+    const clock = (x) => Math.floor(x / 2) + (x % 2 ? ":30" : ":00");
     list.forEach((k, i) => {
-      const s = el("details", "month"), h = el("summary"), bars = el("div", "hours"), xs = el("div", "hours"), max = Math.max(...days[k]);
-      s.open = !i;
-      h.append(el("span", null, longDay(new Date(k + "T12:00"))), el("small", null, plural(sum(days[k]), "visita", "visitas")));
-      bars.setAttribute("role", "img");
-      bars.setAttribute("aria-label", days[k].map((n, x) => n && "de " + x + " a " + (x + 1) + ": " + n).filter(Boolean).join("; "));
-      xs.setAttribute("aria-hidden", "true");
-      days[k].forEach((n, x) => {
-        const col = el("div"), bar = el("i");
-        col.title = "De " + x + ":00 a " + x + ":59 · " + plural(n, "visita", "visitas");
-        bar.style.height = Math.round(90 * n / max) + "px";
-        if (n) col.append(el("span", null, num(n)), bar);
-        bars.append(col); xs.append(el("div", null, x % 3 ? "" : x + "h"));
+      const cols = [];          // [media hora en que empieza, cuántas ocupa, visitas]
+      days[k].full.forEach((n, x) => {
+        const [a, b] = days[k].half.slice(x * 2, x * 2 + 2);
+        if (n) cols.push([x * 2, 2, n + a + b]); else cols.push([x * 2, 1, a], [x * 2 + 1, 1, b]);
       });
+      const s = el("details", "month"), h = el("summary"), bars = el("div", "hours"), xs = el("div", "hours"), max = Math.max(...cols.map(c => c[2]));
+      s.open = !i;
+      h.append(el("span", null, longDay(new Date(k + "T12:00"))), el("small", null, plural(cols.reduce((t, c) => t + c[2], 0), "visita", "visitas")));
+      bars.setAttribute("role", "img");
+      bars.setAttribute("aria-label", cols.filter(c => c[2]).map(([x, w, n]) => "de " + clock(x) + " a " + clock(x + w) + ": " + n).join("; "));
+      xs.setAttribute("aria-hidden", "true");
+      if (max > 99) bars.classList.add("many");
+      for (const [x, w, n] of cols) {
+        const col = el("div", w === 2 ? "full" : null), bar = el("i");
+        col.title = "De " + clock(x) + " a " + clock(x + w) + " · " + plural(n, "visita", "visitas");
+        bar.style.height = Math.max(2, Math.round(90 * n / max)) + "px";
+        if (n) col.append(el("span", null, num(n)), bar);
+        bars.append(col);
+      }
+      for (let x = 0; x < 48; x++) xs.append(el("div", x % 2 ? "half-label" : "hour-label", clock(x)));
       s.append(h, bars, xs); box.append(s);
     });
 
@@ -1339,7 +1356,7 @@ async function drawVisits() {
       s.append(sections(months[k])); box.append(s);
     }
     box.append(el("p", "note", "Se cuenta cada vez que alguien entra en una sección, un partido o las estadísticas de un jugador, también tus propias visitas. "
-      + "Las horas son las de Madrid y se enseñan los últimos " + VISIT_DAYS + " días. Las visitas anteriores a este recuento solo están por meses. Esta página no cuenta."));
+      + "Las horas son las de Madrid y se enseñan los últimos " + VISIT_DAYS + " días, de media en media hora; las barras anchas son de cuando se contaban por horas enteras. Las visitas anteriores a este recuento solo están por meses. Esta página no cuenta."));
   } catch (e) { box.replaceChildren(el("h2", null, "Visitas"), el("div", "msg", "No se pudieron cargar las visitas: " + e.message)); }
 }
 

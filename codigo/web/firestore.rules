@@ -11,13 +11,13 @@ service cloud.firestore {
       allow read: if true;
       allow write: if request.auth != null && request.auth.token.email == "PON_AQUI_TU_EMAIL";
     }
-    // Visitas de la web: contadores por sección y mes, por hora, por partido (p_) y por jugador (j_).
+    // Visitas de la web: contadores por sección y mes, por media hora, por partido (p_) y por jugador (j_).
     // Cualquiera puede sumar, pero solo de una en una; nadie puede bajar ni borrar.
     match /visitas/{id} {
       allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1
                     && (id.matches('(inicio|directo|calendario|jugadores|partido)_20[0-9][0-9]-(0[1-9]|1[0-2])')
-                        || id.matches('z_20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-([01][0-9]|2[0-3])_(inicio|directo|calendario|jugadores|partido)')
+                        || id.matches('z_20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])-([01][0-9]|2[0-3])(-(00|30))?_(inicio|directo|calendario|jugadores|partido)')
                         || id.matches('j_[^_]{1,40}')
                         || (id.matches('p_[0-9]{13}') && exists(/databases/$(database)/documents/partidos/$(id.split('_')[1]))));
       allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
