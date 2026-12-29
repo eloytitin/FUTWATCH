@@ -92,6 +92,19 @@
   .res b { font-size:18px; } .res .lose { color:var(--dim); font-weight:400; }
   .res small { display:block; font-size:13px; font-weight:700; }
 
+  /* histórico por meses */
+  .list details { margin-top:10px; }
+  .list summary { display:flex; align-items:center; gap:10px; min-height:48px; padding:10px 14px; border-radius:12px; background:var(--line);
+                  font-weight:700; letter-spacing:.06em; cursor:pointer; list-style:none; }
+  .list summary::-webkit-details-marker { display:none; }
+  .list summary::after { content:"▾"; margin-left:auto; color:var(--dim); font-size:20px; line-height:1; }
+  .list details[open] summary::after { transform:rotate(180deg); }
+  .list summary small { color:var(--dim); font-size:13px; font-weight:400; letter-spacing:0; }
+
+  /* portada del partido */
+  .cover { display:block; margin:14px 0; }
+  .cover img { display:block; width:100%; height:auto; border-radius:12px; }
+
   /* jugadores */
   th button { background:none; border:0; color:var(--dim); font-weight:700; padding:6px 0; min-height:40px; }
   th[aria-sort] button { color:#fff; }
@@ -162,9 +175,12 @@
         <span><i class="key B"></i>Ganó Blanco</span><span><i class="key C"></i>Ganó Color</span><span><i class="key E"></i>Empate</span>
       </div>
     </div>
-    <div id="detail" aria-live="polite"></div>
+    <div class="list" id="detail" aria-live="polite"></div>
     <div class="list" id="list"></div>
   </section>
+
+  <!-- página de un partido: #partido/<id> -->
+  <section id="panel-partido" aria-label="Partido" hidden></section>
 
   <section id="panel-jugadores" role="tabpanel" aria-labelledby="tab-jugadores" hidden>
     <div class="card" id="players"></div>
@@ -179,6 +195,9 @@ const LIVE_EVERY_MS = 20000;            // cada cuánto se mira el partido en di
 const KEEP_MS = 12 * 3600e3;            // Directo: el partido se queda 12 h después de acabar (o sin cambios)
 const DB = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(cfg.projectId) + "/databases/(default)/documents";
 let matches = [];          // {id, start, end, fecha, b, c, data, resumen}
+let loaded = false;        // ya se ha intentado leer el historial
+let loadError = null;      // por qué no se pudo leer
+let covers = {};           // portadas/indice.json: {id del partido: archivo}
 let view = new Date(); view.setDate(1);
 let selected = null;       // "yyyy-mm-dd"
 let sortKey = "g";         // columna por la que se ordena la tabla de jugadores
@@ -242,6 +261,14 @@ async function load() {
     return { id: x.document.name.split("/").pop(), start: Number(val(f.start)), end: Number(data.end || val(f.end) || 0),
              fecha: val(f.fecha), b: Number(val(f.blanco)), c: Number(val(f.color)), data, resumen: canonicalText(val(f.resumen) || "", raw) };
   });
+}
+
+/** Portadas publicadas. Sin índice o sin conexión, los partidos salen sin portada. */
+async function loadCovers() {
+  try {
+    const r = await fetch("portadas/indice.json", { cache: "no-cache" });
+    if (r.ok) covers = await r.json();
+  } catch (e) { }
 }
 
 // ---------- directo ----------
@@ -417,8 +444,11 @@ function drawCalendar() {
       b.append(el("small", null, list.length === 1 ? list[0].b + "-" + list[0].c : list.length + " part."));
       b.setAttribute("aria-label", label + ": " + (list.length === 1
           ? "Blanco " + list[0].b + ", Color " + list[0].c + ". " + WON[winner(list[0])] : list.length + " partidos"));
-      b.setAttribute("aria-pressed", String(key === selected));
-      b.addEventListener("click", () => { selected = key; drawCalendar(); drawDetail(); });
+      if (list.length > 1) b.setAttribute("aria-pressed", String(key === selected));
+      b.addEventListener("click", () => { 
+        if (list.length === 1) { openMatch(list[0].id); return; }
+        selected = key; drawCalendar(); drawDetail();
+      });
     } else {
       b.disabled = true;
       b.setAttribute("aria-label", label + ", sin partido");
@@ -427,11 +457,36 @@ function drawCalendar() {
   }
 }
 
+/** Un día con varios partidos: se elige cuál abrir. */
 function drawDetail() {
   const box = $("detail"); box.replaceChildren();
   const list = (byDay()[selected] || []).slice().sort((a, b) => a.start - b.start);
-  for (const m of list) box.append(matchCard(m));
-  if (list.length) box.firstChild.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (list.length < 2) return;
+  box.append(el("h2", null, longDay(new Date(list[0].start))));
+  for (const m of list) box.append(matchRow(m));
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/** Página del partido: "← Calendario" y la ficha con su portada. */
+function drawMatch(id) {
+  const box = $("panel-partido"); box.replaceChildren();
+  const back = el("button", "back", "← Calendario");
+  back.addEventListener("click", closeMatch);
+  box.append(back);
+  const m = matches.find(x => x.id === id);
+  if (m) box.append(matchCard(m));
+  else box.append(el("div", "msg", !loaded ? "Cargando…" : loadError || "Este partido no está en el historial."));
+}
+
+function coverBlock(m) {
+  const file = Object.hasOwn(covers, m.id) ? covers[m.id] : null;
+  if (!file) return null;
+  const a = el("a", "cover"), img = el("img");
+  a.href = "portadas/" + encodeURIComponent(file); a.target = "_blank"; a.rel = "noopener";
+  img.src = a.href; img.alt = "Portada del partido (abrir en grande)";
+  img.addEventListener("error", () => a.remove());
+  a.append(img);
+  return a;
 }
 
 function matchCard(m) {
@@ -443,6 +498,7 @@ function matchCard(m) {
   card.append(h);
   if (minutes(d)) card.append(el("div", "when", "Duración: " + minutes(d) + " min"));
   card.append(board(m.b, m.c));
+  const cover = coverBlock(m); if (cover) card.append(cover);
   card.append(el("h3", null, "Equipos")); card.lastChild.style.marginTop = "12px"; card.lastChild.className = "sr";
   card.append(teamsBlock(d));
 
@@ -482,20 +538,35 @@ function matchCard(m) {
   return card;
 }
 
+function matchRow(m) {
+  const d = new Date(m.start), mins = minutes(m.data);
+  const b = el("button");
+  b.append(el("span", null, d.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" }) + " · " + hhmm(d)
+                            + (mins ? " · " + mins + " min" : "")),
+           resultBlock(m));
+  b.setAttribute("aria-label", longDay(d) + ", " + hhmm(d) + ". Blanco " + m.b + ", Color " + m.c + ". " + WON[winner(m)]);
+  b.addEventListener("click", () => openMatch(m.id));
+  return b;
+}
+
+/** Histórico completo en secciones por mes ("DICIEMBRE 2026"), con la del último partido abierta. */
 function drawList() {
   const box = $("list"); box.replaceChildren();
   if (!matches.length) { box.append(el("div", "msg", "Todavía no hay partidos guardados.")); return; }
-  box.append(el("h2", null, "Últimos partidos"));
-  for (const m of matches.slice(0, 10)) {
-    const d = new Date(m.start);
-    const b = el("button");
-    const mins = minutes(m.data);
-    b.append(el("span", null, d.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" }) + " · " + hhmm(d)
-                              + (mins ? " · " + mins + " min" : "")),
-             resultBlock(m));
-    b.setAttribute("aria-label", longDay(d) + ", " + hhmm(d) + ". Blanco " + m.b + ", Color " + m.c + ". " + WON[winner(m)]);
-    b.addEventListener("click", () => { view = new Date(d.getFullYear(), d.getMonth(), 1); selected = m.fecha; drawCalendar(); drawDetail(); });
-    box.append(b);
+  box.append(el("h2", null, "Partidos"));
+  const months = new Map();                 // "2026-12" -> partidos, del más reciente al más antiguo
+  for (const m of matches) {
+    const k = m.fecha.slice(0, 7);
+    if (!months.has(k)) months.set(k, []);
+    months.get(k).push(m);
+  }
+  for (const [k, list] of months) {
+    const [y, mo] = k.split("-"), s = el("details"), h = el("summary");
+    s.open = box.children.length === 1;
+    h.append(el("span", null, MONTHS[mo - 1].toUpperCase() + " " + y), el("small", null, plural(list.length, "partido", "partidos")));
+    s.append(h);
+    for (const m of list) s.append(matchRow(m));
+    box.append(s);
   }
 }
 
@@ -558,7 +629,7 @@ function drawPlayers() {
 
 // ---------- ficha de jugador ----------
 /** Partidos en orden, del más antiguo al más reciente, con lo que hizo el jugador en cada uno. */
-function history(name) {
+function matchesOf(name) {
   return matches.slice().sort((a, b) => a.start - b.start).map(m => {
     const d = m.data, [b, c] = tally(d.goals);
     const team = (d.b || []).includes(name) ? "B" : (d.c || []).includes(name) ? "C" : null;
@@ -577,7 +648,7 @@ function longest(list, ok) {
 }
 
 function profile(name) {
-  const all = history(name), played = all.filter(h => h.team);
+  const all = matchesOf(name), played = all.filter(h => h.team);
   const count = (r) => played.filter(h => h.res === r).length;
   const sum = (k) => played.reduce((s, h) => s + h[k], 0);
   const last = played[played.length - 1];
@@ -731,15 +802,46 @@ function showTab(id) {
     $(t).tabIndex = on ? 0 : -1;
     $(p).hidden = !on;
   }
+  $("panel-partido").hidden = true;
   if (id === "tab-jugadores") drawPlayers();
 }
+/** Cambiar de pestaña a mano; si había un partido abierto, sale de su dirección. */
+function goTab(id) {
+  if (location.hash) history.pushState(null, "", location.pathname + location.search);
+  showTab(id);
+}
+
+// ---------- página de un partido: tiene su dirección (#partido/<id>) y funciona el botón Atrás ----------
+let calendarScroll = 0;    // por dónde iba el calendario al abrir el partido
+let fromCalendar = false;  // se abrió desde el calendario: "← Calendario" equivale a Atrás
+const matchInUrl = () => (location.hash.match(/^#partido\/(\w+)$/) || [])[1] || null;
+
+function openMatch(id) { calendarScroll = window.scrollY; fromCalendar = true; location.hash = "partido/" + id; }
+
+function closeMatch() {
+  if (fromCalendar) { history.back(); return; }
+  history.replaceState(null, "", location.pathname + location.search);
+  route();
+}
+
+function route() {
+  const id = matchInUrl();
+  showTab("tab-calendario");
+  if (id) {
+    $("panel-calendario").hidden = true; $("panel-partido").hidden = false;
+    drawMatch(id);
+    window.scrollTo(0, 0);
+  } else { window.scrollTo(0, calendarScroll); fromCalendar = false; }
+}
+window.addEventListener("hashchange", route);
+
 for (const [t] of TABS) {
-  $(t).addEventListener("click", () => showTab(t));
+  $(t).addEventListener("click", () => goTab(t));
   $(t).addEventListener("keydown", (e) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     const i = TABS.findIndex(x => x[0] === t), step = e.key === "ArrowRight" ? 1 : TABS.length - 1;
     const next = TABS[(i + step) % TABS.length][0];
-    showTab(next); $(next).focus();
+    goTab(next); $(next).focus();
   });
 }
 
@@ -747,20 +849,25 @@ $("prev").addEventListener("click", () => { view.setMonth(view.getMonth() - 1); 
 $("next").addEventListener("click", () => { view.setMonth(view.getMonth() + 1); drawCalendar(); });
 
 // se abre en Directo si hay algo que enseñar; si no, en Calendario
-loadLive().then(() => { if (liveState === "vacio") showTab("tab-calendario"); });
+loadLive().then(() => { if (liveState === "vacio" && !matchInUrl()) showTab("tab-calendario"); });
 setInterval(() => { if (!document.hidden) loadLive(); }, LIVE_EVERY_MS);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadLive(); });
 
-load().then(() => {
+if (matchInUrl()) route();
+Promise.all([load(), loadCovers()]).then(() => {
+  loaded = true;
   if (matches.length) {       // abrir en el mes del último partido
     const d = new Date(matches[0].start);
     view = new Date(d.getFullYear(), d.getMonth(), 1);
   }
   drawCalendar(); drawList();
   if (!$("panel-jugadores").hidden) drawPlayers();
+  if (matchInUrl()) drawMatch(matchInUrl());
 }).catch(e => {
+  loaded = true; loadError = "No se pudo cargar el historial: " + e.message;
   drawCalendar();
-  $("list").replaceChildren(el("div", "msg", "No se pudo cargar el historial: " + e.message));
+  $("list").replaceChildren(el("div", "msg", loadError));
+  if (matchInUrl()) drawMatch(matchInUrl());
 });
 </script>
 </body>

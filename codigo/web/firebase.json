@@ -1,4 +1,11 @@
 {
-  "hosting": { "public": "public", "ignore": ["firebase.json", "**/.*"] },
+  "hosting": {
+    "public": "public",
+    "ignore": ["firebase.json", "**/.*"],
+    "predeploy": ["node herramientas/revisar_portadas.js"],
+    "headers": [
+      { "source": "/portadas/**", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, noimageindex" }] }
+    ]
+  },
   "firestore": { "rules": "firestore.rules" }
 }
