@@ -99,12 +99,11 @@
   .list details[open] summary::after { transform:rotate(180deg); }
   .list summary small { color:var(--dim); font-size:13px; font-weight:400; letter-spacing:0; }
 
-  /* página del partido. Móvil: una columna. Escritorio: portada a la izquierda y datos a la derecha */
+  /* página del partido. Resultado, portada en grande y datos; en escritorio, equipos a la izquierda y cronología a la derecha */
   .match { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
   .match .card { margin-top:0; }
   .match h3 { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); margin-bottom:10px; }
-  .match .side, .match .info { display:grid; gap:14px; align-content:start; grid-template-columns:minmax(0,1fr); }
-  .cover { display:block; }
+  .cover { display:block; width:100%; max-width:900px; margin:auto; }
   .cover img { display:block; width:100%; height:auto; border-radius:16px; }
   .share { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
   .share .btn { margin-top:0; }
@@ -121,7 +120,7 @@
   .score li { margin:3px 0; } .score li b { color:var(--txt); font-weight:600; }
 
   .facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0; }
-  @media (min-width:560px) and (max-width:759px), (min-width:1000px) { .facts { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  @media (min-width:560px) { .facts { grid-template-columns:repeat(4,minmax(0,1fr)); } }
   .facts > div { background:var(--card); border-radius:12px; padding:12px 14px; }
   .facts dt { font-size:13px; color:var(--dim); }
   .facts dd { margin:2px 0 0; font-size:18px; font-weight:700; line-height:1.25; }
@@ -150,12 +149,11 @@
     .score .lbl { font-size:13px; letter-spacing:.04em; line-height:44px; } .score .nums { font-size:44px; }
   }
   @media (max-width:360px) { .score .nums { font-size:36px; } .score .lbl { line-height:36px; } }
-  @media (min-width:760px) {
-    .match.with-cover { grid-template-columns:minmax(280px,2fr) minmax(0,3fr); }
-    .match .score { grid-column:1 / -1; }
-    .match.with-cover .side { position:sticky; top:16px; align-self:start; }
-  }
   @media (min-width:900px) {
+    .match { grid-template-columns:minmax(0,2fr) minmax(0,3fr); }
+    .match > * { grid-column:1 / -1; }
+    .match > .squads { grid-column:1; grid-template-columns:minmax(0,1fr); align-content:start; }
+    .match > .squads + .card { grid-column:2; }
     #panel-calendario:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto 1fr;
                                            gap:0 24px; align-items:start; }
     #panel-calendario > .card { grid-row:1 / span 2; }
@@ -523,13 +521,13 @@ function drawMatch(id) {
   else box.append(el("div", "msg", !loaded ? "Cargando…" : loadError || "Este partido no está en el historial."));
 }
 
-function coverBlock(m, missing) {
+function coverBlock(m) {
   const file = Object.hasOwn(covers, m.id) ? covers[m.id] : null;
   if (!file) return null;
   const a = el("a", "cover"), img = el("img");
   a.href = "portadas/" + encodeURIComponent(file); a.target = "_blank"; a.rel = "noopener";
   img.src = a.href; img.alt = "Portada del partido (abrir en grande)";
-  img.addEventListener("error", missing);
+  img.addEventListener("error", () => a.remove());
   a.append(img);
   return a;
 }
@@ -660,16 +658,13 @@ function shareBlock(m) {
 }
 
 function matchPage(m) {
-  const page = el("div", "match"), info = el("div", "info"), squads = squadStats(m.data);
+  const page = el("div", "match"), squads = squadStats(m.data);
+  const cover = coverBlock(m), facts = factsBlock(m.data, squads);
   page.append(scoreCard(m));
-  const side = el("div", "side");
-  const cover = coverBlock(m, () => { side.remove(); page.classList.remove("with-cover"); });
-  if (cover) { side.append(cover); page.classList.add("with-cover"); page.append(side); }
-  const facts = factsBlock(m.data, squads);
-  if (facts) info.append(facts);
-  info.append(squadsBlock(squads), timeline(m.data.goals || []));
-  if (m.resumen) info.append(shareBlock(m));
-  page.append(info);
+  if (cover) page.append(cover);
+  if (facts) page.append(facts);
+  page.append(squadsBlock(squads), timeline(m.data.goals || []));
+  if (m.resumen) page.append(shareBlock(m));
   return page;
 }
 
