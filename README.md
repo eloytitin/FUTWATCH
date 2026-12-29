@@ -127,7 +127,8 @@ Capturas de la web en la 1.9, antes del diseño de diario, con partidos de prueb
 ## Carpetas
 
 - `codigo/`: código de la última versión. Proyecto Gradle con `wear` (reloj), `esfera` (esfera del partido),
-  `mobile` (móvil) y `comun` (lo que comparten), más la web (`codigo/web`).
+  `mobile` (móvil) y `comun` (lo que comparten), más la web (`codigo/web`). `codigo/vigia` es el aviso automático de fin
+  de partido para hacer la portada.
 - `apk/`: los APK de cada versión, con la versión en el nombre.
 - `capturas/`: maquetas y capturas de la última versión, con su `LEEME.md`.
 - `diagramas/`: diagramas de flujo de la 1.5.
