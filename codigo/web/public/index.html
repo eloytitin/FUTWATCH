@@ -287,6 +287,13 @@
   .bar-x > div { flex:1 0 40px; font-size:11px; color:var(--dim); text-align:center; line-height:1.3; padding-top:4px; }
 
   .visits { max-width:640px; }
+  .visits h3 { border-top:3px solid var(--ink); padding-top:10px; margin-top:30px; }
+  .visits details.month > summary { border-top:0; font-size:19px; min-height:46px; }
+  .visits details.month { margin-bottom:0; }
+  .hours { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:2px; align-items:end; height:130px; padding-top:16px; }
+  .hours > div { display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font:700 12px/1.3 var(--cond); }
+  .hours i { display:block; width:100%; background:var(--orange); }
+  .hours + .hours { height:auto; padding:3px 0 14px; border-top:1px solid var(--line); color:var(--dim); }
   @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; animation:none !important; } }
 </style>
 </head>
@@ -933,7 +940,7 @@ function drawAside() {
     const li = el("li"), name = el("button", null, p.n), pos = el("i", null, String(i + 1));
     pos.setAttribute("aria-hidden", "true");
     name.setAttribute("aria-label", "Ficha de " + p.n);
-    name.addEventListener("click", () => { go("/jugadores"); player = p.n; drawProfile(); });
+    name.addEventListener("click", () => { go("/jugadores"); openPlayer(p.n); });
     li.append(pos, name, el("b", null, String(p.g))); ol.append(li);
   });
   sec.append(ol); box.append(sec);
@@ -985,7 +992,7 @@ function drawPlayers() {
     const row = el("tr");
     const name = el("th", "name"); name.scope = "row";
     const nb = el("button", null, r.n); nb.setAttribute("aria-label", "Ficha de " + r.n);
-    nb.addEventListener("click", () => { player = r.n; openKpi = null; drawProfile(); window.scrollTo(0, 0); });
+    nb.addEventListener("click", () => { openPlayer(r.n); window.scrollTo(0, 0); });
     name.append(nb);
     row.append(name);
     for (const k of ["pj", "v", "e", "d", "g", "a"]) row.append(el("td", null, String(r[k])));
@@ -1032,6 +1039,12 @@ function profile(name) {
 }
 
 const RES = { V: ["ganado", "ganados"], E: ["empatado", "empatados"], D: ["perdido", "perdidos"] };
+
+/** Abre las estadísticas de un jugador y cuenta la visita. */
+function openPlayer(name) {
+  player = name; openKpi = null; drawProfile();
+  if (!name.includes("/")) addVisits(["j_" + name]);
+}
 
 function drawProfile() {
   const box = $("players"); box.replaceChildren();
@@ -1198,7 +1211,10 @@ function route(scroll) {
   document.title = (m ? "Partido del " + longDay(new Date(m.start)).toLowerCase().replace(",", "") + " · " : id || sec === "inicio" ? "" : (NAMES[sec] || "Visitas") + " · ")
                  + "FUTWATCH NEWS";
   window.scrollTo(0, scroll);
-  if (changed) countVisit(sec);
+  if (changed && NAMES[sec]) {
+    const at = madrid();
+    addVisits([sec + "_" + at.slice(0, 7), "z_" + at + "_" + sec, ...(/^\d{13}$/.test(id || "") ? ["p_" + id] : [])]);
+  }
 }
 window.addEventListener("popstate", () => { scrolls[here] = window.scrollY; cameFrom = null; route(scrolls[location.pathname] || 0); });
 
@@ -1212,57 +1228,105 @@ document.addEventListener("click", (e) => {
 /** Aviso debajo del menú mientras hay un partido en juego (en Directo no hace falta). */
 function showNow() { $("now").hidden = liveState !== "directo" || sectionInUrl() === "directo"; }
 
-// ---------- visitas: un contador por sección y mes en Firestore, sin cookies ni datos de quien entra ----------
-const VISITS = DB.slice(DB.indexOf("projects/")) + "/visitas/";
+// ---------- visitas: contadores en Firestore, sin cookies ni datos de quien entra ----------
+// inicio_2026-12: sección y mes · z_2026-12-29-14_inicio: día y hora de Madrid, y sección · p_<id>: partido · j_<nombre>: jugador
+const VISITS = DB.slice(DB.indexOf("projects/")) + "/visitas/", VISIT_DAYS = 30;
 
-/** Suma una visita. Si falla, la web sigue igual. */
-function countVisit(sec) {
-  if (!NAMES[sec] || !/\.web\.app$|\.firebaseapp\.com$/.test(location.hostname)) return;     // en pruebas no cuenta
+/** Fecha y hora en Madrid, esté donde esté quien entra: "2026-12-29-14". */
+function madrid(d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit" }).formatToParts(d).map(x => [x.type, x.value]));
+  return [p.year, p.month, p.day, p.hour].join("-");
+}
+
+/** Suma uno a cada contador. Si falla, la web sigue igual. */
+function addVisits(ids) {
+  if (!/\.web\.app$|\.firebaseapp\.com$/.test(location.hostname)) return;     // en pruebas no cuenta
   fetch(DB + ":commit?key=" + encodeURIComponent(cfg.apiKey), { method: "POST", keepalive: true,
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ writes: [{ transform: { document: VISITS + sec + "_" + ymd(new Date()).slice(0, 7),
-                                                   fieldTransforms: [{ fieldPath: "n", increment: { integerValue: "1" } }] } }] })
+    body: JSON.stringify({ writes: ids.map(id => ({ transform: { document: VISITS + id,
+                                                    fieldTransforms: [{ fieldPath: "n", increment: { integerValue: "1" } }] } })) })
   }).catch(() => { });
 }
 
+/** Contadores con el nombre desde from (incluido) hasta to (sin incluir). */
+async function readVisits(from, to) {
+  const name = (op, id) => ({ fieldFilter: { field: { fieldPath: "__name__" }, op, value: { referenceValue: VISITS + id } } });
+  const r = await fetch(DB + ":runQuery?key=" + encodeURIComponent(cfg.apiKey), { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "visitas" }],
+      where: { compositeFilter: { op: "AND", filters: [name("GREATER_THAN_OR_EQUAL", from), name("LESS_THAN", to)] } } } }) });
+  if (!r.ok) throw new Error("Firestore respondió " + r.status);
+  return (await r.json()).filter(x => x.document).map(x => [x.document.name.split("/").pop(), Number(val(x.document.fields.n)) || 0]);
+}
+
 async function drawVisits() {
-  const box = $("panel-visitas");
+  const box = $("panel-visitas"), num = (n) => n.toLocaleString("es-ES"), sum = (o) => Object.values(o).reduce((s, v) => s + v, 0);
   box.replaceChildren(el("h2", null, "Visitas"), el("div", "msg", "Cargando…"));
+  const table = (label, rows) => {
+    const t = el("table"), head = el("tr"), tb = el("tbody"), thead = el("thead");
+    for (const x of [label, "Visitas"]) { const th = el("th", "dim", x); th.scope = "col"; head.append(th); }
+    thead.append(head);
+    for (const [name, n, bold, href] of rows) {
+      const tr = el("tr"), th = el("th"), td = el("td", null, num(n)); th.scope = "row"; td.style.fontWeight = bold ? "700" : "400";
+      if (href) { const a = el("a", null, name); a.href = href; th.append(a); } else th.append(name);
+      tr.append(th, td); tb.append(tr);
+    }
+    t.append(thead, tb);
+    return t;
+  };
+  const sections = (data) => table("Sección", [...Object.entries(NAMES).map(([k, name]) => [name, data[k] || 0]), ["Total", sum(data), true]]);
   try {
-    const docs = [];
-    let page = "";
-    do {
-      const r = await fetch(DB + "/visitas?pageSize=300&key=" + encodeURIComponent(cfg.apiKey) + (page && "&pageToken=" + encodeURIComponent(page)));
-      if (!r.ok) throw new Error("Firestore respondió " + r.status);
-      const j = await r.json(); docs.push(...(j.documents || [])); page = j.nextPageToken || "";
-    } while (page);
-    const total = {}, months = {};
-    for (const d of docs) {
-      const [sec, month] = d.name.split("/").pop().split("_"), n = Number(val(d.fields.n)) || 0;
-      if (!NAMES[sec]) continue;
-      total[sec] = (total[sec] || 0) + n;
-      (months[month] = months[month] || {})[sec] = n;
+    const since = madrid(new Date(Date.now() - (VISIT_DAYS - 1) * 864e5)).slice(0, 10);
+    const [counts, hours] = await Promise.all([readVisits("a", "z_"), readVisits("z_" + since, "z_a"), history_]);
+    const total = {}, months = {}, games = [], people = {}, days = {};
+    for (const [id, n] of counts) {
+      const cut = id.indexOf("_"), kind = id.slice(0, cut), rest = id.slice(cut + 1);
+      if (kind === "p") games.push([rest, n]);
+      else if (kind === "j") people[canonical(rest)] = (people[canonical(rest)] || 0) + n;
+      else if (NAMES[kind]) { total[kind] = (total[kind] || 0) + n; (months[rest] = months[rest] || {})[kind] = n; }
     }
-    const table = (title, data) => {
-      const t = el("table"), head = el("tr"), tb = el("tbody"), thead = el("thead");
-      for (const x of ["Sección", "Visitas"]) { const th = el("th", "dim", x); th.scope = "col"; head.append(th); }
-      thead.append(head);
-      for (const [k, name] of [...Object.entries(NAMES), [null, "Total"]]) {
-        const tr = el("tr"), th = el("th", null, name); th.scope = "row";
-        const n = k ? data[k] || 0 : Object.values(data).reduce((s, v) => s + v, 0);
-        const td = el("td", null, n.toLocaleString("es-ES")); td.style.fontWeight = k ? "400" : "700";
-        tr.append(th, td); tb.append(tr);
-      }
-      t.append(thead, tb);
-      return [title, t];
-    };
-    const [, all] = table("", total);
-    box.replaceChildren(el("h2", null, "Visitas"), all);
+    for (const [id, n] of hours) {
+      const [, at] = id.split("_"), day = at.slice(0, 10);
+      (days[day] = days[day] || Array(24).fill(0))[Number(at.slice(11))] += n;
+    }
+    box.replaceChildren(el("h2", null, "Visitas"), sections(total));
+
+    box.append(el("h3", null, "Por día y hora"));
+    const list = Object.keys(days).sort().reverse();
+    if (!list.length) box.append(el("div", "dim", "Todavía no hay visitas contadas por horas."));
+    list.forEach((k, i) => {
+      const s = el("details", "month"), h = el("summary"), bars = el("div", "hours"), xs = el("div", "hours"), max = Math.max(...days[k]);
+      s.open = !i;
+      h.append(el("span", null, longDay(new Date(k + "T12:00"))), el("small", null, plural(sum(days[k]), "visita", "visitas")));
+      bars.setAttribute("role", "img");
+      bars.setAttribute("aria-label", days[k].map((n, x) => n && "de " + x + " a " + (x + 1) + ": " + n).filter(Boolean).join("; "));
+      xs.setAttribute("aria-hidden", "true");
+      days[k].forEach((n, x) => {
+        const col = el("div"), bar = el("i");
+        col.title = "De " + x + ":00 a " + x + ":59 · " + plural(n, "visita", "visitas");
+        bar.style.height = Math.round(90 * n / max) + "px";
+        if (n) col.append(el("span", null, num(n)), bar);
+        bars.append(col); xs.append(el("div", null, x % 3 ? "" : x + "h"));
+      });
+      s.append(h, bars, xs); box.append(s);
+    });
+
+    box.append(el("h3", null, "Por partido"));
+    const known = games.map(([id, n]) => [matches.find(x => x.id === id), n]).filter(x => x[0]).sort((a, b) => b[1] - a[1] || b[0].id - a[0].id);
+    box.append(known.length ? table("Partido", known.map(([m, n]) => [m.b + "-" + m.c + " · " + longDay(new Date(m.start)), n, false, "/partido/" + m.id]))
+                            : el("div", "dim", "Todavía no hay visitas contadas por partido."));
+
+    box.append(el("h3", null, "Por jugador"));
+    const names = new Set(playerTable().map(p => p.n)), who = Object.entries(people).filter(([n]) => names.has(n)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"));
+    box.append(who.length ? table("Estadísticas de", who) : el("div", "dim", "Todavía no hay visitas contadas por jugador."));
+
+    box.append(el("h3", null, "Por mes"));
     for (const k of Object.keys(months).sort().reverse()) {
-      const s = monthBlock(k, plural(Object.values(months[k]).reduce((x, v) => x + v, 0), "visita", "visitas"), false);
-      s.style.marginTop = "24px"; s.append(table("", months[k])[1]); box.append(s);
+      const s = monthBlock(k, plural(sum(months[k]), "visita", "visitas"), false);
+      s.append(sections(months[k])); box.append(s);
     }
-    box.append(el("p", "note", "Se cuenta cada vez que alguien entra en una sección, también tus propias visitas. Esta página no cuenta."));
+    box.append(el("p", "note", "Se cuenta cada vez que alguien entra en una sección, un partido o las estadísticas de un jugador, también tus propias visitas. "
+      + "Las horas son las de Madrid y se enseñan los últimos " + VISIT_DAYS + " días. Las visitas anteriores a este recuento solo están por meses. Esta página no cuenta."));
   } catch (e) { box.replaceChildren(el("h2", null, "Visitas"), el("div", "msg", "No se pudieron cargar las visitas: " + e.message)); }
 }
 
@@ -1273,10 +1337,6 @@ $("today").textContent = longDay(new Date());
 drawAd();
 $("spot").append(adSpot(false));
 window.addEventListener("resize", drawAd);
-route(0);
-loadLive();
-setInterval(() => { if (!document.hidden) loadLive(); }, LIVE_EVERY_MS);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) loadLive(); });
 
 const history_ = load().then(() => {
   if (matches.length) {       // abrir en el mes del último partido
@@ -1284,6 +1344,11 @@ const history_ = load().then(() => {
     view = new Date(d.getFullYear(), d.getMonth(), 1);
   }
 }, e => { loadError = "No se pudo cargar el historial: " + e.message; });
+route(0);
+loadLive();
+setInterval(() => { if (!document.hidden) loadLive(); }, LIVE_EVERY_MS);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadLive(); });
+
 Promise.all([history_, loadCovers()]).then(() => {
   loaded = true;
   drawHome(); drawCalendar(); drawList();
