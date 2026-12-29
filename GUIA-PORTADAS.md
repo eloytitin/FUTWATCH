@@ -12,6 +12,7 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - Los goles se pueden corregir después en la aplicación. Volver a ejecutarlo justo antes de entregar y, si algo ha cambiado, corregir los textos y las cifras de la portada.
 
 ## 2. Recoger las anécdotas
+- **Empezar la portada unos 10 minutos después de acabar el partido**, para dar tiempo a contar las anécdotas. Leerlas entonces, no antes.
 - Al parar el partido, el dueño del proyecto las cuenta por voz al reloj (desde la versión 1.9.9). Se leen con `python3 portadas/anecdotas.py AAAA-MM-DD`, o con la copia de `CRONICAS/anecdotas.py`. Necesita el paquete de Python `cryptography`.
 - Se guardan cifradas. La clave está en la carpeta compartida del proyecto: no subir nunca al repositorio ni la clave ni el texto de las anécdotas.
 - Son opcionales. «Sin anécdotas» puede querer decir que no contó ninguna o que el móvil aún no las ha subido. En ese caso, preguntarle una sola vez si pasó algo: una patada, una bronca, un fallo sonado. Suele dar el mejor titular.
