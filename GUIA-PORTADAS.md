@@ -79,3 +79,20 @@ Descartado: el primer modelo que se probó en Krea (FLUX.2 Klein; las caras no s
 - Comprobar resultado, minutos, goles, asistencias, nombres, tildes, textos cortados y caras tapadas.
 - Guardar en `CRONICAS/AAAA-MM-DD/portada-AAAA-MM-DD.jpg`, con la plantilla al lado, y mandársela al dueño del proyecto. Si ya existe una con ese nombre, no pisarla.
 - No publicarla en la web hasta que él la dé por buena.
+
+### Publicarla en la web, sin ordenador
+La web se publica desde GitHub, en el repositorio privado `eloytitin/futwatch-portadas`: con cada cambio en su rama `main` coge el código de la rama `main` de este repositorio y las portadas de allí. No hay ninguna clave que poner. Las imágenes van solo al privado, nunca a este, que es público y llevan caras de personas reales.
+
+Con los dos repositorios clonados uno al lado del otro y al día (si el privado no está en la sesión, se añade con permiso para subir cambios):
+
+```bash
+W=futwatch/codigo/web/public/portadas; P=futwatch-portadas/portadas
+rm -f $W/*.jpg && cp $P/indice.json $W/                            # el índice bueno es el del privado
+python3 futwatch/codigo/web/herramientas/portada.py ID IMAGEN      # necesita Pillow
+rm -f $P/ID-v*.jpg && cp $W/ID-v*.jpg $W/indice.json $P/
+cd futwatch-portadas && git add -A && git commit -m "Portada del DD de MES" && git push origin main
+```
+
+`ID` es el número de la dirección del partido (`/partido/ID`). Si el partido ya tenía portada, se sustituye.
+
+**Comprobar que ha salido**: la ejecución de «Publicar la web» de ese cambio, en la pestaña Actions del privado, tarda un par de minutos y tiene que acabar bien. Ella misma compara cada imagen con la de la web y abre las páginas. Con la API: `gh api 'repos/eloytitin/futwatch-portadas/actions/runs?per_page=1'`, y mirar `conclusion`. Si falla, la web puede seguir como estaba: leer el registro y no decir que está publicada.
