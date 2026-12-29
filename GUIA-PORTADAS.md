@@ -9,6 +9,7 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - En cada gol: `t` es el equipo (B Blanco, C Color), `s` el goleador, `a` el asistente, `m` el minuto, `p` penalti y `og` autogol. Un autogol no cuenta como gol de nadie.
 - El número de jornada es el orden del partido. El 21/12/2026 fue la jornada 1 y el 28/12/2026, la 2. Si aparecen partidos de prueba, no contarlos.
 - No inventar nunca datos del partido.
+- Los goles se pueden corregir después en la aplicación. Volver a ejecutarlo justo antes de entregar y, si algo ha cambiado, corregir los textos y las cifras de la portada.
 
 ## 2. Recoger las anécdotas
 - Al parar el partido, el dueño del proyecto las cuenta por voz al reloj (desde la versión 1.9.9). Se leen con `python3 portadas/anecdotas.py AAAA-MM-DD`, o con la copia de `CRONICAS/anecdotas.py`. Necesita el paquete de Python `cryptography`.
@@ -30,6 +31,7 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - Humor de [Memedeportes](https://www.memedeportes.com/): titular seco y remate. Faltón, pero sobre el juego y la actitud.
 - Un titular grande para toda la portada, una faja con el resultado y, **para cada jugador**, un titular de noticia y un comentario corto con chiste sobre sus goles y asistencias.
 - El titular grande sale de lo más sonado: una anécdota contada por él o, si no hay, cómo fue el partido (remontada, gol al final, empate tirado).
+- Consultar `CRONICAS/banco-caras/perfiles-jugadores.md` (privado, no subirlo) y enfocar el chiste a cómo juega cada uno. Mandan los datos del partido; a quien no tiene perfil no se le inventa ninguno, y no se repite el mismo rasgo en todas las portadas.
 - Reconstruir el marcador gol a gol antes de escribir: de ahí salen los mejores remates (quién adelantó, quién empató, cuántos minutos duró la ventaja).
 - Todo mezclado con noticias de actualidad: el titular de la noticia, con el jugador en el lugar del protagonista.
 - Nada de parodias de novelas: «literario» quería decir comentarios más desarrollados.
