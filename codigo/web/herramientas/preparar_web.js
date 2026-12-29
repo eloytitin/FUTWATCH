@@ -31,11 +31,11 @@ async function recover(file) {
     const day = new Date(Number(id)).toLocaleDateString("es-ES",
       { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
     const title = "Partido del " + day.replace(",", ""), url = WEB + "/partido/" + id;
-    const tags = { "og:type": "article", "og:site_name": "FUTWATCH", "og:title": title,
+    const tags = { "og:type": "article", "og:site_name": "FUTWATCH NEWS", "og:title": title,
       "og:description": "La portada, el resultado, los goles y las estadísticas", "og:url": url,
       "og:image": WEB + "/portadas/" + mini, "og:image:type": "image/jpeg", "og:image:width": 1200, "og:image:height": 630,
       "og:image:alt": "Portada del partido" };
-    const head = "<title>" + title + " · FUTWATCH</title>\n"
+    const head = "<title>" + title + " · FUTWATCH NEWS</title>\n"
       + Object.entries(tags).map(([k, v]) => `<meta property="${k}" content="${v}">`).join("\n")
       + '\n<meta name="twitter:card" content="summary_large_image">';
     fs.writeFileSync(path.join(PAGES, id + ".html"), html.replace(PREVIEW, () => head));
