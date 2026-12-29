@@ -41,11 +41,11 @@
      (lista ADS); en cada visita sale una distinta. En pantallas estrechas no hay sitio a los lados: sale un solo anuncio pequeño
      (.spot), tras la primera portada en Inicio y al final en las demás. El de Inicio es una ventana al anuncio, que se queda fijo. */
   .ad { display:none; }
-  .spot { position:relative; height:190px; overflow:hidden; clip-path:inset(0); color:#fff; background:var(--c3); }
+  .spot { position:relative; height:190px; overflow:hidden; clip-path:inset(0); color:#fff; background:var(--l1); }
   .spot .in { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:18px; padding:0 14px;
-              background:radial-gradient(circle at 50% 50%,var(--c1) 0,var(--c2) 45%,var(--c3) 100%); }
+              background:linear-gradient(90deg,transparent 38%,rgba(0,0,0,.38)),linear-gradient(var(--l1),var(--l2)); }
   .spot.win { margin:6px -16px 10px; } .spot.win .in { position:fixed; }
-  .spot img { height:150px; width:auto; max-width:34vw; flex-shrink:0; }
+  .spot img { height:auto; width:auto; max-height:176px; max-width:40vw; flex-shrink:0; }
   .spot .say { display:grid; gap:8px; justify-items:start; min-width:0; font:400 21px/1.15 var(--head); text-transform:uppercase; }
   .spot .say > span { white-space:pre-line; }
   .spot em { font-style:normal; color:var(--ac); }
@@ -53,22 +53,26 @@
   .spot .fine { font:400 11px/1.3 system-ui,sans-serif; text-transform:none; max-width:240px; }
   @media (min-width:1240px) {
     .spot, #spot { display:none; }
+    body { background:none; }                      /* si no, taparía el anuncio */
     .page { position:relative; width:1040px; margin:76px auto 0; background:var(--bg); box-shadow:0 0 28px rgba(0,0,0,.5); }
     .page .wrap { padding-left:24px; padding-right:24px; }
     .ad { display:block; position:fixed; inset:0; z-index:-1; pointer-events:none; user-select:none; color:#fff;
-          background:radial-gradient(circle at 50% 38%,var(--c1) 0,var(--c2) 45%,var(--c3) 100%); }
+          --shade:linear-gradient(rgba(0,0,0,.4),transparent 20%,transparent 66%,rgba(0,0,0,.5));
+          background:var(--shade),linear-gradient(90deg,var(--l1),var(--r1)); }
     .ad em { font-style:normal; color:var(--ac); }
     .ad .cta { font-family:var(--cond); font-weight:700; background:var(--ac2); color:var(--ct,#1c1c1c); }
     .ad .top { position:absolute; top:0; left:50%; width:1040px; height:76px; transform:translateX(-50%); display:flex; align-items:center;
                justify-content:center; gap:22px; font:400 36px/1 var(--head); text-transform:uppercase; white-space:nowrap; }
     .ad .top .cta { font-size:20px; padding:7px 12px; }
     .ad .side { position:absolute; top:0; bottom:0; width:calc((100% - 1040px) / 2); container-type:size; overflow:hidden; }
-    .ad .l { left:0; } .ad .r { right:0; }
+    /* el fondo de cada lado sigue el de su foto, que se funde por los bordes */
+    .ad .l { left:0; background:var(--shade),linear-gradient(var(--l1) 30%,var(--l2) 70%); }
+    .ad .r { right:0; background:var(--shade),linear-gradient(var(--r1) 30%,var(--r2) 70%); }
     .ad .in { --u:min(1cqw,.42cqh); height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
-              gap:calc(5*var(--u)); text-align:center; font:400 calc(15.5*var(--u))/1.12 var(--head); text-transform:uppercase; }
+              gap:calc(4*var(--u)); text-align:center; font:400 calc(15.5*var(--u))/1.12 var(--head); text-transform:uppercase; }
     .ad .in > span { white-space:pre-line; }
     .ad .logo { font-size:calc(var(--ls,19)*var(--u)); transform:skewX(-8deg); }
-    .ad .l img { width:calc(60*var(--u)); height:auto; } .ad .r img { width:calc(88*var(--u)); height:auto; }
+    .ad img { width:auto; height:auto; max-width:100%; max-height:calc(112*var(--u)); }
     .ad .in .cta { font-size:calc(9.5*var(--u)); line-height:1; padding:calc(4*var(--u)) calc(6*var(--u)); border-radius:99px; }
     .ad .in .fine { font:400 max(10px,calc(4.2*var(--u)))/1.3 system-ui,sans-serif; text-transform:none; padding:0 6px; white-space:normal; }
   }
@@ -381,26 +385,26 @@ function fmt(n) { return Number.isInteger(n) ? String(n) : n.toLocaleString("es-
 // ---------- publicidad de fondo: marcas inventadas, de broma ----------
 // img: publi/<img>-1.svg (izquierda) y -2.svg (derecha). css: colores del fondo, del texto destacado y del botón. *así* va destacado.
 const ADS = [
-  { img: "desinflax", logo: "Desinflax", top: "La barriga, *al banquillo*", offer: "2.ª unidad al 50 %",
-    left: "La barriga,\n*al banquillo*", cta: "Pruébalo 30 días", right: "De tanque\n*a extremo*",
+  { img: "desinflax", logo: "Desinflax", top: "Tu tripa *pide el cambio*", offer: "2.ª unidad al 50 %",
+    left: "De tanque\n*a extremo*", cta: "Pruébalo 30 días", right: "La barriga,\n*al banquillo*",
     fine: "Publicidad ficticia. Desinflax no existe: para la barriga, corre en defensa.",
-    css: "--c1:#19c2b4;--c2:#00958b;--c3:#005d58;--ac:#d4f74a;--ac2:#ffd200" },
+    css: "--l1:#119891;--l2:#2aa49c;--r1:#218a85;--r2:#3b9b95;--ac:#d4f74a;--ac2:#ffd200" },
   { img: "frondosin", logo: "Frondosín", top: "Tu pelo no se cayó. *Se tiró*", offer: "Últimas raíces",
     left: "Tu pelo no\nse cayó. *Se tiró*", cta: "Vuelve a peinarte", right: "Llega peinado\n*a tu funeral*",
     fine: "Publicidad ficticia. Frondosín no existe. Tu calva, sí.",
-    css: "--c1:#8a4fe0;--c2:#5a2bb0;--c3:#2b0f5c;--ac:#ffd84a;--ac2:#ffd84a" },
+    css: "--l1:#65439a;--l2:#7657a4;--r1:#6b4d98;--r2:#8162ab;--ac:#ffd84a;--ac2:#ffd84a" },
   { img: "alargol", logo: "Alargol", top: "El tamaño importa. *Te mintieron*", offer: "Caja extralarga",
     left: "No era el frío\n*del vestuario*", cta: "Notarás el cambio", right: "En tu autopsia\n*harán cola*",
     fine: "Publicidad ficticia. Alargol no existe. Lo sentimos mucho.",
-    css: "--c1:#2f8ff5;--c2:#0f55b8;--c3:#062a63;--ac:#8df1ff;--ac2:#e4002b;--ct:#fff" },
+    css: "--l1:#144e94;--l2:#2065ac;--r1:#0e54b4;--r2:#0d52af;--ac:#8df1ff;--ac2:#e4002b;--ct:#fff" },
   { img: "segundopalo", logo: "Segundo Palo", top: "Citas online *para hombres que buscan hombres*", offer: "Alta gratis",
     left: "Por fin uno\n*que te la pasa*", cta: "Busca tu pareja", right: "Morir, sí.\n*Morir solo, no*",
     fine: "Publicidad ficticia. Segundo Palo no existe. El amor, a veces.",
-    css: "--c1:#ff5c8d;--c2:#c2257a;--c3:#5a1580;--ac:#ffe45c;--ac2:#ffe45c;--ls:16" },
+    css: "--l1:#6b2f52;--l2:#3f3340;--r1:#ba476d;--r2:#c04771;--ac:#ffe45c;--ac2:#ffe45c;--ls:16" },
   { img: "astado", logo: "Cornelio Astado", top: "¿Tu mujer te engaña? *Lo sabrás el último*", offer: "Detective privado",
     left: "Ella sabe a qué\nhora juegas.\n*Él también*", cta: "Primera foto gratis", right: "Lo sabe todo\nel edificio.\n*Faltas tú*",
     fine: "Publicidad ficticia. Cornelio Astado no existe. Lo del vecino, ni idea.",
-    css: "--c1:#4a4a5c;--c2:#2a2a35;--c3:#0c0c12;--ac:#ffb000;--ac2:#ffb000;--ls:14" },
+    css: "--l1:#171b20;--l2:#1d1c1b;--r1:#1c1c18;--r2:#221c12;--ac:#ffb000;--ac2:#ffb000;--ls:14" },
 ];
 
 /** El anuncio de esta visita: el siguiente al de la última; la primera vez, uno al azar. */
@@ -419,7 +423,7 @@ function adText(cls, s) {
   s.split("*").forEach((t, i) => x.append(i % 2 ? el("em", null, t) : t));
   return x;
 }
-function adPic(k) { const i = el("img"); i.loading = "lazy"; i.src = "/publi/" + AD.img + "-" + k + ".svg"; i.alt = ""; return i; }
+function adPic(k) { const i = el("img"); i.loading = "lazy"; i.src = "/publi/" + AD.img + "-" + k + ".webp"; i.alt = ""; return i; }
 
 /** Fondo de las pantallas anchas. */
 function drawAd() {
@@ -428,7 +432,7 @@ function drawAd() {
   const top = el("div", "top");
   top.append(adText(null, AD.top), adText("cta", AD.offer));
   $("ad").style.cssText = AD.css;
-  document.documentElement.style.background = AD.css.match(/--c3:(#\w+)/)[1];      // por si el navegador enseña algo más allá del anuncio
+  document.documentElement.style.background = AD.css.match(/--l1:(#\w+)/)[1];      // por si el navegador enseña algo más allá del anuncio
   $("ad").append(top,
     side("l", adText("logo", AD.logo), adPic(1), adText(null, AD.left), adText("cta", AD.cta)),
     side("r", adText(null, AD.right), adPic(2), adText("logo", AD.logo), adText("cta", AD.offer), adText("fine", AD.fine)));
