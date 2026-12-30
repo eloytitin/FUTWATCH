@@ -21,6 +21,8 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - El dictado puede traer nombres mal escritos: cotejarlos con la alineación y preguntar si hay duda.
 - Una anécdota que no haya contado él no se presenta como real.
 - **Porteros:** preguntar en el mismo mensaje quién fue portero y si lo fue todo el partido. Quien lo fue todo el partido lleva «portero» y los goles encajados en vez de goles y asistencias, y la broma va de su portería, no de que no marcó.
+  - No repetir siempre el chiste de los goles encajados. También vale que su defensa es un desastre y lo ha dejado vendido: ahí los que quedan mal son los demás.
+  - Preguntar si paró mucho. La aplicación no cuenta las paradas, así que «ha parado un montón» solo se escribe si lo dice el dueño del proyecto.
 
 ## 3. Mirar la actualidad, siempre
 - Buscar las noticias del día del partido y de los días de alrededor, y abrir cada una para comprobarla. Guardar el enlace.
@@ -28,8 +30,21 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - **No nombrar a futbolistas ni a otras personas reales.** Se coge el titular y se pone en su lugar al jugador de FUTWATCH: «[Jugador] desconecta jugando con desconocidos mientras su futuro sigue en el aire».
 - Con noticias que tienen víctimas, la broma va contra la declaración o la situación, nunca contra las víctimas.
 
+### Fechas señaladas y temas del momento
+- Mirar siempre si el partido cae en una fecha muy señalada o cerca de ella, o si hay un asunto del que habla todo el mundo. Fechas: Navidad, Nochevieja, Reyes, Carnaval, Halloween, 12 de octubre (el Pilar y la Fiesta Nacional). Asuntos: elecciones, una guerra que empieza, una gran final. Son ejemplos, no una lista cerrada.
+- Si lo hay, **toda la portada lleva ese enfoque**: titular grande, noticias, escenas, ropa y algún detalle del diseño. «Algo navideño» es un aire común, no diez chistes de turrón: que cada noticia use una parte distinta del tema.
+- La cabecera, los colores de los equipos y el resultado no cambian. Los adornos no tapan caras ni textos.
+- Un solo tema por portada. Si coinciden dos, el más sonado.
+- Elecciones: bromas con la campaña, los pactos, los sondeos y el recuento, sin tomar partido ni nombrar a políticos o partidos.
+- Guerras: bromas con los comunicados, las treguas y las cumbres, nunca con las víctimas. Sin armas ni banderas en las imágenes.
+
 ## 4. Escribir los textos
-- Humor de [Memedeportes](https://www.memedeportes.com/): titular seco y remate. Faltón, pero sobre el juego y la actitud.
+- Humor de [Memedeportes](https://www.memedeportes.com/): titular seco y remate.
+- **Más faltón que hasta el 30/12/2026.** Es un grupo de colegas con mucho cachondeo: el chiste tiene que picar, como en el vestuario. Señalar al culpable por su nombre, exagerar el fallo y no suavizarlo al final con un elogio.
+  - Flojo: «[Jugador] desconecta jugando con desconocidos». Bien: «[Jugador], cierre de profesión, deja la puerta abierta y encima cobra entrada».
+  - Flojo: «[Portero] recibe cinco goles». Bien: «[Portero] denuncia a su defensa por abandono del puesto de trabajo».
+  - Se pica con el juego, la actitud, las excusas y los piques entre ellos. No con el físico, la familia, la salud ni la vida privada: la web la puede ver cualquiera. Si él cuenta algo así como anécdota, preguntarle antes de usarlo.
+  - Que reciban todos, también los que ganan y el dueño del proyecto.
 - Un titular grande para toda la portada, una faja con el resultado y, **para cada jugador**, un titular de noticia y un comentario corto con chiste sobre sus goles y asistencias.
 - El titular grande sale de lo más sonado: una anécdota contada por él o, si no hay, cómo fue el partido (remontada, gol al final, empate tirado).
 - Consultar `CRONICAS/banco-caras/perfiles-jugadores.md` (privado, no subirlo) y enfocar el chiste a cómo juega cada uno. Mandan los datos del partido; a quien no tiene perfil no se le inventa ninguno, y no se repite el mismo rasgo en todas las portadas.
