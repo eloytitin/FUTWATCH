@@ -55,28 +55,34 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 
 **Mejor parecido: Krea con Muse Image 2** (`meta/muse-image-2-edit`)
 - En la jornada 2 el dueño del proyecto dio por buenas las diez caras. Hasta tres fotos por jugador, de unos 800 px. Cada imagen gasta unas 7,4 unidades.
-- Krea anuncia 100 unidades gratis al día, unas 13 imágenes. **Falta comprobar que se renuevan en su cuenta**: mirar el saldo gratis antes de empezar.
+- Krea anuncia 100 unidades gratis al día, pero **el 30/12/2026 no se habían renovado** (0 a las 09:15). No contar con ellas: mirar el saldo gratis antes de empezar.
 - Prompt: *Create a new photorealistic editorial press photograph of the same man shown in all the reference images. [escena, ropa, gesto], looking at the camera. Keep his exact face from the reference photos: [pelo, barba, forma de la cara]. Clearly recognizable, same age, natural skin, no beautifying. Vertical 2:3 portrait, medium shot, head large and centred with some space above the hair, face well lit, realistic hands. No text, no letters, no logos, no flags.*
 - La foto del protagonista, de cuerpo entero o casi, porque va grande.
 
+**Gratis: Hugging Face con FLUX.1 Kontext** (conector de Hugging Face, `mcp-tools/FLUX.1-Kontext-Dev`)
+- Unas 6 imágenes al día. Con ella se hicieron las cuatro fotos de dos personas del 21/12/2026.
+- Para dos personas se sube una sola imagen con las dos caras de frente, una al lado de la otra, y se pide *Place both men together in one single photo… keep both men's exact faces*.
+- La cara y el gesto salen casi iguales que en la foto: elegirla con el gesto que se quiera.
+- Dar después otra pasada para quitar logotipos. Mirar los balones, que pueden salir ovalados, y las letras de los papeles.
+
 **Reserva gratis: Cloudflare** (FLUX.2 Klein 9B)
-- Se parece menos, pero es gratis: unas 13 imágenes al día, que se renuevan a la 01:00 (hora de Madrid en invierno). Al agotarse sale el error 4006 y no cobra.
+- Se parece menos, pero es gratis: unas 13 imágenes al día, que se renuevan a la 01:00 (hora de Madrid en invierno). Al agotarse sale el error 4006 y no cobra. El 30/12/2026 no se renovó a esa hora, después de gastar casi el doble del límite el día anterior.
 - Hasta cuatro fotos, de menos de 512 px por lado. Crear antes `/tmp/cf` y generar de una en una con `CRONICAS/pruebas-ia/comparativa-servicios/cloudflare/generar.sh <salida.jpg> <semilla> "<prompt>" <fotos>`. Da imágenes de 896 × 1120.
 - La dirección del programa es secreta y está al lado del script. **No escribirla nunca en este repositorio.**
 - Error 3030: el filtro ha bloqueado esa combinación. Cambiar de escena, no insistir con la misma.
 
-Descartado: el primer modelo que se probó en Krea (FLUX.2 Klein; las caras no se parecían) y Hugging Face (cupo demasiado corto).
+Descartado: el primer modelo que se probó en Krea (FLUX.2 Klein; las caras no se parecían).
 
 ## 7. Montar la portada
 - Tiene que parecer **la portada de un diario deportivo de quiosco**, no un cartel: papel blanco, texto negro, foto principal grande y noticias de distinto tamaño en columnas.
 - **La distribución cambia en cada portada**, como en los diarios deportivos de verdad: nunca igual que la anterior. Antes de montar, mirar las últimas portadas y elegir otra. Se mantienen la cabecera, las letras, los colores y el pie; cambian el sitio y el tamaño de la foto principal, del titular, del marcador y de las demás noticias.
   - **A, columna** (28/12/2026): titular en una línea sobre papel blanco, foto principal a dos tercios, columna a la derecha y faldón con cinco columnas. `CRONICAS/2026-12-28/plantilla-diario-deportivo-v3/`.
   - **B, póster** (21/12/2026): avances encima de la cabecera, foto principal de borde a borde con el marcador y el titular encima, dos noticias medianas y cuatro con el texto sobre la foto. `CRONICAS/2026-12-21/plantilla-poster/`.
-  - **C, dúos** (21/12/2026): foto principal partida en diagonal entre dos protagonistas, con el marcador arriba en el centro y el titular encima; debajo, tres noticias de dos con titular compartido y dos noticias sueltas. `CRONICAS/2026-12-21/plantilla-duos/`.
+  - **C, dúos** (21/12/2026): foto principal con dos protagonistas, con el marcador arriba en el centro y el titular encima; debajo, tres noticias de dos con titular compartido y dos noticias sueltas. `CRONICAS/2026-12-21/plantilla-duos-juntos/`, con los dos en la misma escena, o `plantilla-duos/`, con dos fotos partidas en diagonal.
   - **D, titular gigante** (sin hacer): dos o tres líneas de titular que ocupan media página, foto más pequeña metida entre las letras y columna a la izquierda.
   - No es una lista cerrada: lo que cuenta es lo que pide el partido. Anotar aquí cada distribución nueva.
 - **Deben verse bien todos los jugadores del partido.** Contarlos antes de entregar. Nadie se queda en una foto diminuta encima de la cabecera: así parece que falta gente.
-- **Noticias de dos:** se pueden juntar dos jugadores en un montaje con un titular compartido, y así las fotos son más grandes. Juntar a quienes tengan algo en común en los datos (pase y gol, un gol cada uno, un pique). Son dos fotos partidas en diagonal con una raya blanca, y debajo el punto, el nombre y los números de cada uno.
+- **Noticias de dos:** se pueden juntar dos jugadores en un montaje con un titular compartido, y así las fotos son más grandes. Juntar a quienes tengan algo en común en los datos (pase y gol, un gol cada uno, un pique). Mejor los dos en una misma escena; si las caras no salen parecidas, dos fotos partidas en diagonal con una raya blanca. Debajo, el punto, el nombre y los números de cada uno.
 - Página larga, más estrecha que un DIN A4: 1080 px de ancho y unos 1766 de alto, a doble resolución. Rojo `#D90429`, amarillo `#FFD400`, negro y los colores de equipo de la aplicación: blanco `#F5F5F5` para Blanco y naranja `#F57C00` para Color. Letras Anton y Barlow Condensed.
 - Cabecera roja a todo el ancho con **FUTWATCH NEWS** y el **icono de la aplicación** (`codigo/web/public/icon.svg`), no otro balón. Debajo, `EDICIÓN DD/MM/AAAA`, `JORNADA N` y la duración.
 - **Resultado muy destacado en la parte de arriba**, cada mitad con el color de su equipo y las palabras «Ganadores» y «Perdedores». En un empate, «Sin ganadores» y «Sin perdedores».
