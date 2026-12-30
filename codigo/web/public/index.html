@@ -1254,7 +1254,9 @@ function route(scroll) {
   window.scrollTo(0, scroll);
   if (changed && NAMES[sec]) {
     const at = madrid();
-    addVisits([sec + "_" + at.slice(0, 7), "z_" + at + "_" + sec, ...(/^\d{13}$/.test(id || "") ? ["p_" + id, "zp_" + id + "_" + at] : [])]);
+    addVisits([sec + "_" + at.slice(0, 7), "z_" + at + "_" + sec, ...(/^\d{13}$/.test(id || "") ? ["p_" + id, "zp_" + id + "_" + at] : []),
+      ...(deviceCounted ? [] : ["zd_" + at.slice(0, 10) + "_" + device() + "_" + widthStep()])]);
+    deviceCounted = true;
   }
 }
 window.addEventListener("popstate", () => { scrolls[here] = window.scrollY; cameFrom = null; route(scrolls[location.pathname] || 0); });
@@ -1279,6 +1281,26 @@ function madrid(d = new Date()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hourCycle: "h23",
     year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(d).map(x => [x.type, x.value]));
   return [p.year, p.month, p.day, p.hour, p.minute < "30" ? "00" : "30"].join("-");
+}
+
+// Dispositivos: se cuentan una vez cada vez que se abre la web. zd_2026-12-30_android_360: día, tipo y tramo de ancho de la ventana, en px
+const DEVICES = { android: "Móvil Android", iphone: "iPhone", tablet: "Tablet", pc: "Ordenador" };
+const WIDTHS = [0, 360, 400, 700, 1240, 1600];        // desde 1240 sale la publicidad a los lados
+let deviceCounted = false;
+function widthStep() { return WIDTHS.filter(w => matchMedia("(min-width:" + w + "px)").matches).pop(); }      // el ancho que usa el diseño
+function widthName(w) {
+  const next = WIDTHS[WIDTHS.indexOf(w) + 1];
+  return !w ? "Menos de " + next + " px" : next ? "De " + w + " a " + (next - 1) + " px" : w + " px o más";
+}
+/** Tipo de dispositivo, según lo que dice el navegador. */
+function device() {
+  const ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
+  if (/iPhone|iPod/.test(ua)) return "iphone";
+  if (/iPad/.test(ua) || /Macintosh/.test(ua) && touch) return "tablet";                     // el iPad suele decir que es un Mac, pero ningún Mac es táctil
+  if (/Android/.test(ua)) return /Mobile/.test(ua) ? "android" : "tablet";
+  if (/X11; Linux/.test(ua) && touch && matchMedia("(pointer:coarse)").matches)              // Android con «versión para ordenador»
+    return Math.min(screen.width, screen.height) < 600 ? "android" : "tablet";
+  return "pc";
 }
 
 /** Suma uno a cada contador. Si falla, la web sigue igual. */
@@ -1343,7 +1365,7 @@ function dayBlocks(days, none = "Todavía no hay visitas contadas por horas.") {
 /** Fila que se abre para ver su detalle. read: lo busca al abrirla y da los elementos que lo enseñan. */
 function visitRow(name, n, read, link) {
   const s = el("details", "item"), h = el("summary"), box = el("div");
-  h.append(el("span", null, name), el("b", null, num(n)));
+  h.append(el("span", null, name), el("b", null, typeof n === "number" ? num(n) : n));
   s.append(h, box);
   s.addEventListener("toggle", async () => {
     if (!s.open || box.childElementCount) return;
@@ -1427,7 +1449,10 @@ async function drawVisits() {
   try {
     // Todo: el detalle por horas es el de los últimos VISIT_DAYS días. Año: por meses, sin horas.
     const [from, to] = every ? [madrid(new Date(Date.now() - (VISIT_DAYS - 1) * 864e5)).slice(0, 10), "a"] : periodOf(kind, visitFilter.day);
-    const [counts, hours] = await Promise.all([readVisits("a", "z_"), kind === "year" ? [] : readVisits("z_" + from, "z_" + to), history_]);
+    const [counts, hours, opened] = await Promise.all([readVisits("a", "z_"), kind === "year" ? [] : readVisits("z_" + from, "z_" + to),
+      readVisits("zd_" + (every ? "" : from), "zd_" + to), history_]);
+    const devices = {};         // {tipo: {tramo de ancho: veces}}
+    for (const [id, n] of opened) { const [, , type, w] = id.split("_"); (devices[type] = devices[type] || {})[w] = n + (devices[type][w] || 0); }
     const total = {}, months = {}, games = [], people = {}, days = {}, bySection = Object.fromEntries(Object.keys(NAMES).map(k => [k, {}]));
     for (const [id, n] of hours) {
       const [, at, sec] = id.split("_");
@@ -1466,11 +1491,15 @@ async function drawVisits() {
     all.append(el("span", null, "Total"), el("span", null, num(sum(total))));
     box.replaceChildren(...top);
     if (!every) box.append(el("h3", "period", periodName(kind, from, to)));
-    box.append(el("div", "dim", "Toca una sección, un partido o un jugador para ver sus visitas " + (kind === "year" ? "con más detalle." : "por día y hora.")),
+    box.append(el("div", "dim", "Toca una sección, un partido o un jugador para ver sus visitas " + (kind === "year" ? "con más detalle" : "por día y hora") + ", o un dispositivo para ver el ancho de su pantalla."),
       ...Object.entries(NAMES).map(([k, name]) => visitRow(name, total[k] || 0, async () => kind !== "year" ? dayBlocks(bySection[k], none)
         : [table("Mes", monthKeys.filter(x => months[x][k]).map(x => [monthName(x), months[x][k]]))])), all);
 
     if (kind !== "year") box.append(el("h3", null, "Toda la web por día y hora"), ...dayBlocks(days, none));
+    const opens = Object.values(devices).reduce((t, d) => t + sum(d), 0), share = (n) => num(n) + " · " + Math.round(100 * n / opens) + " %";
+    box.append(el("h3", null, "Por dispositivo"), ...opens ? Object.entries(DEVICES).map(([k, name]) => [name, devices[k] || {}]).sort((a, b) => sum(b[1]) - sum(a[1]))
+      .map(([name, d]) => visitRow(name, share(sum(d)), async () => [table("Ancho de la ventana", WIDTHS.filter(w => d[w]).map(w => [widthName(w), d[w]]))]))
+      : [el("div", "dim", every ? "Todavía no hay dispositivos contados." : "En este periodo no hay dispositivos contados.")]);
     const block = (title, list, empty) => box.append(el("h3", null, title), ...list.length ? list.map(x => visitRow(...x)) : [el("div", "dim", empty)]);
     const when = every ? "Todavía no hay visitas contadas por " : "En este periodo no hay visitas contadas por ";
     block("Por partido", byGame, when + "partido.");
@@ -1482,7 +1511,7 @@ async function drawVisits() {
     box.append(el("p", "note", "Se cuenta cada vez que alguien entra en una sección, un partido o las estadísticas de un jugador, también tus propias visitas. Las horas son las de Madrid"
       + (every ? " y se enseñan los últimos " + VISIT_DAYS + " días" : "") + ", de media en media hora; las barras anchas son de cuando se contaban por horas enteras. "
       + (from <= VISITS_FROM ? "Las visitas se cuentan desde el 29 de diciembre de 2026. Las primeras de ese día no tienen hora, partido ni jugador anotado, así que "
-        + (every ? "solo están en los totales. " : kind === "day" || kind === "week" ? "aquí no salen: están en Mes, Año y Todo. " : "suman en las secciones, pero no en el detalle. ") : "") + "Esta página no cuenta."));
+        + (every ? "solo están en los totales. " : kind === "day" || kind === "week" ? "aquí no salen: están en Mes, Año y Todo. " : "suman en las secciones, pero no en el detalle. ") : "") + "Los dispositivos se cuentan desde el 30 de diciembre de 2026, una sola vez cada vez que se abre la web; por eso suman menos que las visitas. Esta página no cuenta."));
   } catch (e) { if (turn === visitTurn) box.replaceChildren(...top, el("div", "msg", "No se pudieron cargar las visitas: " + e.message)); }
 }
 
