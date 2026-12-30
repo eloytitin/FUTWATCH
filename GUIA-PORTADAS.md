@@ -60,14 +60,16 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - La foto del protagonista, de cuerpo entero o casi, porque va grande.
 
 **Gratis: Hugging Face con FLUX.1 Kontext** (conector de Hugging Face, `mcp-tools/FLUX.1-Kontext-Dev`)
-- Unas 6 imágenes al día. Con ella se hicieron las cuatro fotos de dos personas del 21/12/2026.
+- Unas 6 imágenes al día. Con ella se hicieron tres de las cuatro fotos de dos personas del 21/12/2026; la principal salió mejor con Cloudflare.
 - Para dos personas se sube una sola imagen con las dos caras de frente, una al lado de la otra, y se pide *Place both men together in one single photo… keep both men's exact faces*.
 - La cara y el gesto salen casi iguales que en la foto: elegirla con el gesto que se quiera.
 - Dar después otra pasada para quitar logotipos. Mirar los balones, que pueden salir ovalados, y las letras de los papeles.
 
 **Reserva gratis: Cloudflare** (FLUX.2 Klein 9B)
-- Se parece menos, pero es gratis: unas 13 imágenes al día, que se renuevan a la 01:00 (hora de Madrid en invierno). Al agotarse sale el error 4006 y no cobra. El 30/12/2026 no se renovó a esa hora, después de gastar casi el doble del límite el día anterior.
+- Se parece menos, pero es gratis: unas 13 imágenes al día. Al agotarse sale el error 4006 y no cobra. Su documentación dice que se renueva a la 01:00, pero el 30/12/2026 seguía agotado a las 09:15 y ya funcionaba a las 12:22: contar unas 24 horas desde el último uso.
 - Hasta cuatro fotos, de menos de 512 px por lado. Crear antes `/tmp/cf` y generar de una en una con `CRONICAS/pruebas-ia/comparativa-servicios/cloudflare/generar.sh <salida.jpg> <semilla> "<prompt>" <fotos>`. Da imágenes de 896 × 1120.
+- Dos personas en una foto: dos fotos de cada una, decir qué imágenes son de quién, describir los rasgos de los dos y pedir sonrisa con la boca cerrada; con la sonrisa abierta se pierde el parecido.
+- Lo que más mejora el parecido es tener una foto de frente con la cara grande.
 - La dirección del programa es secreta y está al lado del script. **No escribirla nunca en este repositorio.**
 - Error 3030: el filtro ha bloqueado esa combinación. Cambiar de escena, no insistir con la misma.
 
