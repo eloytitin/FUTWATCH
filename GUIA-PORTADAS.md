@@ -91,6 +91,10 @@ Descartado: el primer modelo que se probó en Krea (FLUX.2 Klein; las caras no s
 - **Márgenes regulares en la cabecera:** 22 px por arriba, por abajo, a los dos lados y entre las letras y el balón, que mide lo mismo de alto que las letras. Se miden desde el borde de la letra, no desde su caja. Las plantillas `plantilla-diario-deportivo-v3/` y `plantilla-duos-juntos/` ya lo calculan solas; copiar de ahí la cabecera, no de las demás. Comprobarlo en la imagen final.
 - **Resultado muy destacado en la parte de arriba**, cada mitad con el color de su equipo y las palabras «Ganadores» y «Perdedores». En un empate, «Sin ganadores» y «Sin perdedores».
 - Titular enorme, foto principal con su pie y noticias de tamaños distintos para los demás, según lo que hizo cada uno.
+- **Fondo en algunas noticias**, para que la portada tenga ritmo y no parezca un tablón de anuncios. Solo en dos a cuatro, las que se quieran resaltar; si lo llevan todas, no destaca ninguna. El resto va sin fondo.
+  - Oscuro: gris `#383838`, nombre y números en amarillo, titular y texto en blanco. Para la más fuerte.
+  - Claro: gris `#ECEEF4`, nombre y números en rojo, titular y texto en negro. Si la página ya es gris, blanco.
+  - Repartirlos por la página, no juntos. El punto del equipo se mantiene. Ejemplos en `CRONICAS/maquetas-distribuciones/v2-con-fondos/`.
 - **El equipo de cada jugador se marca con un punto pequeño junto a su nombre**, blanco o naranja. Nada de cuadros ni etiquetas sobre las fotos: resaltan demasiado.
 - Los textos se ponen al montar, no con la IA, para que no salgan con faltas.
 - Pie: `PARODIA. Goles, asistencias y minutos de FUTWATCH; las bromas son inventadas. Imágenes generadas con IA.`
