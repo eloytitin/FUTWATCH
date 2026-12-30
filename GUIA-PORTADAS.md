@@ -51,6 +51,7 @@ Este repositorio es público: aquí no van fotos, caras, anécdotas ni datos per
 - Escribir antes las escenas en `CRONICAS/AAAA-MM-DD/ia-individual/escenas.md`, una por jugador, con sus fotos por orden de importancia.
 - **El parecido lo juzga el dueño del proyecto**, no quien genera: enseñarle cada resultado al lado de las fotos reales.
 - Mirar también manos, piernas y letras raras en el fondo. Si algo ha salido mal, recortarlo o repetir.
+- Los pasos exactos de cada servicio, los cupos y los errores están en `CRONICAS/GENERAR-IMAGENES.md` (privado, no subirlo). Leerlo antes de generar.
 - **Tiene que ser gratis.** No comprar saldo ni gastar unidades compradas sin su permiso. Un solo hilo gasta los cupos.
 
 **Mejor parecido: Krea con Muse Image 2** (`meta/muse-image-2-edit`)
