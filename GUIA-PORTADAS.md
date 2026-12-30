@@ -82,7 +82,13 @@ Descartado: el primer modelo que se probó en Krea (FLUX.2 Klein; las caras no s
   - **A, columna** (28/12/2026): titular en una línea sobre papel blanco, foto principal a dos tercios, columna a la derecha y faldón con cinco columnas. `CRONICAS/2026-12-28/plantilla-diario-deportivo-v3/`.
   - **B, póster** (21/12/2026): avances encima de la cabecera, foto principal de borde a borde con el marcador y el titular encima, dos noticias medianas y cuatro con el texto sobre la foto. `CRONICAS/2026-12-21/plantilla-poster/`.
   - **C, dúos** (21/12/2026): foto principal con dos protagonistas, con el marcador arriba en el centro y el titular encima; debajo, tres noticias de dos con titular compartido y dos noticias sueltas. `CRONICAS/2026-12-21/plantilla-duos-juntos/`, con los dos en la misma escena, o `plantilla-duos/`, con dos fotos partidas en diagonal.
-  - **D, titular gigante** (sin hacer): dos o tres líneas de titular que ocupan media página, foto más pequeña metida entre las letras y columna a la izquierda.
+  - Las seis siguientes las aprobó el dueño del proyecto en maqueta el 30/12/2026. Están en `CRONICAS/maquetas-distribuciones/v2-con-fondos/`, y su código, en `CRONICAS/maquetas-distribuciones/plantilla/gen.py` (cada una en su bloque; se cambian los textos `T`, los encuadres `F`, los goles `G` y el marcador, y después `node render.js`).
+  - **D, titular gigante**: titular de tres líneas que ocupa media página, foto debajo y columna de noticias a la izquierda. Para un día con una frase redonda.
+  - **E, duelo**: dos jugadores cara a cara con sus números en el centro, y cada equipo en su columna. Para piques.
+  - **F, mosaico**: todo fotos con el texto encima, más grandes cuanto más hizo cada uno. Que el texto no tape ninguna cara.
+  - **G, minuto a minuto**: columna negra a la izquierda con todos los goles y el marcador de cada momento. Para partidos locos o remontadas.
+  - **H, cara y cruz**: media página para cada equipo, con su color de fondo y su titular. Para goleadas.
+  - **I, silueta**: el protagonista recortado sobre un fondo de color, tapando un poco el titular sin que deje de leerse. Para una actuación enorme.
   - No es una lista cerrada: lo que cuenta es lo que pide el partido. Anotar aquí cada distribución nueva.
 - **Deben verse bien todos los jugadores del partido.** Contarlos antes de entregar. Nadie se queda en una foto diminuta encima de la cabecera: así parece que falta gente.
 - **Noticias de dos:** se pueden juntar dos jugadores en un montaje con un titular compartido, y así las fotos son más grandes. Juntar a quienes tengan algo en común en los datos (pase y gol, un gol cada uno, un pique). Mejor los dos en una misma escena; si las caras no salen parecidas, dos fotos partidas en diagonal con una raya blanca. Debajo, el punto, el nombre y los números de cada uno.
@@ -91,6 +97,10 @@ Descartado: el primer modelo que se probó en Krea (FLUX.2 Klein; las caras no s
 - **Márgenes regulares en la cabecera:** 22 px por arriba, por abajo, a los dos lados y entre las letras y el balón, que mide lo mismo de alto que las letras. Se miden desde el borde de la letra, no desde su caja. Las plantillas `plantilla-diario-deportivo-v3/` y `plantilla-duos-juntos/` ya lo calculan solas; copiar de ahí la cabecera, no de las demás. Comprobarlo en la imagen final.
 - **Resultado muy destacado en la parte de arriba**, cada mitad con el color de su equipo y las palabras «Ganadores» y «Perdedores». En un empate, «Sin ganadores» y «Sin perdedores».
 - Titular enorme, foto principal con su pie y noticias de tamaños distintos para los demás, según lo que hizo cada uno.
+- **Fondo en algunas noticias**, para que la portada tenga ritmo y no parezca un tablón de anuncios. Solo en dos a cuatro, las que se quieran resaltar; si lo llevan todas, no destaca ninguna. El resto va sin fondo.
+  - Oscuro: gris `#383838`, nombre y números en amarillo, titular y texto en blanco. Para la más fuerte.
+  - Claro: gris `#ECEEF4`, nombre y números en rojo, titular y texto en negro. Si la página ya es gris, blanco.
+  - Repartirlos por la página, no juntos. El punto del equipo se mantiene. Ejemplos en `CRONICAS/maquetas-distribuciones/v2-con-fondos/`.
 - **El equipo de cada jugador se marca con un punto pequeño junto a su nombre**, blanco o naranja. Nada de cuadros ni etiquetas sobre las fotos: resaltan demasiado.
 - Los textos se ponen al montar, no con la IA, para que no salgan con faltas.
 - Pie: `PARODIA. Goles, asistencias y minutos de FUTWATCH; las bromas son inventadas. Imágenes generadas con IA.`
