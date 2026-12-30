@@ -297,6 +297,17 @@
   .visits h3 { border-top:3px solid var(--ink); padding-top:10px; margin-top:30px; }
   .visits details.month > summary { border-top:0; font-size:19px; min-height:46px; }
   .visits details.month { margin-bottom:0; }
+  .filter { margin:4px 0 18px; }
+  .kinds { display:flex; border:1px solid var(--ink); }
+  .kinds button { flex:1; min-height:44px; border:0; background:none; font:700 17px/1 var(--cond); text-transform:uppercase; }
+  .kinds button + button { border-left:1px solid var(--ink); }
+  .kinds button[aria-pressed=true] { background:var(--ink); color:#fff; }
+  .when { display:flex; align-items:center; gap:8px; margin-top:8px; }
+  .when button { flex-shrink:0; width:48px; height:48px; border:0; background:var(--ink); color:#fff; font-size:18px; }
+  .when button:disabled { opacity:.3; cursor:default; }
+  .when input, .when select { flex:1; min-width:0; height:48px; padding:0 10px; border:1px solid var(--rule); border-radius:0; background:var(--bg); color:var(--txt);
+                              font:700 18px/1 var(--cond); text-align:center; text-align-last:center; }
+  .period { margin-top:14px; }
   .item > summary { display:flex; align-items:center; gap:10px; min-height:46px; padding:4px 6px; border-bottom:1px solid var(--line); cursor:pointer; list-style:none;
                     font-weight:600; }
   .item > summary::-webkit-details-marker { display:none; }
@@ -1300,8 +1311,8 @@ function addHalf(days, at, n) {
 }
 
 /** Un desplegable por día, del más nuevo al más antiguo, con su gráfica de medias horas. */
-function dayBlocks(days) {
-  if (!Object.keys(days).length) return [el("div", "dim", "Todavía no hay visitas contadas por horas.")];
+function dayBlocks(days, none = "Todavía no hay visitas contadas por horas.") {
+  if (!Object.keys(days).length) return [el("div", "dim", none)];
   const clock = (x) => Math.floor(x / 2) + (x % 2 ? ":30" : ":00");
   return Object.keys(days).sort().reverse().map((k, i) => {
     const cols = [];          // [media hora en que empieza, cuántas ocupa, visitas]
@@ -1329,7 +1340,7 @@ function dayBlocks(days) {
   });
 }
 
-/** Fila que se abre para ver sus visitas por día y hora. read: las busca al abrirla. */
+/** Fila que se abre para ver su detalle. read: lo busca al abrirla y da los elementos que lo enseñan. */
 function visitRow(name, n, read, link) {
   const s = el("details", "item"), h = el("summary"), box = el("div");
   h.append(el("span", null, name), el("b", null, num(n)));
@@ -1337,15 +1348,70 @@ function visitRow(name, n, read, link) {
   s.addEventListener("toggle", async () => {
     if (!s.open || box.childElementCount) return;
     box.append(el("div", "dim", "Cargando…"));
-    try { box.replaceChildren(...dayBlocks(await read())); if (link) { const a = el("a", null, "Ver el partido"); a.href = link; box.prepend(a); } }
+    try { box.replaceChildren(...await read()); if (link) { const a = el("a", null, "Ver el partido"); a.href = link; box.prepend(a); } }
     catch (e) { box.replaceChildren(); s.open = false; h.lastChild.textContent = "No se pudo cargar"; }
   });
   return s;
 }
 
+// Filtro de las visitas. day: un día cualquiera del periodo elegido
+const VISITS_FROM = "2026-12-29";          // el primer día que se contaron
+const KINDS = { all: "Todo", day: "Día", week: "Semana", month: "Mes", year: "Año" };
+const visitFilter = { kind: "all", day: "" };
+let visitTurn = 0;                          // para no pintar una respuesta que llega tarde
+
+const noon = (day) => new Date(day + "T12:00");
+function addDays(day, n) { const d = noon(day); d.setDate(d.getDate() + n); return ymd(d); }
+/** Primer día del periodo y primer día del siguiente. */
+function periodOf(kind, day) {
+  const [y, m] = day.split("-").map(Number);
+  if (kind === "day") return [day, addDays(day, 1)];
+  if (kind === "week") { const from = addDays(day, -((noon(day).getDay() + 6) % 7)); return [from, addDays(from, 7)]; }        // de lunes a domingo
+  if (kind === "month") return [ymd(new Date(y, m - 1, 1, 12)), ymd(new Date(y, m, 1, 12))];
+  return [y + "-01-01", (y + 1) + "-01-01"];
+}
+function periodName(kind, from, to) {
+  const day = (d) => noon(d).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+  if (kind === "day") return longDay(noon(from));
+  if (kind === "week") return "Del " + day(from) + " al " + day(addDays(to, -1));
+  return kind === "month" ? MONTHS[from.slice(5, 7) - 1] + " " + from.slice(0, 4) : from.slice(0, 4);
+}
+
+/** Botones del filtro. change: vuelve a pintar las visitas. */
+function filterBar(change) {
+  const f = visitFilter, today = madrid().slice(0, 10), bar = el("div", "filter"), kinds = el("div", "kinds");
+  const set = (kind, day) => { f.kind = kind; f.day = day < VISITS_FROM ? VISITS_FROM : day > today ? today : day; change(); };
+  kinds.setAttribute("role", "group"); kinds.setAttribute("aria-label", "Periodo");
+  for (const [k, name] of Object.entries(KINDS)) {
+    const b = el("button", null, name);
+    b.setAttribute("aria-pressed", f.kind === k);
+    b.addEventListener("click", () => { set(k, f.day || today); $("panel-visitas").querySelector(".kinds [aria-pressed=true]").focus(); });
+    kinds.append(b);
+  }
+  bar.append(kinds);
+  if (f.kind === "all") return bar;
+  const [from, to] = periodOf(f.kind, f.day), row = el("div", "when"), back = el("button", null, "◀"), next = el("button", null, "▶");
+  let pick;
+  if (f.kind === "day" || f.kind === "week") {
+    pick = el("input"); pick.type = "date"; pick.min = VISITS_FROM; pick.max = today; pick.value = f.day;
+    pick.addEventListener("change", () => { if (pick.value) set(f.kind, pick.value); });
+  } else {
+    pick = el("select");
+    for (let p = periodOf(f.kind, today); p[1] > VISITS_FROM; p = periodOf(f.kind, addDays(p[0], -1)))
+      pick.append(new Option(periodName(f.kind, ...p), p[0], false, p[0] === from));
+    pick.addEventListener("change", () => set(f.kind, pick.value));
+  }
+  pick.setAttribute("aria-label", { day: "Día", week: "Un día de la semana", month: "Mes", year: "Año" }[f.kind]);
+  back.setAttribute("aria-label", "Anterior"); back.disabled = from <= VISITS_FROM; back.addEventListener("click", () => set(f.kind, addDays(from, -1)));
+  next.setAttribute("aria-label", "Siguiente"); next.disabled = to > today; next.addEventListener("click", () => set(f.kind, to));
+  row.append(back, pick, next); bar.append(row);
+  return bar;
+}
+
 async function drawVisits() {
-  const box = $("panel-visitas"), sum = (o) => Object.values(o).reduce((s, v) => s + v, 0);
-  box.replaceChildren(el("h2", null, "Visitas"), el("div", "msg", "Cargando…"));
+  const turn = ++visitTurn, box = $("panel-visitas"), sum = (o) => Object.values(o).reduce((s, v) => s + v, 0), kind = visitFilter.kind, every = kind === "all";
+  const top = [el("h2", null, "Visitas"), filterBar(drawVisits)];
+  box.replaceChildren(...top, el("div", "msg", "Cargando…"));
   const table = (label, rows) => {
     const t = el("table"), head = el("tr"), tb = el("tbody"), thead = el("thead");
     for (const x of [label, "Visitas"]) { const th = el("th", "dim", x); th.scope = "col"; head.append(th); }
@@ -1359,52 +1425,65 @@ async function drawVisits() {
   };
   const sections = (data) => table("Sección", [...Object.entries(NAMES).map(([k, name]) => [name, data[k] || 0]), ["Total", sum(data), true]]);
   try {
-    const since = madrid(new Date(Date.now() - (VISIT_DAYS - 1) * 864e5)).slice(0, 10);
-    const [counts, hours] = await Promise.all([readVisits("a", "z_"), readVisits("z_" + since, "z_a"), history_]);
-    const total = {}, months = {}, games = [], people = {}, days = {};
-    for (const [id, n] of counts) {
-      const cut = id.indexOf("_"), kind = id.slice(0, cut), rest = id.slice(cut + 1);
-      if (kind === "p") games.push([rest, n]);
-      else if (kind === "j") { const p = people[canonical(rest)] = people[canonical(rest)] || { n: 0, ids: [] }; p.n += n; p.ids.push(rest); }
-      else if (NAMES[kind]) { total[kind] = (total[kind] || 0) + n; (months[rest] = months[rest] || {})[kind] = n; }
-    }
-    const bySection = Object.fromEntries(Object.keys(NAMES).map(k => [k, {}]));
+    // Todo: el detalle por horas es el de los últimos VISIT_DAYS días. Año: por meses, sin horas.
+    const [from, to] = every ? [madrid(new Date(Date.now() - (VISIT_DAYS - 1) * 864e5)).slice(0, 10), "a"] : periodOf(kind, visitFilter.day);
+    const [counts, hours] = await Promise.all([readVisits("a", "z_"), kind === "year" ? [] : readVisits("z_" + from, "z_" + to), history_]);
+    const total = {}, months = {}, games = [], people = {}, days = {}, bySection = Object.fromEntries(Object.keys(NAMES).map(k => [k, {}]));
     for (const [id, n] of hours) {
       const [, at, sec] = id.split("_");
       addHalf(days, at, n); if (bySection[sec]) addHalf(bySection[sec], at, n);
+      if (kind === "day" || kind === "week") total[sec] = (total[sec] || 0) + n;
     }
-    // Las horas de un partido o un jugador se leen al abrir su fila. ids: su nombre en los contadores (un jugador puede tener varios)
-    const detail = (kind, ids) => async () => {
+    for (const [id, n] of counts) {
+      const cut = id.indexOf("_"), type = id.slice(0, cut), rest = id.slice(cut + 1);
+      if (type === "p") games.push([rest, n]);
+      else if (type === "j") { const p = people[canonical(rest)] = people[canonical(rest)] || { n: 0, ids: [] }; p.n += n; p.ids.push(rest); }
+      else if (NAMES[type] && (every || kind === "month" && rest === from.slice(0, 7) || kind === "year" && rest.startsWith(from.slice(0, 5)))) {
+        total[type] = (total[type] || 0) + n; (months[rest] = months[rest] || {})[type] = n;
+      }
+    }
+    // Horas de un partido o un jugador. ids: su nombre en los contadores (un jugador puede tener varios)
+    const detail = async (type, ids) => {
       const out = {};
-      for (const list of await Promise.all(ids.map(id => readVisits(kind + "_" + id + "_" + since, kind + "_" + id + "_a"))))
+      for (const list of await Promise.all(ids.map(id => readVisits(type + "_" + id + "_" + from, type + "_" + id + "_" + to))))
         for (const [id, n] of list) addHalf(out, id.slice(id.lastIndexOf("_") + 1), n);
       return out;
     };
-    const all = el("div", "sum"); all.append(el("span", null, "Total"), el("span", null, num(sum(total))));
-    box.replaceChildren(el("h2", null, "Visitas"), el("div", "dim", "Toca una sección, un partido o un jugador para ver sus visitas por día y hora."),
-      ...Object.entries(NAMES).map(([k, name]) => visitRow(name, total[k] || 0, async () => bySection[k])), all);
+    const none = every ? undefined : "No hay visitas contadas por horas en este periodo.";
+    const count = (d) => Object.values(d).reduce((t, x) => t + sum(x.half) + sum(x.full), 0);
+    // [nombre, visitas, detalle, enlace] de cada uno. En Todo las horas se leen al abrir la fila; con filtro hacen falta antes, para el total
+    const rows = async (type, list) => (every ? list.map(([name, n, ids, link]) => [name, n, async () => dayBlocks(await detail(type, ids)), link])
+      : (await Promise.all(list.map(async ([name, , ids, link]) => { const d = await detail(type, ids); return [name, count(d), async () => dayBlocks(d), link]; }))).filter(x => x[1]))
+      .sort((a, b) => b[1] - a[1]);
+    const names = new Set(playerTable().map(p => p.n));
+    const [byGame, byPlayer] = await Promise.all([
+      rows("zp", games.map(([id, n]) => [matches.find(x => x.id === id), n]).filter(([m]) => m && (every || ymd(new Date(m.start)) < to)).sort((a, b) => b[0].id - a[0].id)
+        .map(([m, n]) => [m.b + "-" + m.c + " · " + longDay(new Date(m.start)), n, [m.id], "/partido/" + m.id])),
+      rows("zj", Object.entries(people).filter(([n]) => names.has(n)).sort((a, b) => a[0].localeCompare(b[0], "es")).map(([name, p]) => [name, p.n, p.ids]))]);
+    if (turn !== visitTurn) return;
 
-    box.append(el("h3", null, "Toda la web por día y hora"));
-    box.append(...dayBlocks(days));
+    const all = el("div", "sum"), monthKeys = Object.keys(months).sort().reverse(), monthName = (k) => MONTHS[k.slice(5) - 1] + " " + k.slice(0, 4);
+    all.append(el("span", null, "Total"), el("span", null, num(sum(total))));
+    box.replaceChildren(...top);
+    if (!every) box.append(el("h3", "period", periodName(kind, from, to)));
+    box.append(el("div", "dim", "Toca una sección, un partido o un jugador para ver sus visitas " + (kind === "year" ? "con más detalle." : "por día y hora.")),
+      ...Object.entries(NAMES).map(([k, name]) => visitRow(name, total[k] || 0, async () => kind !== "year" ? dayBlocks(bySection[k], none)
+        : [table("Mes", monthKeys.filter(x => months[x][k]).map(x => [monthName(x), months[x][k]]))])), all);
 
-    box.append(el("h3", null, "Por partido"));
-    const known = games.map(([id, n]) => [matches.find(x => x.id === id), n]).filter(x => x[0]).sort((a, b) => b[1] - a[1] || b[0].id - a[0].id);
-    box.append(...known.length ? known.map(([m, n]) => visitRow(m.b + "-" + m.c + " · " + longDay(new Date(m.start)), n, detail("zp", [m.id]), "/partido/" + m.id))
-                               : [el("div", "dim", "Todavía no hay visitas contadas por partido.")]);
-
-    box.append(el("h3", null, "Por jugador"));
-    const names = new Set(playerTable().map(p => p.n)), who = Object.entries(people).filter(([n]) => names.has(n)).sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], "es"));
-    box.append(...who.length ? who.map(([name, p]) => visitRow(name, p.n, detail("zj", p.ids)))
-                             : [el("div", "dim", "Todavía no hay visitas contadas por jugador.")]);
-
-    box.append(el("h3", null, "Por mes"));
-    for (const k of Object.keys(months).sort().reverse()) {
-      const s = monthBlock(k, plural(sum(months[k]), "visita", "visitas"), false);
-      s.append(sections(months[k])); box.append(s);
+    if (kind !== "year") box.append(el("h3", null, "Toda la web por día y hora"), ...dayBlocks(days, none));
+    const block = (title, list, empty) => box.append(el("h3", null, title), ...list.length ? list.map(x => visitRow(...x)) : [el("div", "dim", empty)]);
+    const when = every ? "Todavía no hay visitas contadas por " : "En este periodo no hay visitas contadas por ";
+    block("Por partido", byGame, when + "partido.");
+    block("Por jugador", byPlayer, when + "jugador.");
+    if (every || kind === "year") {
+      box.append(el("h3", null, "Por mes"));
+      for (const k of monthKeys) { const s = monthBlock(k, plural(sum(months[k]), "visita", "visitas"), false); s.append(sections(months[k])); box.append(s); }
     }
-    box.append(el("p", "note", "Se cuenta cada vez que alguien entra en una sección, un partido o las estadísticas de un jugador, también tus propias visitas. "
-      + "Las horas son las de Madrid y se enseñan los últimos " + VISIT_DAYS + " días, de media en media hora; las barras anchas son de cuando se contaban por horas enteras. Las visitas más antiguas pueden estar solo en los totales. Esta página no cuenta."));
-  } catch (e) { box.replaceChildren(el("h2", null, "Visitas"), el("div", "msg", "No se pudieron cargar las visitas: " + e.message)); }
+    box.append(el("p", "note", "Se cuenta cada vez que alguien entra en una sección, un partido o las estadísticas de un jugador, también tus propias visitas. Las horas son las de Madrid"
+      + (every ? " y se enseñan los últimos " + VISIT_DAYS + " días" : "") + ", de media en media hora; las barras anchas son de cuando se contaban por horas enteras. "
+      + (from <= VISITS_FROM ? "Las visitas se cuentan desde el 29 de diciembre de 2026. Las primeras de ese día no tienen hora, partido ni jugador anotado, así que "
+        + (every ? "solo están en los totales. " : kind === "day" || kind === "week" ? "aquí no salen: están en Mes, Año y Todo. " : "suman en las secciones, pero no en el detalle. ") : "") + "Esta página no cuenta."));
+  } catch (e) { if (turn === visitTurn) box.replaceChildren(...top, el("div", "msg", "No se pudieron cargar las visitas: " + e.message)); }
 }
 
 $("prev").addEventListener("click", () => { view.setMonth(view.getMonth() - 1); drawCalendar(); });
